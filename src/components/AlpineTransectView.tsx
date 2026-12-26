@@ -30,15 +30,22 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
 }) => {
   const { openBirdDetail } = useUserStore();
   const [activeBeltId, setActiveBeltId] = useState<AltitudeBeltId>('subalpin');
+  const [classFilter, setClassFilter] = useState<'all' | 'oiseau' | 'mammifere' | 'herpeto'>('all');
 
   const activeBelt = useMemo(
     () => taxonomy.alpineBelts.find((b) => b.id === activeBeltId) || taxonomy.alpineBelts[2],
     [taxonomy.alpineBelts, activeBeltId]
   );
 
+  const matchClass = (b: Bird) => {
+    if (classFilter === 'all') return true;
+    if (classFilter === 'herpeto') return b.animalClass === 'reptile' || b.animalClass === 'amphibien';
+    return b.animalClass === classFilter;
+  };
+
   const beltBirds = useMemo(() => {
     const list = birds.filter(
-      (b) => b.inAlps && b.altitudeBelts.includes(activeBelt.id)
+      (b) => b.inAlps && b.altitudeBelts.includes(activeBelt.id) && matchClass(b)
     );
     return list.sort((a, b) => {
       const score = (x: Bird) =>
@@ -46,11 +53,15 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
         (x.isCurated ? 10 : 0);
       return score(b) - score(a) || b.obsAlps - a.obsAlps;
     });
-  }, [birds, activeBelt.id]);
+  }, [birds, activeBelt.id, classFilter]);
 
   const emblematicBirds = useMemo(
-    () => activeBelt.emblematicIds.map((id) => byId.get(id)).filter((b): b is Bird => Boolean(b)),
-    [activeBelt.emblematicIds, byId]
+    () =>
+      activeBelt.emblematicIds
+        .map((id) => byId.get(id))
+        .filter((b): b is Bird => Boolean(b))
+        .filter((b) => matchClass(b)),
+    [activeBelt.emblematicIds, byId, classFilter]
   );
 
   const beltContextIds = useMemo(() => beltBirds.map((b) => b.id), [beltBirds]);
@@ -75,12 +86,12 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
               Focus Spécial Alpes françaises (6 départements : 74, 73, 38, 05, 04, 06)
             </div>
             <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl dark:text-night-ink">
-              Transect altitudinal des oiseaux des Alpes
+              Transect altitudinal de la faune des Alpes
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base dark:text-night-muted">
               Cliquez sur un étage de la montagne pour découvrir la végétation, les conditions
-              climatiques, la quiétude hivernale et toutes les espèces caractéristiques depuis les
-              lacs alpins jusqu’aux glaciers à plus de 3 000 m.
+              climatiques, la quiétude hivernale et tous les <strong>oiseaux, mammifères, reptiles et
+              amphibiens</strong> caractéristiques jusqu’à plus de 3 000 m.
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -306,15 +317,38 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
         </div>
       </section>
 
-      {/* Emblematic birds of selected belt */}
-      {emblematicBirds.length > 0 && (
-        <section className="space-y-4">
+      {/* Emblematic species of selected belt */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-ochre" />
             <h2 className="font-display text-2xl font-semibold text-ink dark:text-night-ink">
               Espèces emblématiques — {activeBelt.name}
             </h2>
           </div>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { id: 'all' as const, label: 'Toute la faune' },
+              { id: 'oiseau' as const, label: 'Oiseaux' },
+              { id: 'mammifere' as const, label: 'Mammifères' },
+              { id: 'herpeto' as const, label: 'Reptiles & Amphibiens' },
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setClassFilter(opt.id)}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                  classFilter === opt.id
+                    ? 'border-glacier bg-glacier text-white'
+                    : 'border-stone bg-card text-ink-muted hover:text-ink dark:border-night-border dark:bg-night-card dark:text-night-muted'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {emblematicBirds.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {emblematicBirds.map((bird) => (
               <BirdCard
@@ -324,8 +358,12 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
               />
             ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="rounded-2xl border border-dashed border-stone-deep p-8 text-center text-sm text-ink-muted dark:border-night-border">
+            Aucune espèce emblématique de ce groupe à cet étage — cliquez sur « Ouvrir dans l’Atlas » pour voir toute la liste.
+          </div>
+        )}
+      </section>
 
       {/* Alpine massifs */}
       <section className="space-y-4">

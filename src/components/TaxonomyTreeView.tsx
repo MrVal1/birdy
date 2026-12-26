@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronRight, Mountain, Network } from 'lucide-react';
-import type { Bird, TaxonomyData } from '../types/bird';
+import type { AnimalClass, Bird, TaxonomyData } from '../types/bird';
+import { ANIMAL_CLASS_META } from '../data/constants';
 import { useUserStore } from '../hooks/useUserStore';
 
 interface TaxonomyTreeViewProps {
@@ -15,11 +16,19 @@ export const TaxonomyTreeView: React.FC<TaxonomyTreeViewProps> = ({
   onExploreInAtlas,
 }) => {
   const { getProgress } = useUserStore();
+  const [classFilter, setClassFilter] = useState<AnimalClass | ''>('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
     Passeriformes: true,
     Accipitriformes: true,
-    Galliformes: true,
+    Artiodactyla: true,
+    Carnivora: true,
+    Squamata: true,
+    Anura: true,
   });
+
+  const visibleOrders = classFilter
+    ? taxonomy.orders.filter((o) => o.animalClass === classFilter)
+    : taxonomy.orders;
 
   const toggle = (name: string) =>
     setExpanded((prev) => ({ ...prev, [name]: !prev[name] }));
@@ -35,13 +44,44 @@ export const TaxonomyTreeView: React.FC<TaxonomyTreeViewProps> = ({
           Arbre taxonomique : {taxonomy.stats.orders} ordres &amp; {taxonomy.stats.families} familles
         </h1>
         <p className="mt-1.5 max-w-3xl text-sm text-ink-muted dark:text-night-muted">
-          Comprendre les grandes familles d’oiseaux est la méthode la plus rapide pour progresser en
-          identification. Suivez votre maîtrise ordre par ordre et explorez chaque famille dans l’Atlas.
+          Comprendre les grands ordres et familles de vertébrés est la méthode la plus rapide pour
+          progresser en identification naturelle. Suivez votre maîtrise et explorez chaque famille.
         </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setClassFilter('')}
+            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+              classFilter === ''
+                ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-night-bg'
+                : 'border-stone bg-parchment text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
+            }`}
+          >
+            Toutes les classes ({taxonomy.orders.length} ordres)
+          </button>
+          {(['oiseau', 'mammifere', 'reptile', 'amphibien'] as AnimalClass[]).map((c) => {
+            const meta = ANIMAL_CLASS_META[c];
+            const cnt = taxonomy.orders.filter((o) => o.animalClass === c).length;
+            return (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setClassFilter(classFilter === c ? '' : c)}
+                className={`rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+                  classFilter === c
+                    ? meta.chipActiveClass
+                    : 'border-stone bg-parchment text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
+                }`}
+              >
+                {meta.label} ({cnt})
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       <div className="space-y-3">
-        {taxonomy.orders.map((order) => {
+        {visibleOrders.map((order) => {
           const isOpen = Boolean(expanded[order.name]);
           const orderBirds = birds.filter((b) => b.order === order.name);
           const mastered = orderBirds.filter((b) => getProgress(b.id).mastered).length;
@@ -67,6 +107,9 @@ export const TaxonomyTreeView: React.FC<TaxonomyTreeViewProps> = ({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${ANIMAL_CLASS_META[order.animalClass].badgeClass}`}>
+                        {ANIMAL_CLASS_META[order.animalClass].label}
+                      </span>
                       <h2 className="font-display text-xl font-semibold text-ink dark:text-night-ink">
                         {order.fr}
                       </h2>

@@ -1,13 +1,18 @@
-# Avifaune — Atlas & École Ornithologique France & Alpes
+# Faune — Atlas & École Naturaliste France & Alpes
 
-Application web interactive et pédagogique répertoriant les **645 espèces d’oiseaux de France métropolitaine**, avec un focus approfondi sur les **Alpes françaises** et leurs étages altitudinaux.
+Application web interactive et pédagogique répertoriant les **929 espèces de vertébrés terrestres de France métropolitaine**, avec un focus approfondi sur les **Alpes françaises** et leurs étages altitudinaux.
+
+- **645 oiseaux** (taxonomie AviList 2026 / UICN France)
+- **188 mammifères** (Bouquetin, Chamois, Marmotte, Loup, Lynx, Cerf, Chauves-souris, Cétacés…)
+- **49 reptiles** (Vipères, Couleuvres, Orvet, Lézards, Tortues…)
+- **47 amphibiens** (Salamandres, Triton alpestre, Grenouille rousse, Crapaud, Rainette…)
 
 ## Fonctionnalités principales
 
-- **Atlas complet (645 espèces, 25 ordres, 85 familles)** : taxonomie AviList 2026 / UICN France, descriptions brèves, recherche instantanée insensible aux accents, filtres multi-critères et vue Grille / Liste.
-- **Focus Alpes & Altitude** : transect altitudinal SVG interactif (du Collinéen au Nival), fiches spécialistes et grands massifs/parcs alpins.
-- **Fiche espèce détaillée à 6 onglets** : critères d’identification & biométrie, monographie Wikipédia FR en direct, chants audio (iNaturalist / Xeno-canto), carte interactive **Leaflet** (*OpenTopoMap* + heatmap iNaturalist) & phénologie mensuelle, galerie photo, notes & carnet d’observations.
-- **Outils d’apprentissage** : 12 parcours guidés, flashcards à répétition espacée (**SM-2**), quiz multi-modes (photo, indices, étage alpin, duel de sosies, audio), comparateur côte à côte (16 duels classiques), clé d’identification interactive, arbre taxonomique, anatomie topographique SVG et glossaire.
+- **Atlas complet (929 espèces, 37 ordres, 149 familles)** : sélection instantanée par classe animale, descriptions brèves, recherche insensible aux accents, filtres multi-critères et vue Grille / Liste.
+- **Focus Alpes & Altitude** : transect altitudinal SVG interactif (du Collinéen au Nival), filtre par classe, 81 spécialistes/montagnards et 7 grands massifs alpins.
+- **Fiche espèce détaillée à 6 onglets** : critères d’identification & biométrie, monographie Wikipédia FR en direct, sons & cris audio (iNaturalist / Xeno-canto), carte interactive **Leaflet** (*OpenTopoMap* + heatmap iNaturalist) & phénologie mensuelle, galerie photo, notes & carnet d’observations.
+- **Outils d’apprentissage** : **16 parcours guidés**, flashcards à répétition espacée (**SM-2**), quiz multi-modes (distracteurs intelligents de la même classe/famille), comparateur côte à côte (**24 duels classiques** dont *Chamois vs Bouquetin* et *Vipère vs Couleuvre vs Orvet*), clé d’identification interactive, arbre taxonomique, clés de terrain (*Vipère/Couleuvre/Orvet*, *Traces de montagne*), topographie aviaire SVG et glossaire.
 - **Mode clair / sombre** et sauvegarde locale (`localStorage`) avec export/import JSON et export CSV du carnet.
 
 ## Développement local
@@ -31,7 +36,7 @@ npm run build:data
 
 ## Déploiement sur Portainer (depuis GitHub)
 
-Les fichiers `public/data/birds.json` et `public/data/taxonomy.json` sont inclus dans le dépôt : aucun script Python n’est nécessaire au déploiement.
+Les fichiers `public/data/species.json` et `public/data/taxonomy.json` sont inclus dans le dépôt : aucun script Python n’est nécessaire au déploiement.
 
 1. Poussez ce dépôt sur GitHub.
 2. Dans **Portainer**, allez dans **Stacks → Add stack**.

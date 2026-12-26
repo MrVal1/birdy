@@ -9,9 +9,9 @@ import {
   Sparkles,
   Compass,
 } from 'lucide-react';
-import type { Bird, FilterState, PresetKey, TaxonomyData } from '../types/bird';
+import type { AnimalClass, Bird, FilterState, PresetKey, TaxonomyData } from '../types/bird';
 import type { IndexedBird } from '../hooks/useBirdsData';
-import { IUCN_META, normalizeText } from '../data/constants';
+import { ANIMAL_CLASS_META, IUCN_META, normalizeText } from '../data/constants';
 import { useUserStore } from '../hooks/useUserStore';
 import { FilterSidebar } from './FilterSidebar';
 import { BirdCard } from './BirdCard';
@@ -70,6 +70,7 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
 
     const list = indexed
       .filter(({ bird, searchBlob }) => {
+        if (filters.animalClass && bird.animalClass !== filters.animalClass) return false;
         if (filters.preset === 'regular' && !bird.isRegular) return false;
         if (filters.preset === 'alps' && !bird.inAlps) return false;
         if (
@@ -140,6 +141,7 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
 
   const activeFilterCount = [
     filters.query,
+    filters.animalClass,
     filters.order,
     filters.family,
     filters.altitudeBelt,
@@ -152,12 +154,27 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
     filters.personal,
   ].filter(Boolean).length;
 
+  const classScopedIndexed = useMemo(
+    () =>
+      filters.animalClass
+        ? indexed.filter((i) => i.bird.animalClass === filters.animalClass)
+        : indexed,
+    [indexed, filters.animalClass]
+  );
+
   const presets: { key: PresetKey; label: string; count: number; accent?: boolean }[] = [
-    { key: 'all', label: 'Toutes les espèces', count: taxonomy.stats.total },
-    { key: 'regular', label: 'Régulières en France', count: taxonomy.stats.regular },
-    { key: 'alps', label: 'Présentes dans les Alpes', count: taxonomy.stats.inAlps },
-    { key: 'alpine_specialists', label: 'Spécialistes Alpes & Montagne', count: taxonomy.stats.alpineSpecialists, accent: true },
-    { key: 'beginner', label: 'Incontournables (Débutant)', count: indexed.filter((i) => i.bird.difficulty === 'debutant').length },
+    { key: 'all', label: 'Toutes les espèces', count: classScopedIndexed.length },
+    { key: 'regular', label: 'Régulières en France', count: classScopedIndexed.filter((i) => i.bird.isRegular).length },
+    { key: 'alps', label: 'Présentes dans les Alpes', count: classScopedIndexed.filter((i) => i.bird.inAlps).length },
+    {
+      key: 'alpine_specialists',
+      label: 'Spécialistes Alpes & Montagne',
+      count: classScopedIndexed.filter(
+        (i) => i.bird.alpineTier === 'specialiste' || i.bird.alpineTier === 'montagnard'
+      ).length,
+      accent: true,
+    },
+    { key: 'beginner', label: 'Incontournables (Débutant)', count: classScopedIndexed.filter((i) => i.bird.difficulty === 'debutant').length },
   ];
 
   return (
@@ -179,16 +196,18 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
           <div className="max-w-2xl">
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-emerald-50 backdrop-blur-xs">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              Atlas officiel · Taxonomie AviList 2026 &amp; UICN France
+              Atlas officiel · Oiseaux, Mammifères, Reptiles &amp; Amphibiens
             </div>
             <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-              Tous les oiseaux de France &amp; des Alpes
+              Toute la faune de France &amp; des Alpes
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-emerald-50/90 sm:text-base">
-              Explorez les <strong>{taxonomy.stats.total} espèces</strong> de France métropolitaine
-              (dont <strong>{taxonomy.stats.inAlps} observées dans les Alpes</strong>). Lisez une
-              description brève en un coup d’œil, puis ouvrez chaque fiche pour les détails
-              encyclopédiques, chants réels, cartes interactives, phénologie et quiz.
+              Explorez les <strong>{taxonomy.stats.total} espèces</strong> de vertébrés terrestres de
+              France métropolitaine : <strong>{taxonomy.stats.byClass.oiseau} oiseaux</strong>,{' '}
+              <strong>{taxonomy.stats.byClass.mammifere} mammifères</strong>,{' '}
+              <strong>{taxonomy.stats.byClass.reptile} reptiles</strong> et{' '}
+              <strong>{taxonomy.stats.byClass.amphibien} amphibiens</strong> — dont{' '}
+              <strong>{taxonomy.stats.inAlps} observées dans les Alpes</strong>.
             </p>
           </div>
 
@@ -242,6 +261,63 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Sélecteur rapide de classe animale */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onUpdateFilters({ animalClass: '', order: '', family: '', silhouette: '', presence: '' })}
+          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
+            filters.animalClass === ''
+              ? 'border-ink bg-ink text-white shadow-sm dark:border-white dark:bg-white dark:text-night-bg'
+              : 'border-stone bg-card text-ink hover:border-ink/40 dark:border-night-border dark:bg-night-card dark:text-night-ink'
+          }`}
+        >
+          <span>Toute la faune</span>
+          <span
+            className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
+              filters.animalClass === ''
+                ? 'bg-white/25 text-white dark:bg-black/15 dark:text-night-bg'
+                : 'bg-stone/70 text-ink-muted dark:bg-night-elevated dark:text-night-muted'
+            }`}
+          >
+            {taxonomy.stats.total}
+          </span>
+        </button>
+        {(['oiseau', 'mammifere', 'reptile', 'amphibien'] as AnimalClass[]).map((cls) => {
+          const meta = ANIMAL_CLASS_META[cls];
+          const active = filters.animalClass === cls;
+          return (
+            <button
+              key={cls}
+              type="button"
+              onClick={() =>
+                onUpdateFilters({
+                  animalClass: active ? '' : cls,
+                  order: '',
+                  family: '',
+                  silhouette: '',
+                  presence: '',
+                })
+              }
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all sm:text-sm ${
+                active
+                  ? `${meta.chipActiveClass} shadow-sm`
+                  : 'border-stone bg-card text-ink hover:border-pine/40 dark:border-night-border dark:bg-night-card dark:text-night-ink'
+              }`}
+            >
+              <span>{meta.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
+                  active ? 'bg-white/25 text-white' : 'bg-stone/70 text-ink-muted dark:bg-night-elevated dark:text-night-muted'
+                }`}
+              >
+                {taxonomy.stats.byClass[cls]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* Preset pills */}
       <div className="flex flex-wrap items-center gap-2">

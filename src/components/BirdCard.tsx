@@ -8,7 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { Bird } from '../types/bird';
-import { ALPINE_TIER_META, IUCN_META, PRESENCE_META } from '../data/constants';
+import { ALPINE_TIER_META, ANIMAL_CLASS_META, IUCN_META, PRESENCE_META } from '../data/constants';
 import { useUserStore } from '../hooks/useUserStore';
 import { BirdImage } from './BirdImage';
 
@@ -23,6 +23,7 @@ export const BirdCard: React.FC<BirdCardProps> = ({ bird, onOpen }) => {
   const observed = isObserved(bird.id);
   const inCompare = compareIds.includes(bird.id);
   const alpineMeta = ALPINE_TIER_META[bird.alpineTier];
+  const classMeta = ANIMAL_CLASS_META[bird.animalClass];
   const iucnFr = IUCN_META[bird.iucnFrancePrimary] || IUCN_META.NE;
 
   return (
@@ -43,6 +44,13 @@ export const BirdCard: React.FC<BirdCardProps> = ({ bird, onOpen }) => {
         {/* Top badges */}
         <div className="absolute top-2.5 right-2.5 left-2.5 flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
+            {bird.animalClass !== 'oiseau' && (
+              <span
+                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold shadow-sm backdrop-blur-xs ${classMeta.badgeClass}`}
+              >
+                {classMeta.singular}
+              </span>
+            )}
             {bird.alpineTier !== 'plaines' && bird.alpineTier !== 'erratique' && (
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold shadow-sm ${alpineMeta.className}`}
@@ -115,6 +123,7 @@ export const BirdCard: React.FC<BirdCardProps> = ({ bird, onOpen }) => {
                 {PRESENCE_META[p].short}
               </span>
             ))}
+            {bird.presence.length === 0 && bird.animalClass === 'oiseau' && null}
           </div>
         </div>
 

@@ -9,8 +9,15 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { Bird, TaxonomyData, UserState } from '../types/bird';
-import { ANATOMY_ZONES, GLOSSARY_TERMS, IUCN_META, normalizeText } from '../data/constants';
+import type { AnimalClass, Bird, TaxonomyData, UserState } from '../types/bird';
+import {
+  ANATOMY_ZONES,
+  ANIMAL_CLASS_META,
+  FAUNA_FIELD_GUIDES,
+  GLOSSARY_TERMS,
+  IUCN_META,
+  normalizeText,
+} from '../data/constants';
 import { downloadTextFile, exportSightingsCsv } from '../services/storage';
 import { useUserStore } from '../hooks/useUserStore';
 
@@ -37,6 +44,7 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
   } = useUserStore();
 
   const [tab, setTab] = useState<'logbook' | 'anatomy' | 'glossary'>('logbook');
+  const [anatomySub, setAnatomySub] = useState<'guides' | 'bird_svg'>('guides');
   const [selectedZoneId, setSelectedZoneId] = useState('calotte');
   const [glossaryQuery, setGlossaryQuery] = useState('');
   const [importMsg, setImportMsg] = useState<string | null>(null);
@@ -123,6 +131,25 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
     return seen.size;
   }, [state.sightings, byId]);
 
+  const observedByClass = useMemo(() => {
+    const sets: Record<AnimalClass, Set<string>> = {
+      oiseau: new Set(),
+      mammifere: new Set(),
+      reptile: new Set(),
+      amphibien: new Set(),
+    };
+    for (const s of state.sightings) {
+      const b = byId.get(s.birdId);
+      if (b) sets[b.animalClass].add(b.id);
+    }
+    return {
+      oiseau: sets.oiseau.size,
+      mammifere: sets.mammifere.size,
+      reptile: sets.reptile.size,
+      amphibien: sets.amphibien.size,
+    };
+  }, [state.sightings, byId]);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -130,21 +157,40 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl dark:text-night-ink">
-              Guide Ornithologique &amp; Carnet de Terrain
+              Guide Naturaliste &amp; Carnet de Terrain
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-ink-muted dark:text-night-muted">
-              Consignez vos observations de France et des Alpes, exportez votre liste de vie, et
-              maîtrisez le vocabulaire topographique et les statuts UICN.
+              Consignez vos observations d’oiseaux, mammifères, reptiles et amphibiens, exportez
+              votre carnet et consultez nos clés de terrain et notre glossaire.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             {[
               { id: 'logbook' as const, label: 'Mon Carnet & Stats', icon: Eye },
-              { id: 'anatomy' as const, label: 'Anatomie Topographique', icon: Feather },
+              { id: 'anatomy' as const, label: 'Clés & Anatomie', icon: Feather },
               { id: 'glossary' as const, label: 'Glossaire & UICN', icon: BookOpen },
             ].map((t) => {
               const Icon = t.icon;
-              return (
+              const observedByClass = useMemo(() => {
+    const sets: Record<AnimalClass, Set<string>> = {
+      oiseau: new Set(),
+      mammifere: new Set(),
+      reptile: new Set(),
+      amphibien: new Set(),
+    };
+    for (const s of state.sightings) {
+      const b = byId.get(s.birdId);
+      if (b) sets[b.animalClass].add(b.id);
+    }
+    return {
+      oiseau: sets.oiseau.size,
+      mammifere: sets.mammifere.size,
+      reptile: sets.reptile.size,
+      amphibien: sets.amphibien.size,
+    };
+  }, [state.sightings, byId]);
+
+  return (
                 <button
                   key={t.id}
                   type="button"
@@ -199,6 +245,21 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
               </div>
               <div className="text-xs text-ink-muted dark:text-night-muted">Favoris enregistrés</div>
             </div>
+          </div>
+
+          {/* Mini breakdown by class */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {(['oiseau', 'mammifere', 'reptile', 'amphibien'] as AnimalClass[]).map((c) => (
+              <div
+                key={c}
+                className={`flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold ${ANIMAL_CLASS_META[c].badgeClass}`}
+              >
+                <span>{ANIMAL_CLASS_META[c].label}</span>
+                <span className="font-mono">
+                  {observedByClass[c]} / {taxonomy.stats.byClass[c]}
+                </span>
+              </div>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -374,7 +435,26 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
                 <div className="space-y-2">
                   {state.sightings.map((s) => {
                     const b = byId.get(s.birdId);
-                    return (
+                    const observedByClass = useMemo(() => {
+    const sets: Record<AnimalClass, Set<string>> = {
+      oiseau: new Set(),
+      mammifere: new Set(),
+      reptile: new Set(),
+      amphibien: new Set(),
+    };
+    for (const s of state.sightings) {
+      const b = byId.get(s.birdId);
+      if (b) sets[b.animalClass].add(b.id);
+    }
+    return {
+      oiseau: sets.oiseau.size,
+      mammifere: sets.mammifere.size,
+      reptile: sets.reptile.size,
+      amphibien: sets.amphibien.size,
+    };
+  }, [state.sightings, byId]);
+
+  return (
                       <div
                         key={s.id}
                         className="flex items-center justify-between gap-3 rounded-xl border border-stone bg-parchment/60 px-4 py-3 text-xs dark:border-night-border dark:bg-night-elevated"
@@ -424,8 +504,88 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
         </div>
       )}
 
-      {/* 2. ANATOMIE TOPOGRAPHIQUE INTERACTIVE */}
+      {/* 2. CLÉS DE TERRAIN & ANATOMIE TOPOGRAPHIQUE */}
       {tab === 'anatomy' && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setAnatomySub('guides')}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                anatomySub === 'guides'
+                  ? 'bg-pine text-white dark:bg-emerald-700'
+                  : 'border border-stone bg-card text-ink dark:border-night-border dark:bg-night-card dark:text-night-ink'
+              }`}
+            >
+              Clés mémo Faune (Vipère/Couleuvre, Chamois/Bouquetin, Traces)
+            </button>
+            <button
+              type="button"
+              onClick={() => setAnatomySub('bird_svg')}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                anatomySub === 'bird_svg'
+                  ? 'bg-pine text-white dark:bg-emerald-700'
+                  : 'border border-stone bg-card text-ink dark:border-night-border dark:bg-night-card dark:text-night-ink'
+              }`}
+            >
+              Topographie d’un oiseau (16 zones SVG)
+            </button>
+          </div>
+
+          {anatomySub === 'guides' ? (
+            <div className="space-y-5">
+              {FAUNA_FIELD_GUIDES.map((g) => (
+                <div
+                  key={g.id}
+                  className="overflow-hidden rounded-2xl border border-stone bg-card p-5 shadow-xs dark:border-night-border dark:bg-night-card"
+                >
+                  <h2 className="font-display text-xl font-semibold text-ink dark:text-night-ink">
+                    {g.title}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ink-muted dark:text-night-muted">
+                    {g.subtitle}
+                  </p>
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-stone bg-parchment/80 dark:border-night-border dark:bg-night-elevated">
+                          {g.columns.map((col) => (
+                            <th
+                              key={col}
+                              className="px-3 py-2.5 font-semibold text-ink dark:text-night-ink"
+                            >
+                              {col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {g.rows.map((row, ri) => (
+                          <tr
+                            key={ri}
+                            className="border-b border-stone/60 last:border-0 dark:border-night-border/60"
+                          >
+                            {row.map((cell, ci) => (
+                              <td
+                                key={ci}
+                                className={`px-3 py-2.5 ${
+                                  ci === 0
+                                    ? 'font-semibold text-pine dark:text-emerald-300'
+                                    : 'text-ink/90 dark:text-night-ink/90'
+                                }`}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="rounded-3xl border border-stone bg-card p-5 lg:col-span-7 dark:border-night-border dark:bg-night-card">
             <h2 className="mb-1 font-display text-xl font-semibold text-ink dark:text-night-ink">
@@ -468,7 +628,26 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
                 {/* Interactive pins */}
                 {ANATOMY_ZONES.map((z, idx) => {
                   const active = z.id === selectedZoneId;
-                  return (
+                  const observedByClass = useMemo(() => {
+    const sets: Record<AnimalClass, Set<string>> = {
+      oiseau: new Set(),
+      mammifere: new Set(),
+      reptile: new Set(),
+      amphibien: new Set(),
+    };
+    for (const s of state.sightings) {
+      const b = byId.get(s.birdId);
+      if (b) sets[b.animalClass].add(b.id);
+    }
+    return {
+      oiseau: sets.oiseau.size,
+      mammifere: sets.mammifere.size,
+      reptile: sets.reptile.size,
+      amphibien: sets.amphibien.size,
+    };
+  }, [state.sightings, byId]);
+
+  return (
                     <g
                       key={z.id}
                       onClick={() => setSelectedZoneId(z.id)}
@@ -531,6 +710,8 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
             </div>
           </div>
         </div>
+          )}
+        </div>
       )}
 
       {/* 3. GLOSSAIRE & STATUTS UICN */}
@@ -574,7 +755,26 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {['EX', 'RE', 'CR', 'EN', 'VU', 'NT', 'LC', 'DD', 'NA'].map((code) => {
                 const m = IUCN_META[code];
-                return (
+                const observedByClass = useMemo(() => {
+    const sets: Record<AnimalClass, Set<string>> = {
+      oiseau: new Set(),
+      mammifere: new Set(),
+      reptile: new Set(),
+      amphibien: new Set(),
+    };
+    for (const s of state.sightings) {
+      const b = byId.get(s.birdId);
+      if (b) sets[b.animalClass].add(b.id);
+    }
+    return {
+      oiseau: sets.oiseau.size,
+      mammifere: sets.mammifere.size,
+      reptile: sets.reptile.size,
+      amphibien: sets.amphibien.size,
+    };
+  }, [state.sightings, byId]);
+
+  return (
                   <div
                     key={code}
                     className="flex items-start gap-2.5 rounded-xl bg-parchment/70 p-3 dark:bg-night-elevated"

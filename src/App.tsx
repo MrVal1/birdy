@@ -15,6 +15,7 @@ import { SpeciesDetailModal } from './components/SpeciesDetailModal';
 
 const DEFAULT_FILTERS: FilterState = {
   query: '',
+  animalClass: '',
   preset: 'all',
   order: '',
   family: '',
@@ -99,10 +100,10 @@ const AppShell: React.FC = () => {
         </div>
         <div>
           <h1 className="font-display text-2xl font-semibold text-ink dark:text-night-ink">
-            Avifaune France &amp; Alpes
+            Faune France &amp; Alpes
           </h1>
           <p className="mt-1 text-sm text-ink-muted dark:text-night-muted">
-            Chargement de l’atlas complet des 645 espèces et de la taxonomie AviList 2026...
+            Chargement de l’atlas complet (oiseaux, mammifères, reptiles et amphibiens)...
           </p>
         </div>
       </div>
@@ -191,12 +192,14 @@ const AppShell: React.FC = () => {
       <footer className="mt-12 border-t border-stone bg-card/60 py-6 dark:border-night-border dark:bg-night-card/60">
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-center text-xs text-ink-muted sm:flex-row sm:px-6 sm:text-left dark:text-night-muted">
           <div>
-            <strong className="text-ink dark:text-night-ink">Avifaune France &amp; Alpes</strong> ·{' '}
-            {taxonomy.stats.total} espèces · {taxonomy.stats.orders} ordres ·{' '}
-            {taxonomy.stats.families} familles (mis à jour le {taxonomy.generatedAt})
+            <strong className="text-ink dark:text-night-ink">Faune France &amp; Alpes</strong> ·{' '}
+            {taxonomy.stats.total} espèces ({taxonomy.stats.byClass.oiseau} oiseaux,{' '}
+            {taxonomy.stats.byClass.mammifere} mammifères, {taxonomy.stats.byClass.reptile}{' '}
+            reptiles, {taxonomy.stats.byClass.amphibien} amphibiens) · mis à jour le{' '}
+            {taxonomy.generatedAt}
           </div>
           <div>
-            Sources : Wikipédia FR (AviList 2026 / UICN France / INPN) · iNaturalist API · Wikimedia Commons · OpenTopoMap
+            Sources : Wikipédia FR (UICN France / INPN / AviList 2026) · iNaturalist API · Wikimedia Commons · OpenTopoMap
           </div>
         </div>
       </footer>

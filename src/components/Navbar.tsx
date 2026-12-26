@@ -53,10 +53,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeView, onChangeView, totalB
             </div>
             <div className="leading-tight">
               <div className="font-display text-lg font-semibold tracking-tight text-ink dark:text-night-ink">
-                Avifaune
+                Faune
               </div>
               <div className="text-[11px] font-medium text-ink-muted dark:text-night-muted">
-                France &amp; Alpes · {totalBirds || '645'} espèces
+                France &amp; Alpes · {totalBirds || '900+'} espèces
               </div>
             </div>
           </button>

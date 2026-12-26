@@ -29,6 +29,7 @@ import type { Bird, InatPhoto, WikiSection } from '../types/bird';
 import {
   ALPINE_TIER_META,
   ALTITUDE_BELT_LABELS,
+  ANIMAL_CLASS_META,
   DIFFICULTY_META,
   HABITAT_LABELS,
   IUCN_META,
@@ -99,6 +100,7 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
   const iucnFr = IUCN_META[bird.iucnFrancePrimary] || IUCN_META.NE;
   const iucnGl = IUCN_META[bird.iucnGlobal] || IUCN_META.NE;
   const alpineMeta = ALPINE_TIER_META[bird.alpineTier];
+  const classMeta = ANIMAL_CLASS_META[bird.animalClass];
   const diffMeta = DIFFICULTY_META[bird.difficulty];
 
   const birdSightings = useMemo(
@@ -216,11 +218,12 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
   const wikiUrl = `https://fr.wikipedia.org/wiki/${encodeURIComponent(bird.wikiTitle.replace(/\s+/g, '_'))}`;
   const inpnUrl = bird.inpnId ? `https://inpn.mnhn.fr/espece/cd_nom/${bird.inpnId}` : null;
   const oiseauxNetUrl = `https://www.oiseaux.net/recherche/?q=${encodeURIComponent(bird.frenchName)}`;
+  const inatUrl = bird.inatId ? `https://www.inaturalist.org/taxa/${bird.inatId}` : null;
 
   const tabs: { id: DetailTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Synthèse & ID', icon: Eye },
     { id: 'wiki', label: 'Encyclopédie', icon: BookOpen },
-    { id: 'sounds', label: 'Chants & Cris', icon: Volume2 },
+    { id: 'sounds', label: bird.animalClass === 'oiseau' ? 'Chants & Cris' : 'Sons & Cris', icon: Volume2 },
     { id: 'map', label: 'Carte & Phéno.', icon: MapPin },
     { id: 'gallery', label: 'Galerie', icon: Images },
     { id: 'notes', label: `Carnet${birdSightings.length ? ` (${birdSightings.length})` : ''}`, icon: NotebookPen },
@@ -304,6 +307,9 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
             <div className="flex flex-col justify-between gap-4 sm:col-span-7">
               <div>
                 <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${classMeta.badgeClass}`}>
+                    {classMeta.singular}
+                  </span>
                   <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${alpineMeta.className}`}>
                     <Mountain className="h-3 w-3" />
                     {alpineMeta.label}
@@ -466,10 +472,10 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                   <div className="rounded-2xl border border-stone bg-card p-3.5 dark:border-night-border dark:bg-night-card">
                     <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted dark:text-night-muted">
                       <Feather className="h-3.5 w-3.5 text-glacier" />
-                      Envergure
+                      {bird.wingspanCm ? 'Envergure' : 'Classe'}
                     </div>
                     <div className="font-mono text-sm font-semibold text-ink dark:text-night-ink">
-                      {bird.wingspanCm || 'Non précisée'}
+                      {bird.wingspanCm || bird.classFr}
                     </div>
                   </div>
                   <div className="rounded-2xl border border-stone bg-card p-3.5 dark:border-night-border dark:bg-night-card">
@@ -523,7 +529,7 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                     {bird.nesting && (
                       <div>
                         <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted dark:text-night-muted">
-                          Nidification
+                          {bird.animalClass === 'oiseau' ? 'Nidification' : 'Reproduction & mise bas'}
                         </div>
                         <p className="mt-1 text-sm text-ink dark:text-night-ink">{bird.nesting}</p>
                       </div>
@@ -531,7 +537,7 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                     {bird.migration && (
                       <div>
                         <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted dark:text-night-muted">
-                          Statut &amp; migration
+                          {bird.animalClass === 'oiseau' ? 'Statut & migration' : 'Activité & saisonnalité'}
                         </div>
                         <p className="mt-1 text-sm text-ink dark:text-night-ink">{bird.migration}</p>
                       </div>
@@ -692,14 +698,26 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                         INPN MNHN <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
-                    <a
-                      href={oiseauxNetUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-stone bg-parchment px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
-                    >
-                      Oiseaux.net <ExternalLink className="h-3 w-3" />
-                    </a>
+                    {inatUrl && (
+                      <a
+                        href={inatUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone bg-parchment px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                      >
+                        iNaturalist <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    {bird.animalClass === 'oiseau' && (
+                      <a
+                        href={oiseauxNetUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone bg-parchment px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                      >
+                        Oiseaux.net <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
                   </div>
                 </div>
 

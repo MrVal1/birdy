@@ -1,6 +1,7 @@
 import type {
   AlpineTier,
   AltitudeBeltId,
+  AnimalClass,
   BirdColor,
   Difficulty,
   HabitatId,
@@ -8,6 +9,50 @@ import type {
   SilhouetteId,
   SizeClass,
 } from '../types/bird';
+
+export const ANIMAL_CLASS_META: Record<
+  AnimalClass,
+  {
+    label: string;
+    singular: string;
+    badgeClass: string;
+    chipActiveClass: string;
+    description: string;
+  }
+> = {
+  oiseau: {
+    label: 'Oiseaux',
+    singular: 'Oiseau',
+    badgeClass:
+      'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800/50',
+    chipActiveClass: 'border-pine bg-pine text-white dark:border-emerald-700 dark:bg-emerald-700',
+    description: 'Avifaune métropolitaine (AviList 2026)',
+  },
+  mammifere: {
+    label: 'Mammifères',
+    singular: 'Mammifère',
+    badgeClass:
+      'bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800/50',
+    chipActiveClass: 'border-amber-800 bg-amber-800 text-white dark:border-amber-700 dark:bg-amber-700',
+    description: 'Ongulés, carnivores, rongeurs, chauves-souris & cétacés',
+  },
+  reptile: {
+    label: 'Reptiles',
+    singular: 'Reptile',
+    badgeClass:
+      'bg-lime-50 text-lime-900 border border-lime-200 dark:bg-lime-950/60 dark:text-lime-200 dark:border-lime-800/50',
+    chipActiveClass: 'border-lime-700 bg-lime-700 text-white dark:border-lime-700 dark:bg-lime-700',
+    description: 'Vipères, couleuvres, lézards, orvet & tortues',
+  },
+  amphibien: {
+    label: 'Amphibiens',
+    singular: 'Amphibien',
+    badgeClass:
+      'bg-sky-50 text-sky-900 border border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800/50',
+    chipActiveClass: 'border-glacier bg-glacier text-white dark:border-sky-700 dark:bg-sky-700',
+    description: 'Salamandres, tritons, grenouilles, crapauds & rainettes',
+  },
+};
 
 export const HABITAT_LABELS: Record<HabitatId, string> = {
   haute_montagne: 'Haute montagne & alpages',
@@ -78,6 +123,41 @@ export const SILHOUETTE_LABELS: Record<SilhouetteId, string> = {
   oiseau_marin: 'Oiseau marin (goéland, mouette, puffin)',
   colombe_coucou: 'Pigeon / Tourterelle / Coucou',
   martinet_hirondelle: 'Hirondelle / Martinet',
+  ongule_montagne: 'Ongulé (bouquetin, chamois, cerf, chevreuil)',
+  carnivore: 'Carnivore (loup, lynx, renard, martre, hermine)',
+  rongeur_lagomorphe: 'Rongeur / Lièvre / Insectivore (marmotte, écureuil)',
+  chauve_souris: 'Chauve-souris (chiroptère)',
+  mammifere_marin: 'Mammifère marin (dauphin, baleine, phoque)',
+  serpent: 'Serpent (vipère, couleuvre)',
+  lezard: 'Lézard / Gecko / Orvet',
+  tortue: 'Tortue (terrestre, aquatique, marine)',
+  salamandre_triton: 'Salamandre / Triton / Spélerpès',
+  grenouille_crapaud: 'Grenouille / Crapaud / Rainette',
+};
+
+export const SILHOUETTES_BY_CLASS: Record<AnimalClass, SilhouetteId[]> = {
+  oiseau: [
+    'passereau',
+    'rapace_diurne',
+    'rapace_nocturne',
+    'oiseau_eau',
+    'limicole_echassier',
+    'gallinace',
+    'pic_grimpeur',
+    'corvide',
+    'oiseau_marin',
+    'colombe_coucou',
+    'martinet_hirondelle',
+  ],
+  mammifere: [
+    'ongule_montagne',
+    'carnivore',
+    'rongeur_lagomorphe',
+    'chauve_souris',
+    'mammifere_marin',
+  ],
+  reptile: ['serpent', 'lezard', 'tortue'],
+  amphibien: ['salamandre_triton', 'grenouille_crapaud'],
 };
 
 export const SIZE_CLASS_META: Record<
@@ -238,6 +318,61 @@ export const GLOSSARY_TERMS = [
   { term: 'Nidicole / Nidifuge', cat: 'Reproduction', def: 'Nidicole : poussins naissant nus et aveugles au nid (passereaux). Nidifuge : poussins couverts de duvet quittant aussitôt le nid (canards, lagopède).' },
   { term: 'Zygodactyle', cat: 'Anatomie', def: 'Patte à deux doigts tournés vers l’avant et deux vers l’arrière, adaptée pour grimper sur l’écorce (pics, coucous).' },
   { term: 'Bague / GPS (phénologie)', cat: 'Science', def: 'La phénologie étudie la répartition des événements biologiques au fil des mois (arrivées migratoires, nidification, hivernage).' },
+  { term: 'Hibernation', cat: 'Mammifères', def: 'État de léthargie profonde où la température corporelle et le rythme cardiaque chutent fortement (Marmotte des Alpes, Loir, Lérot, Hérisson, chauves-souris).' },
+  { term: 'Hivernation', cat: 'Mammifères', def: 'Sommeil hivernal léger sans chute extrême de température, permettant un réveil rapide (Ours brun, Blaireau).' },
+  { term: 'Mue hivernale (blanchiment)', cat: 'Alpes', def: 'Passage à un pelage ou plumage blanc pur l’hiver pour le camouflage sur la neige (Lièvre variable, Hermine, Lagopède alpin).' },
+  { term: 'Brame', cat: 'Mammifères', def: 'Cri rauque et puissant poussé par le Cerf élaphe mâle en septembre-octobre pour attirer les biches et impressionner ses rivaux.' },
+  { term: 'Écholocalisation', cat: 'Mammifères', def: 'Sonar naturel ultrasonore utilisé par les chauves-souris et dauphins pour se repérer et chasser dans le noir ou sous l’eau.' },
+  { term: 'Ectotherme', cat: 'Reptiles & Amphibiens', def: 'Animal dont la température interne dépend du milieu ambiant (soleil, rochers chauds, eau). Les reptiles et amphibiens hivernent donc l’hiver.' },
+  { term: 'Pupille verticale / ronde', cat: 'Reptiles', def: 'En France, les vipères ont la pupille verticale en fente (comme un chat) ; toutes les couleuvres et l’orvet ont la pupille ronde.' },
+  { term: 'Vivipare / Ovovivipare', cat: 'Reproduction', def: 'Espèce donnant directement naissance à des petits formés sans ponte d’œuf externe (Salamandre noire, Vipère aspic, Lézard vivipare en altitude).' },
+  { term: 'Glandes parotoïdes', cat: 'Amphibiens', def: 'Glandes défensives situées derrière les yeux des crapauds et salamandres, sécrétant une substance irritante dissuasive.' },
+  { term: 'Autotomie', cat: 'Reptiles', def: 'Capacité des lézards (et de l’orvet) à détacher volontairement leur queue pour échapper à un prédateur ; elle repousse ensuite plus courte.' },
+  { term: 'Mélanisme', cat: 'Alpes', def: 'Excès de pigments noirs donnant des individus tout noirs — fréquent chez la Vipère aspic en haute montagne pour capter plus vite la chaleur solaire.' },
+  { term: 'Épreintes / Latrines / Boutis', cat: 'Indices de terrain', def: 'Signes de présence : épreintes (Loutre), latrines creusées (Blaireau), boutis de terre retournée (Sanglier), arbres taillés en crayon (Castor).' },
+];
+
+export const FAUNA_FIELD_GUIDES = [
+  {
+    id: 'serpents_orvet',
+    title: 'Vipère vs Couleuvre vs Orvet',
+    subtitle: 'La fiche indispensable pour reconnaître sereinement les reptiles sans pattes en France',
+    columns: ['Critère', 'Vipères (Aspic, Péliade)', 'Couleuvres (inoffensives)', 'Orvet fragile (lézard apode)'],
+    rows: [
+      ['Pupille', 'Verticale (en fente de chat)', 'Ronde', 'Ronde + paupières mobiles'],
+      ['Tête', 'Triangulaire, cou marqué', 'Ovale, peu marquée', 'Non distincte du cou'],
+      ['Écailles crâne', 'Petites et irrégulières', 'Grandes plaques symétriques', 'Écailles lisses brillantes'],
+      ['Corps & queue', 'Trapu, queue courte abrupte', 'Fin, élancé, longue queue', 'Cylindrique rigide, fragile'],
+      ['Comportement', 'Discret, fuit ou siffle', 'Très rapide, nageur parfois', 'Très lent, aime le compost'],
+    ],
+  },
+  {
+    id: 'chamois_bouquetin',
+    title: 'Chamois vs Bouquetin des Alpes',
+    subtitle: 'Identifier nos deux rois des parois rocheuses dès le premier regard',
+    columns: ['Critère', 'Chamois', 'Bouquetin des Alpes'],
+    rows: [
+      ['Visage', 'Masque blanc et noir très net', 'Brun-gris uniforme sans masque'],
+      ['Cornes', 'Fines, noires, en crochet (2 sexes)', 'Mâle : immenses courbées annelées'],
+      ['Silhouette', 'Fine, légère (25–45 kg)', 'Massive, musclée (40–110 kg)'],
+      ['Distance fuite', 'Très farouche, fuit vite', 'Peu farouche près des cols'],
+      ['Cri d’alerte', 'Chuintement sifflé « chhhuit ! »', 'Sifflement aigu plus rare'],
+    ],
+  },
+  {
+    id: 'traces_montagne',
+    title: 'Indices & traces clés en France et dans les Alpes',
+    subtitle: 'Reconnaître les animaux même lorsqu’ils restent cachés',
+    columns: ['Espèce', 'Indice typique sur le terrain', 'Où chercher ?'],
+    rows: [
+      ['Marmotte des Alpes', 'Sifflement strident + terriers multiples', 'Alpages ensoleillés 1 400–3 000 m'],
+      ['Lièvre variable', 'Piste en « Y » très large et velue', 'Neige fraîche en subalpin / alpin'],
+      ['Loup gris', 'Piste rectiligne en ligne droite (~10 cm)', 'Cols forestiers et neige fraîche'],
+      ['Castor d’Eurasie', 'Troncs taillés en pointe (« crayon »)', 'Berges de l’Isère, Rhône, Durance'],
+      ['Écureuil vs Bec-croisé', 'Cônes épluchés en désordre vs écailles fendues', 'Sous les épicéas en forêt'],
+      ['Cerf élaphe', 'Brame automnal + frottis sur écorces', 'Forêts de montagne (mi-sept. – mi-oct.)'],
+    ],
+  },
 ];
 
 export const ANATOMY_ZONES = [

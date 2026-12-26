@@ -2,6 +2,7 @@ import React from 'react';
 import { Filter, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import type {
   AltitudeBeltId,
+  AnimalClass,
   BiogeoStatus,
   Difficulty,
   FilterState,
@@ -13,9 +14,11 @@ import type {
 } from '../types/bird';
 import {
   ALTITUDE_BELT_LABELS,
+  ANIMAL_CLASS_META,
   DIFFICULTY_META,
   HABITAT_LABELS,
   IUCN_META,
+  SILHOUETTES_BY_CLASS,
   SILHOUETTE_LABELS,
 } from '../data/constants';
 
@@ -40,10 +43,16 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   mobileOpen,
   onCloseMobile,
 }) => {
-  const selectedOrder = orders.find((o) => o.name === filters.order);
+  const visibleOrders = filters.animalClass
+    ? orders.filter((o) => o.animalClass === filters.animalClass)
+    : orders;
+  const selectedOrder = visibleOrders.find((o) => o.name === filters.order);
   const families = selectedOrder
     ? selectedOrder.families
-    : orders.flatMap((o) => o.families).sort((a, b) => a.name.localeCompare(b.name));
+    : visibleOrders.flatMap((o) => o.families).sort((a, b) => a.name.localeCompare(b.name));
+  const silhouetteOptions = filters.animalClass
+    ? SILHOUETTES_BY_CLASS[filters.animalClass]
+    : (Object.keys(SILHOUETTE_LABELS) as SilhouetteId[]);
 
   const content = (
     <div className="space-y-4">
@@ -88,7 +97,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           type="text"
           value={filters.query}
           onChange={(e) => onChange({ query: e.target.value })}
-          placeholder="Rechercher un oiseau, latin... (/)"
+          placeholder="Rechercher un animal, latin... (/)"
           className="w-full rounded-xl border border-stone bg-parchment/60 py-2.5 pr-8 pl-9 text-sm text-ink placeholder:text-ink-muted/70 focus:border-pine focus:bg-card focus:outline-none dark:border-night-border dark:bg-night-elevated dark:text-night-ink dark:focus:border-emerald-600"
         />
         {filters.query && (
@@ -101,6 +110,33 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             <X className="h-3.5 w-3.5" />
           </button>
         )}
+      </div>
+
+      {/* Classe animale */}
+      <div>
+        <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-ink-muted dark:text-night-muted">
+          Classe animale
+        </label>
+        <select
+          value={filters.animalClass}
+          onChange={(e) =>
+            onChange({
+              animalClass: e.target.value as AnimalClass | '',
+              order: '',
+              family: '',
+              silhouette: '',
+              presence: '',
+            })
+          }
+          className="w-full rounded-xl border border-stone bg-card px-3 py-2 text-xs font-medium text-ink focus:border-pine focus:outline-none dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+        >
+          <option value="">Toute la faune (4 classes)</option>
+          {(Object.keys(ANIMAL_CLASS_META) as AnimalClass[]).map((c) => (
+            <option key={c} value={c}>
+              {ANIMAL_CLASS_META[c].label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Sort */}
@@ -127,7 +163,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
       <div className="grid grid-cols-1 gap-3">
         <div>
           <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-ink-muted dark:text-night-muted">
-            Ordre ({orders.length})
+            Ordre ({visibleOrders.length})
           </label>
           <select
             value={filters.order}
@@ -135,7 +171,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             className="w-full rounded-xl border border-stone bg-card px-3 py-2 text-xs text-ink focus:border-pine focus:outline-none dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
           >
             <option value="">Tous les ordres</option>
-            {orders.map((o) => (
+            {visibleOrders.map((o) => (
               <option key={o.name} value={o.name}>
                 {o.fr} ({o.count})
               </option>
@@ -211,7 +247,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           className="w-full rounded-xl border border-stone bg-card px-3 py-2 text-xs text-ink focus:border-pine focus:outline-none dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
         >
           <option value="">Tous les groupes</option>
-          {(Object.keys(SILHOUETTE_LABELS) as SilhouetteId[]).map((id) => (
+          {silhouetteOptions.map((id) => (
             <option key={id} value={id}>
               {SILHOUETTE_LABELS[id]}
             </option>
@@ -219,36 +255,38 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </select>
       </div>
 
-      {/* Presence chips */}
-      <div>
-        <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-ink-muted dark:text-night-muted">
-          Statut de présence
-        </label>
-        <div className="grid grid-cols-4 gap-1.5">
-          {[
-            { val: '', label: 'Tous' },
-            { val: 'NI', label: 'NI' },
-            { val: 'HI', label: 'HI' },
-            { val: 'PA', label: 'PA' },
-          ].map((opt) => (
-            <button
-              key={opt.label}
-              type="button"
-              onClick={() => onChange({ presence: opt.val as PresenceCode | '' })}
-              className={`rounded-lg border py-1.5 text-xs font-semibold transition-colors ${
-                filters.presence === opt.val
-                  ? 'border-pine bg-pine text-white dark:border-emerald-700 dark:bg-emerald-700'
-                  : 'border-stone bg-card text-ink-muted hover:border-pine/40 dark:border-night-border dark:bg-night-elevated dark:text-night-muted'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+      {/* Presence chips (oiseaux uniquement) */}
+      {(!filters.animalClass || filters.animalClass === 'oiseau') && (
+        <div>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-ink-muted dark:text-night-muted">
+            Statut de présence (oiseaux)
+          </label>
+          <div className="grid grid-cols-4 gap-1.5">
+            {[
+              { val: '', label: 'Tous' },
+              { val: 'NI', label: 'NI' },
+              { val: 'HI', label: 'HI' },
+              { val: 'PA', label: 'PA' },
+            ].map((opt) => (
+              <button
+                key={opt.label}
+                type="button"
+                onClick={() => onChange({ presence: opt.val as PresenceCode | '' })}
+                className={`rounded-lg border py-1.5 text-xs font-semibold transition-colors ${
+                  filters.presence === opt.val
+                    ? 'border-pine bg-pine text-white dark:border-emerald-700 dark:bg-emerald-700'
+                    : 'border-stone bg-card text-ink-muted hover:border-pine/40 dark:border-night-border dark:bg-night-elevated dark:text-night-muted'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-[10px] text-ink-muted dark:text-night-muted">
+            NI : Nicheur · HI : Hivernant · PA : Passage
+          </p>
         </div>
-        <p className="mt-1 text-[10px] text-ink-muted dark:text-night-muted">
-          NI : Nicheur · HI : Hivernant · PA : Passage
-        </p>
-      </div>
+      )}
 
       {/* Biogeography & IUCN */}
       <div className="grid grid-cols-2 gap-2.5">

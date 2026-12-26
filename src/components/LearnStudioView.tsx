@@ -113,6 +113,10 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
     if (key === 'alps_specialists') {
       return birds.filter((b) => b.alpineTier === 'specialiste' || b.alpineTier === 'montagnard');
     }
+    if (key === 'class:oiseau' || key === 'class:mammifere' || key === 'class:reptile' || key === 'class:amphibien') {
+      const cls = key.slice(6);
+      return birds.filter((b) => b.animalClass === cls && b.isRegular);
+    }
     if (key === 'beginner') {
       return birds.filter((b) => b.difficulty === 'debutant' && b.isRegular);
     }
@@ -209,11 +213,11 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
         };
       }
 
-      // Intelligent distractors: prefer same confusions, then same family, then same order
+      // Intelligent distractors: prefer same confusions, then same family/order/class!
       const distractorSet = new Map<string, Bird>();
       for (const c of target.confusions) {
         const cb = byId.get(c.id);
-        if (cb && cb.id !== target.id) distractorSet.set(cb.id, cb);
+        if (cb && cb.id !== target.id && cb.animalClass === target.animalClass) distractorSet.set(cb.id, cb);
       }
       const sameFamily = shuffle(
         birds.filter((b) => b.family === target.family && b.id !== target.id && b.isRegular)
@@ -228,6 +232,13 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
       for (const o of sameOrder) {
         if (distractorSet.size >= 3) break;
         distractorSet.set(o.id, o);
+      }
+      const sameClass = shuffle(
+        birds.filter((b) => b.animalClass === target.animalClass && b.id !== target.id && b.isRegular)
+      );
+      for (const sc of sameClass) {
+        if (distractorSet.size >= 3) break;
+        distractorSet.set(sc.id, sc);
       }
       for (const fallback of shuffle(pool)) {
         if (distractorSet.size >= 3) break;
@@ -305,11 +316,11 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
               Studio Pédagogique &amp; Répétition Espacée (SM-2)
             </div>
             <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl dark:text-night-ink">
-              Apprendre durablement les oiseaux
+              Apprendre durablement la faune
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-ink-muted dark:text-night-muted">
-              Progressez avec 12 parcours thématiques guidés, des flashcards intelligentes à
-              répétition espacée et des quiz multi-modes avec distracteurs proches.
+              Progressez avec {taxonomy.learningPaths.length} parcours thématiques guidés (oiseaux,
+              mammifères, reptiles et amphibiens), des flashcards SM-2 et des quiz multi-modes.
             </p>
           </div>
 
@@ -339,7 +350,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
         {/* Sub-nav */}
         <div className="mt-6 flex flex-wrap gap-2">
           {[
-            { id: 'paths' as LearnTab, label: 'Parcours guidés (12)', icon: Layers },
+            { id: 'paths' as LearnTab, label: `Parcours guidés (${taxonomy.learningPaths.length})`, icon: Layers },
             { id: 'flashcards' as LearnTab, label: `Flashcards SM-2${dueCount ? ` (${dueCount})` : ''}`, icon: BookOpen },
             { id: 'quiz' as LearnTab, label: 'Quiz multi-modes', icon: HelpCircle },
           ].map((t) => {
@@ -460,7 +471,11 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
               className="rounded-xl border border-stone bg-parchment px-3 py-2 text-xs font-semibold text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
             >
               <option value="due">À réviser aujourd’hui ({dueCount})</option>
-              <option value="alps_specialists">Spécialistes Alpes &amp; Montagne</option>
+              <option value="alps_specialists">Toute la faune alpine &amp; montagne</option>
+              <option value="class:mammifere">Mammifères de France &amp; Alpes</option>
+              <option value="class:reptile">Reptiles de France</option>
+              <option value="class:amphibien">Amphibiens de France</option>
+              <option value="class:oiseau">Oiseaux de France &amp; Alpes</option>
               <option value="beginner">Incontournables (Débutant)</option>
               <option value="curated">Toutes les fiches enrichies</option>
               <option value="favorites">Mes favoris</option>
@@ -696,9 +711,13 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                     onChange={(e) => setQuizDeckKey(e.target.value)}
                     className="w-full rounded-xl border border-stone bg-parchment px-3 py-2.5 text-sm font-medium text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
                   >
-                    <option value="alps_specialists">Spécialistes Alpes &amp; Montagne</option>
+                    <option value="alps_specialists">Toute la faune alpine &amp; montagne</option>
+                    <option value="class:mammifere">Mammifères de France &amp; Alpes</option>
+                    <option value="class:reptile">Reptiles de France</option>
+                    <option value="class:amphibien">Amphibiens de France</option>
+                    <option value="class:oiseau">Oiseaux de France &amp; Alpes</option>
                     <option value="beginner">Incontournables (Débutant)</option>
-                    <option value="curated">Toutes les fiches enrichies (122)</option>
+                    <option value="curated">Toutes les fiches enrichies ({taxonomy.stats.curated})</option>
                     <option value="belt:nival">Étage Nival (&gt; 2 800 m)</option>
                     <option value="belt:alpin">Étage Alpin (2 200 – 2 800 m)</option>
                     <option value="belt:subalpin">Étage Subalpin (1 600 – 2 200 m)</option>

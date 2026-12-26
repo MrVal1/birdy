@@ -1,3 +1,5 @@
+export type AnimalClass = 'oiseau' | 'mammifere' | 'reptile' | 'amphibien';
+
 export type AlpineTier = 'specialiste' | 'montagnard' | 'present' | 'plaines' | 'erratique';
 
 export type AltitudeBeltId = 'collineen' | 'montagnard' | 'subalpin' | 'alpin' | 'nival';
@@ -25,7 +27,17 @@ export type SilhouetteId =
   | 'corvide'
   | 'oiseau_marin'
   | 'colombe_coucou'
-  | 'martinet_hirondelle';
+  | 'martinet_hirondelle'
+  | 'ongule_montagne'
+  | 'carnivore'
+  | 'rongeur_lagomorphe'
+  | 'chauve_souris'
+  | 'mammifere_marin'
+  | 'serpent'
+  | 'lezard'
+  | 'tortue'
+  | 'salamandre_triton'
+  | 'grenouille_crapaud';
 
 export type SizeClass = 'tres_petit' | 'petit' | 'moyen' | 'grand' | 'tres_grand';
 
@@ -59,6 +71,8 @@ export interface BirdConfusion {
 export interface Bird {
   id: string;
   taxonomicOrderIndex: number;
+  animalClass: AnimalClass;
+  classFr: string;
   frenchName: string;
   scientificName: string;
   authority: string;
@@ -108,6 +122,8 @@ export interface Bird {
   isCurated: boolean;
 }
 
+export type Species = Bird;
+
 export interface FamilyMeta {
   name: string;
   fr: string;
@@ -123,6 +139,7 @@ export interface OrderMeta {
   fr: string;
   subtitle: string;
   description: string;
+  animalClass: AnimalClass;
   count: number;
   regularCount: number;
   alpsCount: number;
@@ -176,6 +193,7 @@ export interface ConfusionDuel {
 
 export interface TaxonomyStats {
   total: number;
+  byClass: Record<AnimalClass, number>;
   regular: number;
   inAlps: number;
   alpineSpecialists: number;
@@ -215,6 +233,7 @@ export type PresetKey =
 
 export interface FilterState {
   query: string;
+  animalClass: AnimalClass | '';
   preset: PresetKey;
   order: string;
   family: string;

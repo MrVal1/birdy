@@ -17,5 +17,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Note : public/data/birds.json et public/data/taxonomy.json sont volontairement
+# Note : public/data/species.json et public/data/taxonomy.json sont volontairement
 # versionnés afin que Portainer puisse builder directement depuis GitHub sans Python.

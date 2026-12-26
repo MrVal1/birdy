@@ -1,20 +1,26 @@
 {
-  "generatedAt": "2026-12-19",
+  "generatedAt": "2026-12-26",
   "sources": [
-    "Wikipédia FR (Liste des oiseaux en France métropolitaine — AviList 2026 / UICN France / CAF / INPN)",
+    "Wikipédia FR (Oiseaux, Mammifères, Reptiles & Amphibiens en France métropolitaine — UICN France / INPN)",
     "iNaturalist API (observations research-grade France & 6 départements alpins)",
     "Wikimedia Commons (médias & aires de répartition)"
   ],
   "stats": {
-    "total": 645,
-    "regular": 367,
-    "inAlps": 341,
-    "alpineSpecialists": 52,
-    "orders": 25,
-    "families": 85,
-    "curated": 122,
-    "withPhoto": 645,
-    "withInat": 527
+    "total": 929,
+    "byClass": {
+      "oiseau": 645,
+      "mammifere": 188,
+      "reptile": 49,
+      "amphibien": 47
+    },
+    "regular": 607,
+    "inAlps": 483,
+    "alpineSpecialists": 81,
+    "orders": 37,
+    "families": 149,
+    "curated": 169,
+    "withPhoto": 929,
+    "withInat": 739
   },
   "orders": [
     {
@@ -22,6 +28,7 @@
       "fr": "Ansériformes",
       "subtitle": "Canards, oies, cygnes & harles",
       "description": "Oiseaux aquatiques palmés à bec plat muni de lamelles filtrantes, présents sur les lacs, rivières, étangs et littoraux.",
+      "animalClass": "oiseau",
       "count": 60,
       "regularCount": 40,
       "alpsCount": 36,
@@ -42,6 +49,7 @@
       "fr": "Galliformes",
       "subtitle": "Tétras, lagopède, perdrix & faisans",
       "description": "Oiseaux terrestres robustes à vol explosif. Les Alpes abritent les joyaux de la famille des tétraoninés (Lagopède, Tétras lyre, Gélinotte).",
+      "animalClass": "oiseau",
       "count": 14,
       "regularCount": 13,
       "alpsCount": 10,
@@ -71,6 +79,7 @@
       "fr": "Phoenicoptériformes",
       "subtitle": "Flamants",
       "description": "Grands échassiers filtres-plancton emblématiques des lagunes méditerranéennes comme la Camargue.",
+      "animalClass": "oiseau",
       "count": 2,
       "regularCount": 1,
       "alpsCount": 1,
@@ -91,6 +100,7 @@
       "fr": "Podicipédiformes",
       "subtitle": "Grèbes",
       "description": "Plongeurs d'eau douce aux pattes lobées situées très en arrière du corps, célèbres pour leurs parades nuptiales aquatiques.",
+      "animalClass": "oiseau",
       "count": 6,
       "regularCount": 4,
       "alpsCount": 5,
@@ -111,6 +121,7 @@
       "fr": "Otidiformes",
       "subtitle": "Outardes",
       "description": "Grands oiseaux terrestres des plaines steppiques et agricoles sèches, aujourd'hui rarissimes en France.",
+      "animalClass": "oiseau",
       "count": 3,
       "regularCount": 1,
       "alpsCount": 1,
@@ -131,6 +142,7 @@
       "fr": "Cuculiformes",
       "subtitle": "Coucous",
       "description": "Oiseaux arboricoles célèbres pour leur parasitisme de couvée et le chant printanier caractéristique du Coucou gris.",
+      "animalClass": "oiseau",
       "count": 4,
       "regularCount": 2,
       "alpsCount": 2,
@@ -151,6 +163,7 @@
       "fr": "Ptérocliformes",
       "subtitle": "Gangas",
       "description": "Oiseaux des steppes arides et de la plaine de la Crau, adaptés aux milieux secs et pierreux.",
+      "animalClass": "oiseau",
       "count": 2,
       "regularCount": 1,
       "alpsCount": 0,
@@ -171,6 +184,7 @@
       "fr": "Columbiformes",
       "subtitle": "Pigeons & tourterelles",
       "description": "Oiseaux granivores au vol puissant et direct, au bec fin muni d'une cire charnue à la base.",
+      "animalClass": "oiseau",
       "count": 6,
       "regularCount": 5,
       "alpsCount": 5,
@@ -191,6 +205,7 @@
       "fr": "Gruiformes",
       "subtitle": "Grues, râles, poules d'eau & foulques",
       "description": "Regroupe de grands migrateurs spectaculaires (Grue cendrée) et des oiseaux discrets des roselières et étangs.",
+      "animalClass": "oiseau",
       "count": 17,
       "regularCount": 9,
       "alpsCount": 8,
@@ -220,6 +235,7 @@
       "fr": "Charadriiformes",
       "subtitle": "Limicoles, goélands, mouettes, sternes & alcidés",
       "description": "L'un des ordres les plus diversifiés : oiseaux de rivage, de marais et de haute mer, champions des migrations au long cours.",
+      "animalClass": "oiseau",
       "count": 135,
       "regularCount": 66,
       "alpsCount": 59,
@@ -321,6 +337,7 @@
       "fr": "Gaviiformes",
       "subtitle": "Plongeons",
       "description": "Grands oiseaux aquatiques nordiques hivernant sur les côtes et parfois sur les grands lacs alpins (Léman, Bourget, Annecy).",
+      "animalClass": "oiseau",
       "count": 5,
       "regularCount": 3,
       "alpsCount": 3,
@@ -341,6 +358,7 @@
       "fr": "Procellariiformes",
       "subtitle": "Albatros, puffins & océanites",
       "description": "Oiseaux purement pélagiques dotés de narines tubulaires, passant presque toute leur vie au-dessus de l'océan.",
+      "animalClass": "oiseau",
       "count": 24,
       "regularCount": 9,
       "alpsCount": 3,
@@ -388,6 +406,7 @@
       "fr": "Ciconiiformes",
       "subtitle": "Cigognes",
       "description": "Grands échassiers planeurs à long cou et long bec, pratiquant le vol à voile thermique lors des migrations.",
+      "animalClass": "oiseau",
       "count": 2,
       "regularCount": 2,
       "alpsCount": 2,
@@ -408,6 +427,7 @@
       "fr": "Suliformes",
       "subtitle": "Fous, cormorans & frégates",
       "description": "Grands oiseaux piscivores plongeurs des mers et des grands plans d'eau continentaux.",
+      "animalClass": "oiseau",
       "count": 9,
       "regularCount": 3,
       "alpsCount": 5,
@@ -446,6 +466,7 @@
       "fr": "Pélécaniformes",
       "subtitle": "Hérons, aigrettes, ibis, spatules & pélicans",
       "description": "Grands échassiers aquatiques volant généralement le cou replié en S (sauf ibis et spatules).",
+      "animalClass": "oiseau",
       "count": 21,
       "regularCount": 12,
       "alpsCount": 13,
@@ -484,6 +505,7 @@
       "fr": "Caprimulgiformes",
       "subtitle": "Engoulevents",
       "description": "Oiseaux crépusculaires et nocturnes au plumage écorce mimétique, chassant les insectes en vol grâce à un bec immense.",
+      "animalClass": "oiseau",
       "count": 3,
       "regularCount": 1,
       "alpsCount": 1,
@@ -504,6 +526,7 @@
       "fr": "Apodiformes",
       "subtitle": "Martinets",
       "description": "Maîtres absolus du vol en ailes en faux, capables de rester en l'air des mois sans se poser. Le Martinet à ventre blanc règne sur les falaises alpines.",
+      "animalClass": "oiseau",
       "count": 6,
       "regularCount": 3,
       "alpsCount": 3,
@@ -524,6 +547,7 @@
       "fr": "Strigiformes",
       "subtitle": "Chouettes & hiboux",
       "description": "Rapaces nocturnes au vol silencieux et à l'ouïe asymétrique ultra-développée. Les Alpes abritent la minuscule Chevêchette et la Chouette de Tengmalm.",
+      "animalClass": "oiseau",
       "count": 12,
       "regularCount": 9,
       "alpsCount": 9,
@@ -553,6 +577,7 @@
       "fr": "Accipitriformes",
       "subtitle": "Aigles, vautours, buses, milans, éperviers & balbuzard",
       "description": "Grands rapaces diurnes planeurs ou forestiers. Symbole absolu des Alpes avec l'Aigle royal, le Gypaète barbu et le Vautour fauve.",
+      "animalClass": "oiseau",
       "count": 32,
       "regularCount": 22,
       "alpsCount": 22,
@@ -582,6 +607,7 @@
       "fr": "Bucérotiformes",
       "subtitle": "Huppe fasciée",
       "description": "Représenté en France par la spectaculaire Huppe fasciée au plumage rose-cannelle, noir et blanc et au bec recourbé.",
+      "animalClass": "oiseau",
       "count": 1,
       "regularCount": 1,
       "alpsCount": 1,
@@ -602,6 +628,7 @@
       "fr": "Coraciiformes",
       "subtitle": "Martin-pêcheur, guêpiers & rollier",
       "description": "Oiseaux aux couleurs tropicales éclatantes (bleu turquoise, émeraude, or), souvent liés aux berges sableuses et zones ensoleillées.",
+      "animalClass": "oiseau",
       "count": 5,
       "regularCount": 3,
       "alpsCount": 3,
@@ -640,6 +667,7 @@
       "fr": "Piciformes",
       "subtitle": "Pics & torcol",
       "description": "Oiseaux grimpeurs à pattes zygodactyles et queue rigide, ingénieurs des forêts qui creusent des loges utilisées par de nombreuses autres espèces.",
+      "animalClass": "oiseau",
       "count": 10,
       "regularCount": 10,
       "alpsCount": 7,
@@ -660,6 +688,7 @@
       "fr": "Falconiformes",
       "subtitle": "Faucons",
       "description": "Rapaces diurnes rapides à ailes pointues et œil noir, célèbres pour le vol en saint-esprit (Crécerelle) ou les piqués vertigineux (Pèlerin).",
+      "animalClass": "oiseau",
       "count": 11,
       "regularCount": 6,
       "alpsCount": 6,
@@ -680,6 +709,7 @@
       "fr": "Psittaciformes",
       "subtitle": "Perruches & perroquets",
       "description": "Espèces introduites et naturalisées localement en milieu urbain et périurbain (Perruche à collier).",
+      "animalClass": "oiseau",
       "count": 4,
       "regularCount": 4,
       "alpsCount": 3,
@@ -709,6 +739,7 @@
       "fr": "Passériformes",
       "subtitle": "Passereaux (oiseaux chanteurs & corvidés)",
       "description": "Plus de la moitié des oiseaux du monde : mésanges, grives, merles, fauvettes, pinsons, alouettes, hirondelles, corvidés, tichodrome et cincle.",
+      "animalClass": "oiseau",
       "count": 251,
       "regularCount": 137,
       "alpsCount": 133,
@@ -1056,6 +1087,726 @@
           "alpsCount": 0
         }
       ]
+    },
+    {
+      "name": "Diprotodontia",
+      "fr": "Diprotodontes (marsupiaux)",
+      "subtitle": "Wallaby de Bennett (introduit)",
+      "description": "Marsupial d'origine australienne localement introduit et naturalisé dans la forêt de Rambouillet.",
+      "animalClass": "mammifere",
+      "count": 1,
+      "regularCount": 1,
+      "alpsCount": 0,
+      "families": [
+        {
+          "name": "Macropodidae",
+          "fr": "Wallaby (introduit)",
+          "description": "Marsupial herbivore introduit localement en Île-de-France.",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 0
+        }
+      ]
+    },
+    {
+      "name": "Lagomorpha",
+      "fr": "Lagomorphes",
+      "subtitle": "Lièvre variable, lièvre d'Europe & lapin de garenne",
+      "description": "Proches cousins des rongeurs dotés d'une seconde paire de petites incisives supérieures. Le Lièvre variable blanchit entièrement chaque hiver en altitude.",
+      "animalClass": "mammifere",
+      "count": 6,
+      "regularCount": 5,
+      "alpsCount": 3,
+      "families": [
+        {
+          "name": "Leporidae",
+          "fr": "Lièvre variable, lièvre d'Europe & lapin",
+          "description": "Mammifères sauteurs aux longues oreilles et pattes arrière puissantes.",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 5,
+          "regularCount": 5,
+          "alpsCount": 3
+        },
+        {
+          "name": "Prolagidae",
+          "fr": "Pika sarde (disparu)",
+          "description": "Petit lagomorphe disparu durant l'Holocène.",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 0
+        }
+      ]
+    },
+    {
+      "name": "Rodentia",
+      "fr": "Rongeurs",
+      "subtitle": "Marmotte, écureuil, castor, loir, campagnol des neiges & mulots",
+      "description": "Ordre le plus riche en espèces : incisives à croissance continue. La Marmotte des Alpes et le Campagnol des neiges règnent sur les étages alpin et nival.",
+      "animalClass": "mammifere",
+      "count": 41,
+      "regularCount": 33,
+      "alpsCount": 23,
+      "families": [
+        {
+          "name": "Echimyidae",
+          "fr": "Ragondin & rats épineux",
+          "description": "Rongeurs semi-aquatiques introduits (Ragondin).",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Hystricidae",
+          "fr": "Porc-épic à crête",
+          "description": "Grand rongeur nocturne à piquants (rare/en expansion dans le Sud-Est).",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Gliridae",
+          "fr": "Loir, lérot & muscardin",
+          "description": "Petits rongeurs nocturnes à queue touffue et longue hibernation hivernale.",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 3,
+          "regularCount": 3,
+          "alpsCount": 3
+        },
+        {
+          "name": "Sciuridae",
+          "fr": "Marmotte des Alpes & écureuils",
+          "description": "Rongeurs diurnes agiles, arboricoles (Écureuil) ou fouisseurs d'alpage (Marmotte).",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 4,
+          "regularCount": 4,
+          "alpsCount": 3
+        },
+        {
+          "name": "Castoridae",
+          "fr": "Castor d'Eurasie",
+          "description": "Plus grand rongeur d'Europe, ingénieur des rivières à queue plate écailleuse.",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Sminthidae",
+          "fr": "Siciste",
+          "description": "Minuscule rongeur sauteur à très longue queue (rarissime).",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Cricetidae",
+          "fr": "Campagnols, lemming & rat musqué",
+          "description": "Petits rongeurs trapus à queue courte, incluant le célèbre Campagnol des neiges alpin.",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 21,
+          "regularCount": 16,
+          "alpsCount": 8
+        },
+        {
+          "name": "Muridae",
+          "fr": "Mulots, souris, surmulots & rats",
+          "description": "Petits rongeurs agiles à longue queue fine et grands yeux.",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 9,
+          "regularCount": 8,
+          "alpsCount": 7
+        }
+      ]
+    },
+    {
+      "name": "Eulipotyphla",
+      "fr": "Eulipotyphles (insectivores)",
+      "subtitle": "Hérisson, musaraignes & taupes",
+      "description": "Petits mammifères insectivores très actifs au métabolisme rapide, jouant un rôle clé dans l'équilibre des sols, jardins et alpages.",
+      "animalClass": "mammifere",
+      "count": 19,
+      "regularCount": 19,
+      "alpsCount": 10,
+      "families": [
+        {
+          "name": "Erinaceidae",
+          "fr": "Hérissons",
+          "description": "Petits mammifères couverts de piquants kératinisés se roulant en boule.",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Soricidae",
+          "fr": "Musaraignes & crocidures",
+          "description": "Minuscules mammifères insectivores au museau pointu et métabolisme effréné.",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 14,
+          "regularCount": 14,
+          "alpsCount": 8
+        },
+        {
+          "name": "Talpidae",
+          "fr": "Taupes & desman",
+          "description": "Mammifères fouisseurs (taupe) ou semi-aquatiques (desman des Pyrénées).",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 4,
+          "regularCount": 4,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Chiroptera",
+      "fr": "Chiroptères",
+      "subtitle": "Chauves-souris (pipistrelles, murins, oreillards, rhinolophes)",
+      "description": "Seuls mammifères capables de vol actif ! Insectivores nocturnes utilisant l'écholocalisation ultrasonore, tous intégralement protégés en France.",
+      "animalClass": "mammifere",
+      "count": 36,
+      "regularCount": 35,
+      "alpsCount": 27,
+      "families": [
+        {
+          "name": "Miniopteridae",
+          "fr": "Minioptère de Schreibers",
+          "description": "Chauve-souris cavernicole rapide à ailes étroites et vol d'hirondelle.",
+          "silhouette": "chauve_souris",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Molossidae",
+          "fr": "Molosse de Cestoni",
+          "description": "Grande chauve-souris rapide au cri audible par l'oreille humaine dans le Sud et les Alpes.",
+          "silhouette": "chauve_souris",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Vespertilionidae",
+          "fr": "Pipistrelles, murins, sérotines, noctules & oreillards",
+          "description": "Grande famille de chauves-souris nocturnes au museau lisse, toutes insectivores et protégées.",
+          "silhouette": "chauve_souris",
+          "count": 30,
+          "regularCount": 30,
+          "alpsCount": 23
+        },
+        {
+          "name": "Rhinolophidae",
+          "fr": "Rhinolophes (grands & petits fers à cheval)",
+          "description": "Chauves-souris cavernicoles au nez en feuille caractéristique en fer à cheval.",
+          "silhouette": "chauve_souris",
+          "count": 4,
+          "regularCount": 3,
+          "alpsCount": 2
+        }
+      ]
+    },
+    {
+      "name": "Carnivora",
+      "fr": "Carnivores",
+      "subtitle": "Loup, lynx, ours, renard, martre, hermine, blaireau, loutre & phoques",
+      "description": "Prédateurs et omnivores dotés de dents carnassières. Les Alpes hébergent le Loup gris, l'Hermine, le Lynx boréal et le Renard roux.",
+      "animalClass": "mammifere",
+      "count": 29,
+      "regularCount": 20,
+      "alpsCount": 12,
+      "families": [
+        {
+          "name": "Mustelidae",
+          "fr": "Hermine, belette, martre, fouine, blaireau & loutre",
+          "description": "Carnivores souples au corps allongé et pattes courtes, très présents du torrent aux névés.",
+          "silhouette": "carnivore",
+          "count": 9,
+          "regularCount": 9,
+          "alpsCount": 7
+        },
+        {
+          "name": "Procyonidae",
+          "fr": "Raton laveur",
+          "description": "Carnivore américain introduit, omnivore très agile.",
+          "silhouette": "carnivore",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 0
+        },
+        {
+          "name": "Odobenidae",
+          "fr": "Odobenidae",
+          "description": "",
+          "silhouette": "rongeur_lagomorphe",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Phocidae",
+          "fr": "Phoques",
+          "description": "Mammifères marins pinnipèdes fréquentant la Manche, la mer du Nord et l'Atlantique.",
+          "silhouette": "mammifere_marin",
+          "count": 7,
+          "regularCount": 2,
+          "alpsCount": 0
+        },
+        {
+          "name": "Ursidae",
+          "fr": "Ours brun",
+          "description": "Grand plantigrade omnivore présent dans les Pyrénées.",
+          "silhouette": "carnivore",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 0
+        },
+        {
+          "name": "Canidae",
+          "fr": "Loup, renard & chien viverrin",
+          "description": "Carnivores coureurs à griffes non rétractiles et odorat exceptionnel.",
+          "silhouette": "carnivore",
+          "count": 5,
+          "regularCount": 3,
+          "alpsCount": 2
+        },
+        {
+          "name": "Felidae",
+          "fr": "Lynx boréal & chat forestier",
+          "description": "Félins solitaires discrets à griffes rétractiles et vision crépusculaire.",
+          "silhouette": "carnivore",
+          "count": 4,
+          "regularCount": 3,
+          "alpsCount": 2
+        },
+        {
+          "name": "Viverridae",
+          "fr": "Genette commune",
+          "description": "Carnivore nocturne élancé au pelage tacheté et longue queue annelée.",
+          "silhouette": "carnivore",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Perissodactyla",
+      "fr": "Périssodactyles",
+      "subtitle": "Chevaux & ânes (féral)",
+      "description": "Ongulés à nombre impair de doigts (présence ponctuelle de populations retournées à l'état sauvage).",
+      "animalClass": "mammifere",
+      "count": 3,
+      "regularCount": 2,
+      "alpsCount": 1,
+      "families": [
+        {
+          "name": "Equidae",
+          "fr": "Chevaux",
+          "description": "Équidés féraux occasionnels.",
+          "silhouette": "ongule_montagne",
+          "count": 3,
+          "regularCount": 2,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Artiodactyla",
+      "fr": "Artiodactyles",
+      "subtitle": "Bouquetin, chamois, cerf, chevreuil, sanglier & cétacés",
+      "description": "Ongulés à nombre pair de doigts (et cétacés dans la classification phylogénétique moderne) : les grands herbivores emblématiques des Alpes et forêts françaises.",
+      "animalClass": "mammifere",
+      "count": 53,
+      "regularCount": 33,
+      "alpsCount": 12,
+      "families": [
+        {
+          "name": "Balaenidae",
+          "fr": "Baleine franche",
+          "description": "Cétacé massif très rare dans l'Atlantique Nord.",
+          "silhouette": "mammifere_marin",
+          "count": 2,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Balaenopteridae",
+          "fr": "Rorquals & baleine à bosse",
+          "description": "Grands cétacés à fanons filtreurs de krill (Méditerranée, Atlantique).",
+          "silhouette": "mammifere_marin",
+          "count": 6,
+          "regularCount": 4,
+          "alpsCount": 0
+        },
+        {
+          "name": "Delphinidae",
+          "fr": "Dauphins, orque & globicéphales",
+          "description": "Cétacés à dents agiles et sociaux présents au large de toutes nos côtes.",
+          "silhouette": "mammifere_marin",
+          "count": 15,
+          "regularCount": 8,
+          "alpsCount": 3
+        },
+        {
+          "name": "Monodontidae",
+          "fr": "Béluga & narval (erratiques exceptionnels)",
+          "description": "Cétacés arctiques tout à fait exceptionnels sur les côtes françaises.",
+          "silhouette": "mammifere_marin",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Phocoenidae",
+          "fr": "Marsouin commun",
+          "description": "Petit cétacé discret des eaux côtières tempérées.",
+          "silhouette": "mammifere_marin",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 0
+        },
+        {
+          "name": "Kogiidae",
+          "fr": "Cachalots pygmée & nain",
+          "description": "Petits cétacés très discrets des eaux profondes.",
+          "silhouette": "mammifere_marin",
+          "count": 2,
+          "regularCount": 1,
+          "alpsCount": 0
+        },
+        {
+          "name": "Physeteridae",
+          "fr": "Grand Cachalot",
+          "description": "Plus grand prédateur à dents du monde, plongeur de grands fonds.",
+          "silhouette": "mammifere_marin",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Ziphiidae",
+          "fr": "Baleines à bec (Baleine de Cuvier)",
+          "description": "Champions absolus de plongée profonde (plus de 2 000 m !).",
+          "silhouette": "mammifere_marin",
+          "count": 6,
+          "regularCount": 3,
+          "alpsCount": 0
+        },
+        {
+          "name": "Bovidae",
+          "fr": "Bouquetin, chamois, mouflon & bovidés",
+          "description": "Ruminants portant des cornes permanentes (jamais renouvelées) chez les deux sexes.",
+          "silhouette": "ongule_montagne",
+          "count": 10,
+          "regularCount": 9,
+          "alpsCount": 4
+        },
+        {
+          "name": "Cervidae",
+          "fr": "Cerf, chevreuil & daim",
+          "description": "Ruminants forestiers dont les mâles portent des bois caducs renouvelés chaque année.",
+          "silhouette": "ongule_montagne",
+          "count": 8,
+          "regularCount": 5,
+          "alpsCount": 3
+        },
+        {
+          "name": "Suidae",
+          "fr": "Sanglier",
+          "description": "Ongulé omnivore robuste au groin puissant et pelage sombre.",
+          "silhouette": "ongule_montagne",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Testudines",
+      "fr": "Chéloniens (tortues)",
+      "subtitle": "Tortue d'Hermann, cistude & tortues marines",
+      "description": "Reptiles protégés par une carapace osseuse dorsale et ventrale : espèces terrestres méditerranéennes, aquatiques et marines.",
+      "animalClass": "reptile",
+      "count": 12,
+      "regularCount": 9,
+      "alpsCount": 6,
+      "families": [
+        {
+          "name": "Emydidae",
+          "fr": "Cistude d'Europe & trachémyde",
+          "description": "Tortues aquatiques des étangs calmes et marais.",
+          "silhouette": "tortue",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 2
+        },
+        {
+          "name": "Testudinidae",
+          "fr": "Tortue d'Hermann & tortues terrestres",
+          "description": "Tortues terrestres protégées à carapace bombée des maquis et forêts claires.",
+          "silhouette": "tortue",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 2
+        },
+        {
+          "name": "Geoemydidae",
+          "fr": "Émyde lépreuse",
+          "description": "Tortue d'eau douce méridionale très localisée (Roussillon).",
+          "silhouette": "tortue",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 0
+        },
+        {
+          "name": "Chelydridae",
+          "fr": "Tortue serpentine (introduite)",
+          "description": "Grande tortue aquatique américaine occasionnellement relâchée.",
+          "silhouette": "tortue",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 0
+        },
+        {
+          "name": "Cheloniidae",
+          "fr": "Tortues marines (caouanne, verte)",
+          "description": "Grandes tortues migratrices océaniques.",
+          "silhouette": "tortue",
+          "count": 5,
+          "regularCount": 2,
+          "alpsCount": 1
+        },
+        {
+          "name": "Dermochelyidae",
+          "fr": "Tortue luth",
+          "description": "La plus grande tortue du monde, grande consommatrice de méduses.",
+          "silhouette": "tortue",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Squamata",
+      "fr": "Squamates",
+      "subtitle": "Serpents (vipères, couleuvres) & lézards (orvet, geckos)",
+      "description": "Reptiles à écailles renouvelées par mues successives : vipères et lézards vivipares sont parfaitement adaptés aux étages alpins.",
+      "animalClass": "reptile",
+      "count": 37,
+      "regularCount": 36,
+      "alpsCount": 26,
+      "families": [
+        {
+          "name": "Gekkonidae",
+          "fr": "Geckos nocturnes (hémidactyle)",
+          "description": "Petits reptiles nocturnes grimpeurs des murs méditerranéens.",
+          "silhouette": "lezard",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Phyllodactylidae",
+          "fr": "Tarente de Maurétanie & phyllodactyle",
+          "description": "Geckos méditerranéens à coussinets adhésifs escaladant les façades.",
+          "silhouette": "lezard",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Sphaerodactylidae",
+          "fr": "Eulepte d'Europe",
+          "description": "Minuscule gecko discret de Corse et Provence.",
+          "silhouette": "lezard",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Scincidae",
+          "fr": "Seps strié",
+          "description": "Lézard très allongé à minuscules pattes des pelouses chaudes méditerranéennes.",
+          "silhouette": "lezard",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Lacertidae",
+          "fr": "Lézards vrais (murailles, vert, vivipare, ocellé)",
+          "description": "Lézards diurnes héliophiles très vifs, capables d'autotomie (détacher leur queue pour fuir).",
+          "silhouette": "lezard",
+          "count": 16,
+          "regularCount": 15,
+          "alpsCount": 7
+        },
+        {
+          "name": "Anguidae",
+          "fr": "Orvet fragile",
+          "description": "Lézard sans pattes (apode) totalement inoffensif souvent pris à tort pour un serpent.",
+          "silhouette": "lezard",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 2
+        },
+        {
+          "name": "Colubridae",
+          "fr": "Couleuvres (verte et jaune, Esculape, lisse, girondine)",
+          "description": "Serpents inoffensifs élancés à pupille ronde, grandes plaques crâniennes et longue queue fine.",
+          "silhouette": "serpent",
+          "count": 10,
+          "regularCount": 10,
+          "alpsCount": 9
+        },
+        {
+          "name": "Psammophiidae",
+          "fr": "Couleuvre de Montpellier",
+          "description": "Grande couleuvre méditerranéenne rapide aux grands yeux expressifs.",
+          "silhouette": "serpent",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Viperidae",
+          "fr": "Vipères (aspic, péliade, Orsini)",
+          "description": "Serpents venimeux discrets et peureux : corps trapu, pupille verticale et queue courte.",
+          "silhouette": "serpent",
+          "count": 4,
+          "regularCount": 4,
+          "alpsCount": 3
+        }
+      ]
+    },
+    {
+      "name": "Anura",
+      "fr": "Anoures",
+      "subtitle": "Grenouilles, crapauds, rainettes, alytes & sonneurs",
+      "description": "Amphibiens sans queue à l'état adulte, champions de la vocalisation printanière. La Grenouille rousse se reproduit jusqu'à 2 700 m dans les lacs alpins !",
+      "animalClass": "amphibien",
+      "count": 32,
+      "regularCount": 32,
+      "alpsCount": 13,
+      "families": [
+        {
+          "name": "Alytidae",
+          "fr": "Alytes & discoglosses",
+          "description": "Petits crapauds discrets ; le mâle d'Alyte transporte les œufs enroulés autour de ses pattes arrière !",
+          "silhouette": "grenouille_crapaud",
+          "count": 5,
+          "regularCount": 5,
+          "alpsCount": 1
+        },
+        {
+          "name": "Bombinatoridae",
+          "fr": "Sonneur à ventre jaune",
+          "description": "Minuscule crapaud aquatique des ornières et flaques au ventre jaune-noir d'avertissement.",
+          "silhouette": "grenouille_crapaud",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 1
+        },
+        {
+          "name": "Bufonidae",
+          "fr": "Crapauds (commun, calamite, épineux)",
+          "description": "Anoures marcheurs à peau verruqueuse et pupille horizontale, grands alliés du jardin.",
+          "silhouette": "grenouille_crapaud",
+          "count": 5,
+          "regularCount": 5,
+          "alpsCount": 3
+        },
+        {
+          "name": "Hylidae",
+          "fr": "Rainettes",
+          "description": "Petites grenouilles arboricoles vert pomme à ventouses aux doigts et voix sonore.",
+          "silhouette": "grenouille_crapaud",
+          "count": 4,
+          "regularCount": 4,
+          "alpsCount": 2
+        },
+        {
+          "name": "Pelobatidae",
+          "fr": "Pélobates",
+          "description": "Crapauds fouisseurs crépusculaires des sols sableux à pupille verticale.",
+          "silhouette": "grenouille_crapaud",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 0
+        },
+        {
+          "name": "Pelodytidae",
+          "fr": "Pélodyte ponctué",
+          "description": "Minuscule amphibien agile tacheté de vert persil.",
+          "silhouette": "grenouille_crapaud",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Pipidae",
+          "fr": "Xénope lisse (introduit)",
+          "description": "Grenouille africaine strictement aquatique invasive localement.",
+          "silhouette": "grenouille_crapaud",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 0
+        },
+        {
+          "name": "Ranidae",
+          "fr": "Grenouilles rousses, agiles & vertes",
+          "description": "Grenouilles à longue détente et peau lisse, très présentes des mares de plaine aux lacs d'altitude.",
+          "silhouette": "grenouille_crapaud",
+          "count": 12,
+          "regularCount": 12,
+          "alpsCount": 5
+        }
+      ]
+    },
+    {
+      "name": "Caudata",
+      "fr": "Urodèles (caudés)",
+      "subtitle": "Salamandres, tritons & spélerpès",
+      "description": "Amphibiens conservant leur queue toute leur vie. La mythique Salamandre noire des Alpes est vivipare et donne naissance à des jeunes entièrement formés !",
+      "animalClass": "amphibien",
+      "count": 15,
+      "regularCount": 15,
+      "alpsCount": 9,
+      "families": [
+        {
+          "name": "Plethodontidae",
+          "fr": "Spélerpès (grottes & éboulis frais)",
+          "description": "Salamandres terrestres sans poumons respirant uniquement par leur peau humide (Alpes-Maritimes !).",
+          "silhouette": "salamandre_triton",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Proteidae",
+          "fr": "Protée anguillard",
+          "description": "Urodèle cavernicole aveugle et dépigmenté (non autochtone / rarissime).",
+          "silhouette": "salamandre_triton",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 0
+        },
+        {
+          "name": "Salamandridae",
+          "fr": "Salamandres & tritons",
+          "description": "Urodèles colorés aux mœurs discrètes, parfois strictement alpins (Salamandre noire, Triton alpestre).",
+          "silhouette": "salamandre_triton",
+          "count": 13,
+          "regularCount": 13,
+          "alpsCount": 8
+        }
+      ]
     }
   ],
   "alpineBelts": [
@@ -1083,7 +1834,9 @@
         "niverolle-alpine",
         "chocard-a-bec-jaune",
         "gypaete-barbu",
-        "tichodrome-echelette"
+        "tichodrome-echelette",
+        "bouquetin-des-alpes",
+        "campagnol-des-neiges"
       ]
     },
     {
@@ -1112,7 +1865,12 @@
         "traquet-motteux",
         "perdrix-bartavelle",
         "aigle-royal",
-        "crave-a-bec-rouge"
+        "crave-a-bec-rouge",
+        "marmotte-des-alpes",
+        "lievre-variable",
+        "hermine",
+        "salamandre-noire",
+        "vipere-aspic"
       ]
     },
     {
@@ -1140,7 +1898,12 @@
         "cassenoix-mouchete",
         "venturon-montagnard",
         "merle-a-plastron",
-        "pic-tridactyle"
+        "pic-tridactyle",
+        "chamois",
+        "loup",
+        "lezard-vivipare",
+        "triton-alpestre",
+        "grenouille-rousse"
       ]
     },
     {
@@ -1175,7 +1938,12 @@
         "mesange-noire",
         "mesange-huppee",
         "grimpereau-des-bois",
-        "cincle-plongeur"
+        "cincle-plongeur",
+        "cerf-elaphe",
+        "lynx-boreal",
+        "martre-des-pins",
+        "salamandre-tachetee",
+        "ecureuil-roux"
       ]
     },
     {
@@ -1208,7 +1976,12 @@
         "huppe-fasciee",
         "faucon-crecerelle",
         "buse-variable",
-        "heron-cendre"
+        "heron-cendre",
+        "chevreuil",
+        "renard-roux",
+        "castor-d-europe",
+        "couleuvre-helvetique",
+        "lezard-des-murailles"
       ]
     }
   ],
@@ -1224,7 +1997,11 @@
         "Lagopède alpin",
         "Tétras lyre",
         "Tichodrome échelette",
-        "Niverolle alpine"
+        "Niverolle alpine",
+        "Bouquetin des Alpes",
+        "Chamois",
+        "Marmotte des Alpes",
+        "Lièvre variable"
       ],
       "bestSeason": "Juin à septembre (avifaune alpine) & décembre-janvier (Gypaète)",
       "description": "Premier parc national de France, joyau des Alpes du Nord reliant les glaciers de haute altitude aux cembraies riches en Cassenoix et Tétras lyre."
@@ -1240,7 +2017,11 @@
         "Chocard à bec jaune",
         "Monticole de roche",
         "Perdrix bartavelle",
-        "Pic tridactyle"
+        "Pic tridactyle",
+        "Bouquetin des Alpes",
+        "Chamois",
+        "Marmotte des Alpes",
+        "Vipère aspic"
       ],
       "bestSeason": "Mai à août",
       "description": "Vaste massif sauvage à la rencontre des influences nord-alpines et méditerranéennes : immense diversité altitudinale du collinéen au nival."
@@ -1256,7 +2037,11 @@
         "Circaète Jean-le-Blanc",
         "Tétras lyre",
         "Perdrix bartavelle",
-        "Petit-duc scops"
+        "Petit-duc scops",
+        "Loup gris",
+        "Bouquetin des Alpes",
+        "Chamois",
+        "Spélerpès de Strinati"
       ],
       "bestSeason": "Avril à septembre",
       "description": "Un carrefour biogéographique exceptionnel où les oiseaux des neiges côtoient presque les espèces méridionales et méditerranéennes !"
@@ -1272,7 +2057,11 @@
         "Lagopède alpin",
         "Accenteur alpin",
         "Tichodrome échelette",
-        "Cassenoix moucheté"
+        "Cassenoix moucheté",
+        "Bouquetin des Alpes",
+        "Chamois",
+        "Marmotte des Alpes",
+        "Hermine"
       ],
       "bestSeason": "Juin à octobre",
       "description": "Toit de l'Europe occidentale : les réserves naturelles des Aiguilles Rouges et de Sixt-Passy offrent des observations grandioses de haute montagne."
@@ -1288,7 +2077,11 @@
         "Cassenoix moucheté",
         "Crave à bec rouge",
         "Monticole de roche",
-        "Bruant fou"
+        "Bruant fou",
+        "Chamois",
+        "Marmotte des Alpes",
+        "Loup gris",
+        "Lézard vivipare"
       ],
       "bestSeason": "Mai à septembre",
       "description": "Vallée haute et exceptionnellement ensoleillée aux célèbres forêts de mélèzes et pins cembros — paradis du Cassenoix et du Venturon."
@@ -1304,7 +2097,11 @@
         "Vautour percnoptère",
         "Tétras lyre",
         "Gélinotte des bois",
-        "Chevêchette d'Europe"
+        "Chevêchette d'Europe",
+        "Bouquetin des Alpes",
+        "Loup gris",
+        "Cerf élaphe",
+        "Salamandre noire"
       ],
       "bestSeason": "Avril à octobre",
       "description": "Immenses plateaux calcaires préalpins et falaises vertigineuses : haut lieu français du retour des 4 espèces de vautours !"
@@ -1320,7 +2117,10 @@
         "Grèbe huppé",
         "Cincle plongeur",
         "Grand Cormoran",
-        "Martin-pêcheur d'Europe"
+        "Martin-pêcheur d'Europe",
+        "Castor d'Eurasie",
+        "Loutre d'Europe",
+        "Couleuvre helvétique"
       ],
       "bestSeason": "Septembre à novembre (migration) & hiver (lacs)",
       "description": "L'un des plus célèbres corridors de migration post-nuptiale d'Europe pour les rapaces, complété par les grands lacs (Léman, Bourget, Annecy)."
@@ -1695,6 +2495,109 @@
         "perdrix-grise",
         "perdrix-bartavelle"
       ]
+    },
+    {
+      "id": "mammiferes_alpes",
+      "title": "Grands Mammifères & Faune des Alpes",
+      "subtitle": "Bouquetin, Chamois, Marmotte, Loup, Lynx, Hermine & Salamandre noire",
+      "level": "debutant",
+      "color": "#5C4738",
+      "icon": "mountain",
+      "description": "Les mammifères, reptiles et amphibiens emblématiques des massifs alpins français, de la vallée jusqu'aux névés à 3 500 m.",
+      "birdIds": [
+        "lievre-variable",
+        "lerot",
+        "ecureuil-roux",
+        "marmotte-des-alpes",
+        "campagnol-des-neiges",
+        "martre-des-pins",
+        "hermine",
+        "loup",
+        "renard-roux",
+        "lynx-boreal",
+        "bouquetin-des-alpes",
+        "chamois",
+        "chevreuil",
+        "cerf-elaphe",
+        "vipere-aspic",
+        "grenouille-rousse",
+        "salamandre-noire"
+      ]
+    },
+    {
+      "id": "mammiferes_france",
+      "title": "Mammifères des Forêts & Campagnes",
+      "subtitle": "Cerf, Chevreuil, Renard, Blaireau, Castor, Loutre & Écureuil",
+      "level": "intermediaire",
+      "color": "#6E4C36",
+      "icon": "paw",
+      "description": "Apprenez à reconnaître les mammifères sauvages de France (silhouette, pelage, indices de présence et empreintes).",
+      "birdIds": [
+        "lievre-d-europe",
+        "lapin-de-garenne",
+        "loir-gris",
+        "lerot",
+        "ecureuil-roux",
+        "castor-d-europe",
+        "herisson-d-europe",
+        "pipistrelle-commune",
+        "fouine",
+        "martre-des-pins",
+        "loutre-commune",
+        "blaireau-europeen",
+        "hermine",
+        "phoque-commun",
+        "ours-brun",
+        "loup",
+        "renard-roux",
+        "chat-forestier",
+        "lynx-boreal",
+        "grand-dauphin",
+        "chevreuil",
+        "cerf-elaphe",
+        "sanglier"
+      ]
+    },
+    {
+      "id": "reptiles_france",
+      "title": "Reptiles de France & de Montagne",
+      "subtitle": "Vipères, Couleuvres, Orvet, Lézards & Tortues",
+      "level": "intermediaire",
+      "color": "#4E6E47",
+      "icon": "sparkles",
+      "description": "Distinguez sereinement vipères et couleuvres (pupille, écailles, tête) et découvrez lézards et tortues de France.",
+      "birdIds": [
+        "cistude-d-europe",
+        "tortue-d-hermann",
+        "lezard-a-deux-raies",
+        "lezard-des-murailles",
+        "lezard-vivipare",
+        "orvet-fragile",
+        "couleuvre-verte-et-jaune",
+        "couleuvre-helvetique",
+        "vipere-aspic",
+        "vipere-peliade"
+      ]
+    },
+    {
+      "id": "amphibiens_france",
+      "title": "Amphibiens, Mares & Lacs Alpins",
+      "subtitle": "Salamandres, Triton alpestre, Grenouille rousse, Crapaud & Rainette",
+      "level": "intermediaire",
+      "color": "#2E6F8E",
+      "icon": "waves",
+      "description": "Un groupe fascinant et fragile, des mares forestières jusqu'aux lacs glaciaires de 2 700 m.",
+      "birdIds": [
+        "alyte-accoucheur",
+        "sonneur-a-ventre-jaune",
+        "crapaud-commun",
+        "rainette-verte",
+        "grenouille-rousse",
+        "spelerpes-de-strinati",
+        "triton-alpestre",
+        "salamandre-noire",
+        "salamandre-tachetee"
+      ]
     }
   ],
   "confusionDuels": [
@@ -1952,6 +2855,134 @@
       "birdIds": [
         "bergeronnette-grise",
         "bergeronnette-des-ruisseaux"
+      ]
+    },
+    {
+      "id": "chamois_vs_bouquetin",
+      "title": "Chamois vs Bouquetin des Alpes",
+      "category": "Mammifères Alpes",
+      "scientificNames": [
+        "Rupicapra rupicapra",
+        "Capra ibex"
+      ],
+      "summary": "Les deux ongulés emblématiques de la haute montagne alpine.",
+      "keyRule": "Masque facial noir/blanc + petites cornes en crochet = Chamois ; robe brun-gris unie + longues cornes courbées annelées = Bouquetin.",
+      "birdIds": [
+        "chamois",
+        "bouquetin-des-alpes"
+      ]
+    },
+    {
+      "id": "vipere_vs_couleuvre_vs_orvet",
+      "title": "Vipère aspic vs Couleuvre verte et jaune vs Orvet fragile",
+      "category": "Reptiles",
+      "scientificNames": [
+        "Vipera aspis",
+        "Hierophis viridiflavus",
+        "Anguis fragilis"
+      ],
+      "summary": "La clé indispensable pour ne plus jamais confondre serpent venimeux, couleuvre et lézard sans pattes !",
+      "keyRule": "Pupille verticale + petites écailles tête + corps trapu = Vipère ; pupille ronde + grandes plaques crâniennes + corps fin = Couleuvre ; peau lisse brillante + paupières mobiles = Orvet.",
+      "birdIds": [
+        "vipere-aspic",
+        "couleuvre-verte-et-jaune",
+        "orvet-fragile"
+      ]
+    },
+    {
+      "id": "lievres_vs_lapin",
+      "title": "Lièvre variable vs Lièvre d'Europe vs Lapin de garenne",
+      "category": "Mammifères",
+      "scientificNames": [
+        "Lepus timidus",
+        "Lepus europaeus",
+        "Oryctolagus cuniculus"
+      ],
+      "summary": "Identifier nos trois lagomorphes de la plaine aux neiges alpines.",
+      "keyRule": "Blanc pur en hiver + oreilles courtes + altitude = Variable ; très longues oreilles à bout noir + plaine = Lièvre d'Europe ; petit gris en colonies/terriers = Lapin.",
+      "birdIds": [
+        "lievre-variable",
+        "lievre-d-europe",
+        "lapin-de-garenne"
+      ]
+    },
+    {
+      "id": "cerf_vs_chevreuil",
+      "title": "Cerf élaphe vs Chevreuil européen",
+      "category": "Mammifères",
+      "scientificNames": [
+        "Cervus elaphus",
+        "Capreolus capreolus"
+      ],
+      "summary": "Les deux grands cervidés des forêts françaises et alpines.",
+      "keyRule": "Massif + grands bois ramifiés + miroir chamois = Cerf ; léger + petits bois courts + miroir blanc pur = Chevreuil.",
+      "birdIds": [
+        "cerf-elaphe",
+        "chevreuil"
+      ]
+    },
+    {
+      "id": "martre_vs_fouine",
+      "title": "Martre des pins vs Fouine",
+      "category": "Mammifères",
+      "scientificNames": [
+        "Martes martes",
+        "Martes foina"
+      ],
+      "summary": "Deux mustélidés très proches mais écologiquement distincts.",
+      "keyRule": "bAvette jAune arrondie + museau noir + forêt = mArtre ; bavette blAnche en fOurche sur les pattes + villages = fOuine.",
+      "birdIds": [
+        "martre-des-pins",
+        "fouine"
+      ]
+    },
+    {
+      "id": "salamandres_vs_triton",
+      "title": "Salamandre noire vs Salamandre tachetée vs Triton alpestre",
+      "category": "Amphibiens",
+      "scientificNames": [
+        "Salamandra atra",
+        "Salamandra salamandra",
+        "Ichthyosaura alpestris"
+      ],
+      "summary": "Les trois joyaux urodèles des forêts et alpages français.",
+      "keyRule": "Toute noire en montagne = Salamandre noire ; noire et jaune vif en forêt = Tachetée ; ventre orange uni + phase aquatique = Triton alpestre.",
+      "birdIds": [
+        "salamandre-noire",
+        "salamandre-tachetee",
+        "triton-alpestre"
+      ]
+    },
+    {
+      "id": "crapaud_vs_grenouille",
+      "title": "Crapaud commun vs Grenouille rousse",
+      "category": "Amphibiens",
+      "scientificNames": [
+        "Bufo bufo",
+        "Rana temporaria"
+      ],
+      "summary": "La confusion la plus fréquente au bord des mares et au jardin.",
+      "keyRule": "Peau verruqueuse sèche + yeux cuivrés + marcheur = Crapaud ; peau lisse humide + masque noir derrière l'œil + sauteur = Grenouille rousse.",
+      "birdIds": [
+        "crapaud-commun",
+        "grenouille-rousse"
+      ]
+    },
+    {
+      "id": "lezards_france",
+      "title": "Lézard vert occidental vs Lézard des murailles vs Lézard vivipare",
+      "category": "Reptiles",
+      "scientificNames": [
+        "Lacerta bilineata",
+        "Podarcis muralis",
+        "Zootoca vivipara"
+      ],
+      "summary": "Nos trois lézards les plus fréquents en France et en montagne.",
+      "keyRule": "Grand vert émeraude (35 cm) = Lézard vert ; fin agile sur murs secs = des murailles ; petit trapu des tourbières/alpages = Vivipare.",
+      "birdIds": [
+        "lezard-a-deux-raies",
+        "lezard-des-murailles",
+        "lezard-vivipare"
       ]
     }
   ]

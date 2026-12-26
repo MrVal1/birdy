@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Compass, RotateCcw } from 'lucide-react';
 import type {
   AltitudeBeltId,
+  AnimalClass,
   Bird,
   BirdColor,
   HabitatId,
@@ -10,8 +11,10 @@ import type {
 } from '../types/bird';
 import {
   ALTITUDE_BELT_LABELS,
+  ANIMAL_CLASS_META,
   COLOR_META,
   HABITAT_LABELS,
+  SILHOUETTES_BY_CLASS,
   SILHOUETTE_LABELS,
   SIZE_CLASS_META,
 } from '../data/constants';
@@ -24,6 +27,7 @@ interface IdentifierWizardProps {
 
 export const IdentifierWizard: React.FC<IdentifierWizardProps> = ({ birds }) => {
   const { openBirdDetail } = useUserStore();
+  const [animalClass, setAnimalClass] = useState<AnimalClass | ''>('');
   const [zone, setZone] = useState<'all' | 'alps'>('alps');
   const [belt, setBelt] = useState<AltitudeBeltId | ''>('');
   const [habitat, setHabitat] = useState<HabitatId | ''>('');
@@ -36,6 +40,7 @@ export const IdentifierWizard: React.FC<IdentifierWizardProps> = ({ birds }) => 
   };
 
   const reset = () => {
+    setAnimalClass('');
     setZone('alps');
     setBelt('');
     setHabitat('');
@@ -44,10 +49,15 @@ export const IdentifierWizard: React.FC<IdentifierWizardProps> = ({ birds }) => 
     setColors([]);
   };
 
+  const silhouetteOptions = animalClass
+    ? SILHOUETTES_BY_CLASS[animalClass]
+    : (Object.keys(SILHOUETTE_LABELS) as SilhouetteId[]);
+
   const matches = useMemo(() => {
     const scored = birds
       .filter((b) => {
         if (!b.isRegular) return false;
+        if (animalClass && b.animalClass !== animalClass) return false;
         if (zone === 'alps' && !b.inAlps) return false;
         return true;
       })
@@ -89,7 +99,7 @@ export const IdentifierWizard: React.FC<IdentifierWizardProps> = ({ birds }) => 
       });
 
     return scored.slice(0, 36);
-  }, [birds, zone, belt, habitat, sizeClass, silhouette, colors]);
+  }, [birds, animalClass, zone, belt, habitat, sizeClass, silhouette, colors]);
 
   const contextIds = useMemo(() => matches.map((m) => m.bird.id), [matches]);
 
@@ -103,11 +113,11 @@ export const IdentifierWizard: React.FC<IdentifierWizardProps> = ({ birds }) => 
               Clé d’identification interactive
             </div>
             <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl dark:text-night-ink">
-              Quel est cet oiseau ?
+              Quel est cet animal ?
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-ink-muted dark:text-night-muted">
-              Cochez ce que vous venez d’observer (zone, milieu, taille relative, silhouette et
-              couleurs dominantes) : l’atlas classe instantanément les espèces les plus probables.
+              Choisissez le groupe observé (oiseau, mammifère, reptile ou amphibien), le milieu, la
+              taille et les couleurs : le guide classe instantanément les espèces probables.
             </p>
           </div>
           <button
@@ -121,11 +131,54 @@ export const IdentifierWizard: React.FC<IdentifierWizardProps> = ({ birds }) => 
         </div>
 
         <div className="mt-6 space-y-5">
+          {/* 0. Classe animale */}
+          <div>
+            <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-ink-muted">
+              1. Type d’animal observé
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAnimalClass('');
+                  setSilhouette('');
+                }}
+                className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  animalClass === ''
+                    ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-night-bg'
+                    : 'border-stone bg-parchment text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
+                }`}
+              >
+                Tous les groupes
+              </button>
+              {(['oiseau', 'mammifere', 'reptile', 'amphibien'] as AnimalClass[]).map((c) => {
+                const meta = ANIMAL_CLASS_META[c];
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => {
+                      setAnimalClass(c);
+                      setSilhouette('');
+                    }}
+                    className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      animalClass === c
+                        ? meta.chipActiveClass
+                        : 'border-stone bg-parchment text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
+                    }`}
+                  >
+                    {meta.singular}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* 1. Zone & Altitude */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-ink-muted">
-                1. Où êtes-vous ?
+                2. Où êtes-vous ?
               </label>
               <div className="grid grid-cols-2 gap-2">
                 {[
@@ -229,7 +282,7 @@ export const IdentifierWizard: React.FC<IdentifierWizardProps> = ({ birds }) => 
                 className="w-full rounded-xl border border-stone bg-parchment px-3 py-2.5 text-xs font-semibold text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
               >
                 <option value="">Toutes les silhouettes</option>
-                {(Object.keys(SILHOUETTE_LABELS) as SilhouetteId[]).map((s) => (
+                {silhouetteOptions.map((s) => (
                   <option key={s} value={s}>
                     {SILHOUETTE_LABELS[s]}
                   </option>

@@ -29,11 +29,11 @@ export function useBirdsData(): BirdsDataResult {
     async function load() {
       try {
         const [birdsRes, taxRes] = await Promise.all([
-          fetch('/data/birds.json'),
+          fetch('/data/species.json'),
           fetch('/data/taxonomy.json'),
         ]);
         if (!birdsRes.ok || !taxRes.ok) {
-          throw new Error('Impossible de charger la base ornithologique locale.');
+          throw new Error('Impossible de charger la base naturaliste locale.');
         }
         const [birdsJson, taxJson] = (await Promise.all([
           birdsRes.json(),
@@ -70,7 +70,7 @@ export function useBirdsData(): BirdsDataResult {
         nameNorm: normalizeText(bird.frenchName),
         sciNorm: normalizeText(bird.scientificName),
         searchBlob: normalizeText(
-          `${bird.frenchName} ${bird.scientificName} ${bird.order} ${bird.orderFr} ${bird.family} ${bird.familyFr} ${bird.briefDescription} ${bird.habitats.join(' ')}`
+          `${bird.frenchName} ${bird.scientificName} ${bird.classFr} ${bird.order} ${bird.orderFr} ${bird.family} ${bird.familyFr} ${bird.briefDescription} ${bird.habitats.join(' ')}`
         ),
       })),
     [birds]

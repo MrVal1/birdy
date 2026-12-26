@@ -55,6 +55,7 @@ export const ComparatorView: React.FC<ComparatorViewProps> = ({ birds, byId, tax
   const maxAlt = Math.max(...selectedBirds.map((b) => b.altitudeMax), 1000);
   const maxSize = Math.max(...selectedBirds.map((b) => parseMaxNum(b.sizeCm)), 20);
   const maxWingspan = Math.max(...selectedBirds.map((b) => parseMaxNum(b.wingspanCm)), 30);
+  const hasAnyWingspan = selectedBirds.some((b) => Boolean(b.wingspanCm));
 
   return (
     <div className="space-y-6">
@@ -205,20 +206,22 @@ export const ComparatorView: React.FC<ComparatorViewProps> = ({ birds, byId, tax
                           />
                         </div>
                       </div>
-                      <div>
-                        <div className="mb-1 flex justify-between">
-                          <span className="text-ink-muted">Envergure</span>
-                          <span className="font-mono font-semibold text-ink dark:text-night-ink">
-                            {bird.wingspanCm || '—'}
-                          </span>
+                      {hasAnyWingspan && (
+                        <div>
+                          <div className="mb-1 flex justify-between">
+                            <span className="text-ink-muted">Envergure</span>
+                            <span className="font-mono font-semibold text-ink dark:text-night-ink">
+                              {bird.wingspanCm || '—'}
+                            </span>
+                          </div>
+                          <div className="h-2 overflow-hidden rounded-full bg-stone dark:bg-night-border">
+                            <div
+                              className="h-full rounded-full bg-ochre"
+                              style={{ width: `${wVal ? Math.max(10, (wVal / maxWingspan) * 100) : 0}%` }}
+                            />
+                          </div>
                         </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-stone dark:bg-night-border">
-                          <div
-                            className="h-full rounded-full bg-ochre"
-                            style={{ width: `${wVal ? Math.max(10, (wVal / maxWingspan) * 100) : 0}%` }}
-                          />
-                        </div>
-                      </div>
+                      )}
                       <div>
                         <div className="mb-1 flex justify-between">
                           <span className="text-ink-muted">Altitude max</span>

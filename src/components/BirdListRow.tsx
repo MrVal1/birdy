@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Eye, GitCompareArrows, Mountain, Star } from 'lucide-react';
 import type { Bird } from '../types/bird';
-import { ALPINE_TIER_META, IUCN_META, PRESENCE_META } from '../data/constants';
+import { ALPINE_TIER_META, ANIMAL_CLASS_META, IUCN_META, PRESENCE_META } from '../data/constants';
 import { useUserStore } from '../hooks/useUserStore';
 import { BirdImage } from './BirdImage';
 
@@ -17,6 +17,7 @@ export const BirdListRow: React.FC<BirdListRowProps> = ({ bird, onOpen }) => {
   const inCompare = compareIds.includes(bird.id);
   const iucnFr = IUCN_META[bird.iucnFrancePrimary] || IUCN_META.NE;
   const alpineMeta = ALPINE_TIER_META[bird.alpineTier];
+  const classMeta = ANIMAL_CLASS_META[bird.animalClass];
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-stone bg-card p-3 transition-colors hover:border-pine/40 sm:flex-row sm:items-center dark:border-night-border dark:bg-night-card dark:hover:border-emerald-700/60">
@@ -39,6 +40,9 @@ export const BirdListRow: React.FC<BirdListRowProps> = ({ bird, onOpen }) => {
             {bird.briefDescription}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+            <span className={`rounded px-1.5 py-0.5 font-semibold ${classMeta.badgeClass}`}>
+              {classMeta.singular}
+            </span>
             <span className="rounded bg-stone/60 px-1.5 py-0.5 font-medium text-ink-muted dark:bg-night-elevated dark:text-night-muted">
               {bird.order} › {bird.family}
             </span>
