@@ -130,7 +130,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           }
           className="w-full rounded-xl border border-stone bg-card px-3 py-2 text-xs font-medium text-ink focus:border-pine focus:outline-none dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
         >
-          <option value="">Toute la faune (4 classes)</option>
+            <option value="">Toute la faune (6 classes)</option>
           {(Object.keys(ANIMAL_CLASS_META) as AnimalClass[]).map((c) => (
             <option key={c} value={c}>
               {ANIMAL_CLASS_META[c].label}

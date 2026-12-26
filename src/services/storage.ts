@@ -132,7 +132,7 @@ export function exportSightingsCsv(
   sightings: FieldSighting[],
   birdNameById: Map<string, { frenchName: string; scientificName: string }>
 ): void {
-  const header = ['Date', 'Espèce', 'Nom scientifique', 'Lieu', 'Massif', 'Altitude (m)', 'Effectif', 'Notes'];
+  const header = ['Date', 'Espèce', 'Nom scientifique', 'Lieu', 'Massif', 'Altitude (m)', 'Latitude', 'Longitude', 'Effectif', 'Notes'];
   const escape = (v: string | number | null | undefined) => {
     const s = String(v ?? '').replace(/"/g, '""');
     return `"${s}"`;
@@ -146,10 +146,69 @@ export function exportSightingsCsv(
       escape(s.location),
       escape(s.massif),
       escape(s.altitudeM),
+      escape(s.lat),
+      escape(s.lng),
       escape(s.count),
       escape(s.notes),
     ].join(';');
   });
   const csv = '\uFEFF' + [header.join(';'), ...rows].join('\r\n');
-  downloadTextFile(`carnet-avifaune-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
+  downloadTextFile(`carnet-faune-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
+}
+
+export function exportSightingsGeoJson(
+  sightings: FieldSighting[],
+  birdNameById: Map<string, { frenchName: string; scientificName: string; classFr?: string }>
+): void {
+  const features = sightings
+    .filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number')
+    .map((s) => {
+      const b = birdNameById.get(s.birdId);
+      const coords = s.altitudeM != null ? [s.lng!, s.lat!, s.altitudeM] : [s.lng!, s.lat!];
+      return {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: coords },
+        properties: {
+          id: s.id,
+          date: s.date,
+          species: b?.frenchName || s.birdId,
+          scientificName: b?.scientificName || '',
+          class: b?.classFr || '',
+          location: s.location,
+          massif: s.massif,
+          altitudeM: s.altitudeM,
+          count: s.count,
+          notes: s.notes,
+        },
+      };
+    });
+  const fc = { type: 'FeatureCollection', features };
+  downloadTextFile(
+    `carnet-faune-${new Date().toISOString().slice(0, 10)}.geojson`,
+    JSON.stringify(fc, null, 2),
+    'application/geo+json;charset=utf-8'
+  );
+}
+
+export function exportSightingsGpx(
+  sightings: FieldSighting[],
+  birdNameById: Map<string, { frenchName: string; scientificName: string }>
+): void {
+  const esc = (str: string) =>
+    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const wpts = sightings
+    .filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number')
+    .map((s) => {
+      const b = birdNameById.get(s.birdId);
+      const ele = s.altitudeM != null ? `<ele>${s.altitudeM}</ele>` : '';
+      const desc = `${s.date} · ×${s.count} · ${s.location}${s.massif ? ` (${s.massif})` : ''}${s.notes ? ` — ${s.notes}` : ''}`;
+      return `  <wpt lat="${s.lat}" lon="${s.lng}">${ele}<time>${s.date}T12:00:00Z</time><name>${esc(b?.frenchName || s.birdId)}</name><desc>${esc(desc)}</desc></wpt>`;
+    })
+    .join('\n');
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Faune France &amp; Alpes" xmlns="http://www.topografix.com/GPX/1/1">\n${wpts}\n</gpx>`;
+  downloadTextFile(
+    `carnet-faune-${new Date().toISOString().slice(0, 10)}.gpx`,
+    gpx,
+    'application/gpx+xml;charset=utf-8'
+  );
 }

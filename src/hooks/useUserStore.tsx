@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { FieldSighting, SpeciesProgress, UserState } from '../types/bird';
+import type { FieldSighting, SpeciesProgress, SyncStatus, UserState } from '../types/bird';
 import {
   applySm2Review,
   createEmptyProgress,
@@ -8,6 +8,13 @@ import {
   saveUserState,
   updateStudyStreak,
 } from '../services/storage';
+import {
+  getStoredSyncCode,
+  mergeUserStates,
+  pullRemoteState,
+  pushRemoteState,
+  setStoredSyncCode,
+} from '../services/sync';
 
 interface UserStoreContextValue {
   state: UserState;
@@ -35,6 +42,11 @@ interface UserStoreContextValue {
   masteredCount: number;
   observedSpeciesCount: number;
   favoritesCount: number;
+  syncCode: string;
+  syncStatus: SyncStatus;
+  lastSyncedAt: number | null;
+  changeSyncCode: (code: string) => void;
+  syncNow: () => Promise<void>;
 }
 
 const UserStoreContext = createContext<UserStoreContextValue | null>(null);
@@ -44,10 +56,90 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [activeBirdId, setActiveBirdId] = useState<string | null>(null);
   const [detailContextIds, setDetailContextIds] = useState<string[]>([]);
+  const [syncCode, setSyncCode] = useState<string>(() => getStoredSyncCode());
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() =>
+    typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'idle'
+  );
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const syncReadyRef = React.useRef(false);
+  const pushTimerRef = React.useRef<number | null>(null);
 
   useEffect(() => {
     saveUserState(state);
   }, [state]);
+
+  const syncNow = useCallback(async () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setSyncStatus('offline');
+      return;
+    }
+    setSyncStatus('syncing');
+    const pulled = await pullRemoteState(syncCode);
+    if (!pulled.reachable) {
+      setSyncStatus('local_only');
+      return;
+    }
+    setState((current) => {
+      const merged = pulled.state ? mergeUserStates(current, pulled.state) : { ...current, updatedAt: Date.now() };
+      // Push asynchronously if merged differs or remote empty
+      pushRemoteState(syncCode, merged).then((res) => {
+        if (res.ok) {
+          setSyncStatus('synced');
+          setLastSyncedAt(res.updatedAt);
+        } else {
+          setSyncStatus('local_only');
+        }
+      });
+      return merged;
+    });
+  }, [syncCode]);
+
+  // Initial sync on mount & profile change
+  useEffect(() => {
+    syncReadyRef.current = false;
+    syncNow().finally(() => {
+      syncReadyRef.current = true;
+    });
+  }, [syncNow]);
+
+  // Re-sync when coming back online
+  useEffect(() => {
+    const onOnline = () => syncNow();
+    const onOffline = () => setSyncStatus('offline');
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [syncNow]);
+
+  // Debounced background push on local state changes
+  useEffect(() => {
+    if (!syncReadyRef.current) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setSyncStatus('offline');
+      return;
+    }
+    if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
+    pushTimerRef.current = window.setTimeout(async () => {
+      const res = await pushRemoteState(syncCode, state);
+      if (res.ok) {
+        setSyncStatus('synced');
+        setLastSyncedAt(res.updatedAt);
+      } else {
+        setSyncStatus('local_only');
+      }
+    }, 1500);
+    return () => {
+      if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
+    };
+  }, [state, syncCode]);
+
+  const changeSyncCode = useCallback((code: string) => {
+    const cleaned = setStoredSyncCode(code);
+    setSyncCode(cleaned);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -237,6 +329,11 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     openBirdDetail,
     closeBirdDetail,
     ...stats,
+    syncCode,
+    syncStatus,
+    lastSyncedAt,
+    changeSyncCode,
+    syncNow,
   };
 
   return <UserStoreContext.Provider value={value}>{children}</UserStoreContext.Provider>;

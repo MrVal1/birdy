@@ -24,7 +24,7 @@ export const ANIMAL_CLASS_META: Record<
     label: 'Oiseaux',
     singular: 'Oiseau',
     badgeClass:
-      'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800/50',
+      'bg-[#e6f0ec] text-[#1f5c4a] border border-[#c7dcd3] dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/50',
     chipActiveClass: 'border-pine bg-pine text-white dark:border-emerald-700 dark:bg-emerald-700',
     description: 'Avifaune métropolitaine (AviList 2026)',
   },
@@ -32,25 +32,41 @@ export const ANIMAL_CLASS_META: Record<
     label: 'Mammifères',
     singular: 'Mammifère',
     badgeClass:
-      'bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800/50',
-    chipActiveClass: 'border-amber-800 bg-amber-800 text-white dark:border-amber-700 dark:bg-amber-700',
+      'bg-[#f3ece2] text-[#6d451d] border border-[#dfd0bc] dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/50',
+    chipActiveClass: 'border-[#6d451d] bg-[#6d451d] text-white dark:border-amber-800 dark:bg-amber-800',
     description: 'Ongulés, carnivores, rongeurs, chauves-souris & cétacés',
   },
   reptile: {
     label: 'Reptiles',
     singular: 'Reptile',
     badgeClass:
-      'bg-lime-50 text-lime-900 border border-lime-200 dark:bg-lime-950/60 dark:text-lime-200 dark:border-lime-800/50',
-    chipActiveClass: 'border-lime-700 bg-lime-700 text-white dark:border-lime-700 dark:bg-lime-700',
+      'bg-[#edf0e6] text-[#4a5d32] border border-[#cfd8bf] dark:bg-[#232b1c] dark:text-[#c7d5b2] dark:border-[#3e4c30]',
+    chipActiveClass: 'border-[#4a5d32] bg-[#4a5d32] text-white dark:border-[#556b3a] dark:bg-[#556b3a]',
     description: 'Vipères, couleuvres, lézards, orvet & tortues',
   },
   amphibien: {
     label: 'Amphibiens',
     singular: 'Amphibien',
     badgeClass:
-      'bg-sky-50 text-sky-900 border border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800/50',
-    chipActiveClass: 'border-glacier bg-glacier text-white dark:border-sky-700 dark:bg-sky-700',
+      'bg-[#e7eef3] text-[#2b5474] border border-[#c5d6e3] dark:bg-sky-950/50 dark:text-sky-200 dark:border-sky-800/50',
+    chipActiveClass: 'border-glacier bg-glacier text-white dark:border-sky-800 dark:bg-sky-800',
     description: 'Salamandres, tritons, grenouilles, crapauds & rainettes',
+  },
+  poisson: {
+    label: 'Poissons',
+    singular: 'Poisson',
+    badgeClass:
+      'bg-[#e8eff0] text-[#32575e] border border-[#c6d6d9] dark:bg-[#19282b] dark:text-[#b4d0d4] dark:border-[#2e484d]',
+    chipActiveClass: 'border-[#32575e] bg-[#32575e] text-white dark:border-[#3d6870] dark:bg-[#3d6870]',
+    description: 'Poissons d’eau douce des torrents, lacs alpins & rivières',
+  },
+  papillon: {
+    label: 'Papillons',
+    singular: 'Papillon',
+    badgeClass:
+      'bg-[#f1ebe8] text-[#6d3e34] border border-[#dccbc4] dark:bg-[#2c1f1c] dark:text-[#dcbcb5] dark:border-[#4c342f]',
+    chipActiveClass: 'border-[#6d3e34] bg-[#6d3e34] text-white dark:border-[#7d493e] dark:bg-[#7d493e]',
+    description: 'Rhopalocères (papillons de jour) de France & des Alpes',
   },
 };
 
@@ -81,9 +97,9 @@ export const ALPINE_TIER_META: Record<
 > = {
   specialiste: {
     label: 'Spécialiste alpin',
-    badge: 'Alpin ★',
+    badge: 'Alpin',
     className:
-      'bg-glacier text-white dark:bg-sky-700 dark:text-sky-50',
+      'bg-glacier text-white dark:bg-sky-800 dark:text-sky-50',
   },
   montagnard: {
     label: 'Montagnard',
@@ -133,6 +149,8 @@ export const SILHOUETTE_LABELS: Record<SilhouetteId, string> = {
   tortue: 'Tortue (terrestre, aquatique, marine)',
   salamandre_triton: 'Salamandre / Triton / Spélerpès',
   grenouille_crapaud: 'Grenouille / Crapaud / Rainette',
+  poisson_riviere: 'Poisson d’eau douce',
+  papillon_jour: 'Papillon de jour',
 };
 
 export const SILHOUETTES_BY_CLASS: Record<AnimalClass, SilhouetteId[]> = {
@@ -158,6 +176,8 @@ export const SILHOUETTES_BY_CLASS: Record<AnimalClass, SilhouetteId[]> = {
   ],
   reptile: ['serpent', 'lezard', 'tortue'],
   amphibien: ['salamandre_triton', 'grenouille_crapaud'],
+  poisson: ['poisson_riviere'],
+  papillon: ['papillon_jour'],
 };
 
 export const SIZE_CLASS_META: Record<
@@ -186,19 +206,19 @@ export const COLOR_META: Record<BirdColor, { label: string; hex: string; border?
 export const DIFFICULTY_META: Record<Difficulty, { label: string; className: string }> = {
   debutant: {
     label: 'Débutant',
-    className: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/50',
+    className: 'bg-[#e6f0ec] text-[#1f5c4a] border-[#c7dcd3] dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/50',
   },
   intermediaire: {
     label: 'Intermédiaire',
-    className: 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/50 dark:text-sky-200 dark:border-sky-800/50',
+    className: 'bg-[#e7eef3] text-[#2b5474] border-[#c5d6e3] dark:bg-sky-950/50 dark:text-sky-200 dark:border-sky-800/50',
   },
   avance: {
     label: 'Avancé',
-    className: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/50',
+    className: 'bg-[#f3ece2] text-[#6d451d] border-[#dfd0bc] dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/50',
   },
   expert: {
     label: 'Expert',
-    className: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-800/50',
+    className: 'bg-[#f4e9e7] text-[#7a312a] border-[#dfc6c2] dark:bg-[#2f1d1b] dark:text-[#e3bcb7] dark:border-[#553430]',
   },
 };
 
@@ -206,17 +226,17 @@ export const PRESENCE_META: Record<PresenceCode, { label: string; short: string;
   NI: {
     label: 'Nicheur en France',
     short: 'NI',
-    className: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200',
+    className: 'bg-[#e6f0ec] text-[#1f5c4a] dark:bg-emerald-950/60 dark:text-emerald-200',
   },
   HI: {
     label: 'Hivernant en France',
     short: 'HI',
-    className: 'bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-200',
+    className: 'bg-[#e7eef3] text-[#2b5474] dark:bg-sky-950/60 dark:text-sky-200',
   },
   PA: {
     label: 'De passage / migrateur',
     short: 'PA',
-    className: 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200',
+    className: 'bg-[#f3ece2] text-[#6d451d] dark:bg-amber-950/50 dark:text-amber-200',
   },
 };
 
@@ -285,6 +305,53 @@ export const IUCN_META: Record<
     rank: 0,
   },
 };
+
+export const MONTH_LABELS_FULL = [
+  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
+];
+
+export const SEASONAL_HINTS: Record<number, string> = {
+  1: 'Hiver alpin : Lagopède tout blanc, Tichodrome descendu en vallée, ponte du Gypaète, Grand-duc chanteur. Marmottes et reptiles en hibernation.',
+  2: 'Fin d’hiver : premiers chants du Rougegorge, Merle et Grive draine, tambourinage du Pic noir, réveil possible du Citron (papillon) au soleil.',
+  3: 'Début de printemps : retour des Pouillots, Hirondelle de rochers, Milans et Grues. Ponte précoce de la Grenouille rousse et du Crapaud commun.',
+  4: 'Printemps : explosion des chants forestiers, parades du Tétras lyre à l’aube, sortie des Marmottes et premiers papillons (Machaon, Flambé).',
+  5: 'Pleine saison : retour des migrateurs transsahariens (Loriot, Guêpier, Monticole, Martinet à ventre blanc), naissances de faons et chevreaux.',
+  6: 'Été alpin : floraison des alpages, vol du mythique Apollon, présence à 3 000 m du Pipit spioncelle, Traquet motteux et Niverolle alpine.',
+  7: 'Haut été : sortie des marmottons, observation optimale du Bouquetin, Chamois, Lézard vivipare et papillons d’altitude (Petite Tortue, Demi-deuil).',
+  8: 'Fin d’été : rassemblement des Cassenoix mouchetés dans les cembraies, début des migrations des martinets, hirondelles et limicoles.',
+  9: 'Début d’automne : brame du Cerf élaphe et passage massif des rapaces (Milan royal, Balbuzard) au Défilé de l’Écluse.',
+  10: 'Automne doré : mélèzes en or, dernières fleurs pour le Vulcain, passage des Grues cendrées et entrée progressive en hibernation des Marmottes.',
+  11: 'Entrée en hiver : retour des hivernants sur les lacs alpins (Harle bièvre, Fuligule morillon, Grèbe huppé), rut du Chamois.',
+  12: 'Solstice d’hiver : rut spectaculaire du Bouquetin des Alpes, quiétude hivernale stricte pour le Tétras lyre et le Lagopède sous la neige.',
+};
+
+export interface TrackEntry {
+  id: string;
+  speciesName: string;
+  scientificName: string;
+  category: 'Ongulés' | 'Carnivores' | 'Lagomorphes & Rongeurs';
+  size: string;
+  gait: string;
+  habitat: string;
+  tip: string;
+  pattern: 'hoof_chamois' | 'hoof_ibex' | 'hoof_deer' | 'hoof_roe' | 'hoof_boar' | 'paw_wolf' | 'paw_fox' | 'hare_y' | 'mustelid' | 'badger' | 'beaver' | 'otter';
+}
+
+export const TRACKS_DATA: TrackEntry[] = [
+  { id: 'chamois', speciesName: 'Chamois', scientificName: 'Rupicapra rupicapra', category: 'Ongulés', size: '5–6 × 3,5–4 cm', gait: 'Bondissante / en ligne sur crêtes', habitat: 'Falaises, névés, forêt subalpine', tip: 'Deux pinces pointues fines et légèrement divergentes grâce à une membrane élastique anti-glisse.', pattern: 'hoof_chamois' },
+  { id: 'bouquetin', speciesName: 'Bouquetin des Alpes', scientificName: 'Capra ibex', category: 'Ongulés', size: '7–9 × 5–6 cm', gait: 'Lourde et assurée sur vires', habitat: 'Haute montagne, parois rocheuses', tip: 'Pinces plus larges, épaisses et émoussées à l’avant que celles du Chamois.', pattern: 'hoof_ibex' },
+  { id: 'cerf', speciesName: 'Cerf élaphe', scientificName: 'Cervus elaphus', category: 'Ongulés', size: '7–9 × 5,5–7 cm', gait: 'Pas régulier / trot puissant', habitat: 'Grands massifs forestiers', tip: 'Forme ovale symétrique ; gardes (ergots arrière) parfois marquées au galop ou dans la boue.', pattern: 'hoof_deer' },
+  { id: 'chevreuil', speciesName: 'Chevreuil européen', scientificName: 'Capreolus capreolus', category: 'Ongulés', size: '4–5 × 3 cm', gait: 'Légère, parfois bonds secs', habitat: 'Forêts, lisières et prairies', tip: 'Petite empreinte fine en cœur étroit — beaucoup plus petite que le Cerf et sans ergots en marche lente.', pattern: 'hoof_roe' },
+  { id: 'sanglier', speciesName: 'Sanglier', scientificName: 'Sus scrofa', category: 'Ongulés', size: '6–8 × 5–7 cm', gait: 'Trapézoidale / pistes labourées', habitat: 'Forêts de feuillus et plaines', tip: 'Empreinte en trapèze large avec les DEUX GARDES nettement écartées à l’extérieur presque à chaque pas !', pattern: 'hoof_boar' },
+  { id: 'loup', speciesName: 'Loup gris', scientificName: 'Canis lupus', category: 'Carnivores', size: '9–11 × 7–9 cm', gait: 'Rectiligne (« en ligne droite »)', habitat: 'Massifs forestiers et cols alpins', tip: 'Bien plus grande que le Renard ; on peut tracer un X net entre les 2 pelotes avant et les 2 pelotes latérales sans toucher les coussinets.', pattern: 'paw_wolf' },
+  { id: 'renard', speciesName: 'Renard roux', scientificName: 'Vulpes vulpes', category: 'Carnivores', size: '4,5–5,5 × 3,5–4 cm', gait: 'Enregistrée parfaite (en ligne)', habitat: 'Partout jusqu’à 2 900 m', tip: 'Ovale allongé et étroit avec coussinet plantaire en petit chevron ; les 2 doigts avant sont très en avant.', pattern: 'paw_fox' },
+  { id: 'lievre_var', speciesName: 'Lièvre variable', scientificName: 'Lepus timidus', category: 'Lagomorphes & Rongeurs', size: 'Piste en « Y » (10–14 cm arrière)', gait: 'Bonds : pattes arrière devant !', habitat: 'Neige fraîche subalpine & alpine', tip: 'Les deux grandes pattes arrière velues (raquettes) se posent côte à côte DEVANT les deux petites pattes avant décalées → motif en Y.', pattern: 'hare_y' },
+  { id: 'hermine', speciesName: 'Hermine', scientificName: 'Mustela erminea', category: 'Carnivores', size: '2–2,5 cm (groupées par 2)', gait: 'Bonds réguliers en duo / trio', habitat: 'Prairies, éboulis et bords de murs', tip: 'Piste caractéristique de petites paires rapprochées bondissant tous les 30 à 50 cm dans la neige.', pattern: 'mustelid' },
+  { id: 'blaireau', speciesName: 'Blaireau européen', scientificName: 'Meles meles', category: 'Carnivores', size: '5–6,5 × 4,5–5,5 cm', gait: 'Lourde, pattes rentrées vers l’intérieur', habitat: 'Forêts et bocages', tip: '5 doigts alignés en éventail devant une large pelote réniforme + longues marques de GRIFFES fouisseuses !', pattern: 'badger' },
+  { id: 'castor', speciesName: 'Castor d’Eurasie', scientificName: 'Castor fiber', category: 'Lagomorphes & Rongeurs', size: 'Arrière palmée 14–16 cm !', gait: 'Traînée de queue plate entre pattes', habitat: 'Berges sableuses/vaseuses de rivières', tip: 'Énorme empreinte arrière entièrement palmée accompagnée des célèbres troncs taillés en pointe (« crayon »).', pattern: 'beaver' },
+  { id: 'loutre', speciesName: 'Loutre d’Europe', scientificName: 'Lutra lutra', category: 'Carnivores', size: '5–7 × 5–6 cm', gait: 'En groupe, glissades sur berges', habitat: 'Rivières pures et torrents', tip: '5 doigts arrondis disposés en demi-cercle étoilé avec discrète palmure et parfois épreintes sur les rochers.', pattern: 'otter' },
+];
 
 export const MONTH_LABELS_SHORT = [
   'Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin',

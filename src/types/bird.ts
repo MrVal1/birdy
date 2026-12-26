@@ -1,4 +1,10 @@
-export type AnimalClass = 'oiseau' | 'mammifere' | 'reptile' | 'amphibien';
+export type AnimalClass =
+  | 'oiseau'
+  | 'mammifere'
+  | 'reptile'
+  | 'amphibien'
+  | 'poisson'
+  | 'papillon';
 
 export type AlpineTier = 'specialiste' | 'montagnard' | 'present' | 'plaines' | 'erratique';
 
@@ -37,7 +43,9 @@ export type SilhouetteId =
   | 'lezard'
   | 'tortue'
   | 'salamandre_triton'
-  | 'grenouille_crapaud';
+  | 'grenouille_crapaud'
+  | 'poisson_riviere'
+  | 'papillon_jour';
 
 export type SizeClass = 'tres_petit' | 'petit' | 'moyen' | 'grand' | 'tres_grand';
 
@@ -87,6 +95,7 @@ export interface Bird {
   biogeoLabel: string;
   isRegular: boolean;
   presence: PresenceCode[];
+  activeMonths: number[];
   iucnGlobal: string;
   iucnFrancePrimary: string;
   iucnFrance: IucnFranceEntry[];
@@ -204,12 +213,21 @@ export interface TaxonomyStats {
   withInat: number;
 }
 
+export interface AlpineFloraItem {
+  name: string;
+  scientificName: string;
+  altitude: string;
+  description: string;
+  faunaLink: string;
+}
+
 export interface TaxonomyData {
   generatedAt: string;
   sources: string[];
   stats: TaxonomyStats;
   orders: OrderMeta[];
   alpineBelts: AlpineBelt[];
+  alpineFloraByBelt?: Record<AltitudeBeltId, AlpineFloraItem[]>;
   alpineMassifs: AlpineMassif[];
   learningPaths: LearningPath[];
   confusionDuels: ConfusionDuel[];
@@ -246,6 +264,7 @@ export interface FilterState {
   iucnGlobal: string;
   difficulty: Difficulty | '';
   personal: '' | 'mastered' | 'unmastered' | 'favorites' | 'observed' | 'due' | 'curated';
+  onlyThisMonth: boolean;
   sort: SortOption;
 }
 
@@ -268,6 +287,8 @@ export interface FieldSighting {
   location: string;
   massif: string;
   altitudeM: number | null;
+  lat?: number | null;
+  lng?: number | null;
   count: number;
   notes: string;
 }
@@ -286,7 +307,10 @@ export interface UserState {
   lastStudyDate: string | null;
   quizStats: QuizStats;
   darkMode: boolean;
+  updatedAt?: number;
 }
+
+export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'local_only';
 
 export interface WikiSection {
   id: string;
@@ -323,6 +347,7 @@ export interface PhenologyData {
 export type AppView =
   | 'atlas'
   | 'alps'
+  | 'tracking'
   | 'learn'
   | 'compare'
   | 'identify'

@@ -4,13 +4,11 @@ import {
   BookOpen,
   Check,
   Flame,
-  GraduationCap,
   HelpCircle,
   Layers,
   Mountain,
   Play,
   RotateCcw,
-  Sparkles,
   Volume2,
   X,
 } from 'lucide-react';
@@ -29,7 +27,7 @@ interface LearnStudioViewProps {
 }
 
 type LearnTab = 'paths' | 'flashcards' | 'quiz';
-type QuizMode = 'photo' | 'clue' | 'alpine' | 'audio' | 'duel';
+type QuizMode = 'photo' | 'silhouette' | 'clue' | 'alpine' | 'audio' | 'duel';
 type FlashMode = 'photo_to_name' | 'name_to_marks' | 'audio_to_name';
 
 interface QuizQuestion {
@@ -113,7 +111,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
     if (key === 'alps_specialists') {
       return birds.filter((b) => b.alpineTier === 'specialiste' || b.alpineTier === 'montagnard');
     }
-    if (key === 'class:oiseau' || key === 'class:mammifere' || key === 'class:reptile' || key === 'class:amphibien') {
+    if (key === 'class:oiseau' || key === 'class:mammifere' || key === 'class:reptile' || key === 'class:amphibien' || key === 'class:poisson' || key === 'class:papillon') {
       const cls = key.slice(6);
       return birds.filter((b) => b.animalClass === cls && b.isRegular);
     }
@@ -190,6 +188,20 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
       const duelPool = birds.filter((b) => b.confusions.length > 0);
       pool = duelPool.length >= 4 ? duelPool : birds.filter((b) => b.isCurated);
     }
+    if (mode === 'silhouette') {
+      // Priorité aux rapaces diurnes, planeurs alpins et espèces à silhouette marquée
+      const silPool = pool.filter(
+        (b) =>
+          b.photoUrl &&
+          (b.silhouette === 'rapace_diurne' ||
+            b.silhouette === 'rapace_nocturne' ||
+            b.silhouette === 'corvide' ||
+            b.silhouette === 'ongule_montagne' ||
+            b.silhouette === 'papillon_jour' ||
+            b.isCurated)
+      );
+      pool = silPool.length >= 6 ? silPool : pool.filter((b) => Boolean(b.photoUrl));
+    }
     if (mode === 'alpine') {
       pool = birds.filter((b) => b.inAlps && b.isCurated && b.altitudeBelts.length > 0);
     }
@@ -197,7 +209,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
       pool = birds.filter((b) => b.isCurated);
     }
 
-    const targets = shuffle(pool).slice(0, Math.min(length, pool.length));
+  const targets = shuffle(pool).slice(0, Math.min(length, pool.length));
     const questions: QuizQuestion[] = targets.map((target) => {
       if (mode === 'alpine') {
         const beltKeys: AltitudeBeltId[] = ['nival', 'alpin', 'subalpin', 'montagnard', 'collineen'];
@@ -250,12 +262,14 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
       const correctIdx = options.findIndex((o) => o.id === target.id);
 
       const prompt =
-        mode === 'clue'
+        mode === 'silhouette'
+          ? 'Contre-jour : reconnaissez cette espèce à sa silhouette.'
+          : mode === 'clue'
           ? 'Quelle espèce correspond à cet indice de terrain ?'
           : mode === 'audio'
-          ? 'Écoutez cet enregistrement : de quel oiseau s’agit-il ?'
+          ? 'Écoutez cet enregistrement : de quelle espèce s’agit-il ?'
           : mode === 'duel'
-          ? 'Duel de sosies ! Identifiez précisément cette espèce :'
+          ? 'Duel d’espèces proches : identifiez précisément ce spécimen.'
           : 'Quelle est cette espèce ?';
 
       return { target, options, prompt, mode, correctIdx };
@@ -307,51 +321,52 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Studio header */}
-      <section className="rounded-3xl border border-stone bg-card p-6 shadow-xs sm:p-8 dark:border-night-border dark:bg-night-card">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      {/* Editorial studio header */}
+      <header className="border-b border-stone pb-5 dark:border-night-border">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pine dark:text-emerald-400">
+          Apprentissage · Répétition espacée SM-2
+        </div>
+        <div className="mt-1 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-pine-soft px-3 py-1 text-xs font-semibold text-pine dark:bg-emerald-950/60 dark:text-emerald-300">
-              <GraduationCap className="h-3.5 w-3.5" />
-              Studio Pédagogique &amp; Répétition Espacée (SM-2)
-            </div>
             <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl dark:text-night-ink">
-              Apprendre durablement la faune
+              Apprendre la faune
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-ink-muted dark:text-night-muted">
-              Progressez avec {taxonomy.learningPaths.length} parcours thématiques guidés (oiseaux,
-              mammifères, reptiles et amphibiens), des flashcards SM-2 et des quiz multi-modes.
+              {taxonomy.learningPaths.length} parcours thématiques guidés sur les 6 classes,
+              cartes mémoire SM-2 et quiz multi-modes dont contre-jour et audio.
             </p>
           </div>
 
-          <div className="grid shrink-0 grid-cols-3 gap-3 rounded-2xl border border-stone bg-parchment/70 p-4 dark:border-night-border dark:bg-night-elevated">
-            <div className="text-center">
-              <div className="font-mono text-xl font-bold text-pine dark:text-emerald-400">
+          <div className="flex shrink-0 items-center gap-5 text-xs">
+            <div>
+              <div className="font-mono text-lg font-semibold text-ink dark:text-night-ink">
                 {masteredCount}
               </div>
-              <div className="text-[10px] text-ink-muted dark:text-night-muted">Maîtrisées</div>
+              <div className="text-ink-muted dark:text-night-muted">Maîtrisées</div>
             </div>
-            <div className="text-center">
-              <div className="font-mono text-xl font-bold text-glacier dark:text-sky-400">
+            <div className="h-7 w-px bg-stone dark:bg-night-border" />
+            <div>
+              <div className="font-mono text-lg font-semibold text-glacier dark:text-sky-400">
                 {dueCount}
               </div>
-              <div className="text-[10px] text-ink-muted dark:text-night-muted">À réviser</div>
+              <div className="text-ink-muted dark:text-night-muted">À réviser</div>
             </div>
-            <div className="text-center">
-              <div className="inline-flex items-center gap-1 font-mono text-xl font-bold text-ochre dark:text-amber-300">
-                <Flame className="h-4 w-4" />
+            <div className="h-7 w-px bg-stone dark:bg-night-border" />
+            <div>
+              <div className="inline-flex items-center gap-1 font-mono text-lg font-semibold text-ochre dark:text-amber-300">
+                <Flame className="h-3.5 w-3.5" />
                 {state.streakDays}
               </div>
-              <div className="text-[10px] text-ink-muted dark:text-night-muted">Jours suivis</div>
+              <div className="text-ink-muted dark:text-night-muted">Jours</div>
             </div>
           </div>
         </div>
 
         {/* Sub-nav */}
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-1.5">
           {[
-            { id: 'paths' as LearnTab, label: `Parcours guidés (${taxonomy.learningPaths.length})`, icon: Layers },
-            { id: 'flashcards' as LearnTab, label: `Flashcards SM-2${dueCount ? ` (${dueCount})` : ''}`, icon: BookOpen },
+            { id: 'paths' as LearnTab, label: `Parcours (${taxonomy.learningPaths.length})`, icon: Layers },
+            { id: 'flashcards' as LearnTab, label: `Cartes SM-2${dueCount ? ` (${dueCount})` : ''}`, icon: BookOpen },
             { id: 'quiz' as LearnTab, label: 'Quiz multi-modes', icon: HelpCircle },
           ].map((t) => {
             const Icon = t.icon;
@@ -361,19 +376,19 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm ${
                   active
-                    ? 'bg-pine text-white shadow-sm dark:bg-emerald-700'
-                    : 'border border-stone bg-parchment text-ink hover:border-pine/40 dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
+                    ? 'border-pine bg-pine text-white dark:border-emerald-700 dark:bg-emerald-700'
+                    : 'border-stone bg-card text-ink-muted hover:text-ink dark:border-night-border dark:bg-night-card dark:text-night-muted'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-3.5 w-3.5" />
                 {t.label}
               </button>
             );
           })}
         </div>
-      </section>
+      </header>
 
       {/* 1. PARCOURS GUIDÉS */}
       {tab === 'paths' && (
@@ -397,7 +412,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                       {p.id.includes('alpes') || p.id.includes('sommets') ? (
                         <Mountain className="h-4.5 w-4.5" />
                       ) : (
-                        <Sparkles className="h-4.5 w-4.5" />
+                        <Mountain className="h-4 w-4" />
                       )}
                     </span>
                     <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${dm.className}`}>
@@ -475,6 +490,8 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
               <option value="class:mammifere">Mammifères de France &amp; Alpes</option>
               <option value="class:reptile">Reptiles de France</option>
               <option value="class:amphibien">Amphibiens de France</option>
+              <option value="class:poisson">Poissons d’eau douce de France</option>
+              <option value="class:papillon">Papillons de jour de France &amp; Alpes</option>
               <option value="class:oiseau">Oiseaux de France &amp; Alpes</option>
               <option value="beginner">Incontournables (Débutant)</option>
               <option value="curated">Toutes les fiches enrichies</option>
@@ -527,7 +544,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                   }`}
                 >
                   {/* RECTO */}
-                  <div className="backface-hidden absolute inset-0 flex flex-col overflow-hidden rounded-3xl border border-stone bg-card shadow-md dark:border-night-border dark:bg-night-card">
+                  <div className="backface-hidden absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-stone bg-card shadow-sm dark:border-night-border dark:bg-night-card">
                     {flashMode === 'photo_to_name' && (
                       <>
                         <BirdImage bird={currentCard} eager className="h-72 w-full" imgClassName="object-cover" />
@@ -583,7 +600,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                   </div>
 
                   {/* VERSO */}
-                  <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-3xl border border-pine/30 bg-card p-6 shadow-md dark:border-emerald-700/50 dark:bg-night-card">
+                  <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-2xl border border-pine/30 bg-card p-6 shadow-sm dark:border-emerald-700/50 dark:bg-night-card">
                     <div className="flex items-start gap-4">
                       <BirdImage bird={currentCard} className="h-24 w-32 shrink-0 rounded-xl" />
                       <div>
@@ -662,7 +679,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
       {tab === 'quiz' && (
         <div className="mx-auto max-w-3xl space-y-5">
           {!quizQuestions || quizFinished ? (
-            <div className="space-y-6 rounded-3xl border border-stone bg-card p-6 shadow-xs sm:p-8 dark:border-night-border dark:bg-night-card">
+            <div className="space-y-6 rounded-xl border border-stone bg-card p-6 sm:p-7 dark:border-night-border dark:bg-night-card">
               {quizFinished && quizQuestions && (
                 <div className="rounded-2xl border border-pine/25 bg-pine-soft/60 p-5 text-center dark:border-emerald-800/50 dark:bg-emerald-950/35">
                   <Award className="mx-auto h-10 w-10 text-ochre" />
@@ -695,6 +712,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                     className="w-full rounded-xl border border-stone bg-parchment px-3 py-2.5 text-sm font-medium text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
                   >
                     <option value="photo">Photo → Identifier l’espèce</option>
+                    <option value="silhouette">Contre-jour / Silhouette en vol</option>
                     <option value="clue">Indices &amp; description → Espèce</option>
                     <option value="alpine">Étage altitudinal des Alpes</option>
                     <option value="duel">Duel de sosies (ne pas confondre)</option>
@@ -715,6 +733,8 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                     <option value="class:mammifere">Mammifères de France &amp; Alpes</option>
                     <option value="class:reptile">Reptiles de France</option>
                     <option value="class:amphibien">Amphibiens de France</option>
+                    <option value="class:poisson">Poissons d’eau douce de France</option>
+                    <option value="class:papillon">Papillons de jour de France &amp; Alpes</option>
                     <option value="class:oiseau">Oiseaux de France &amp; Alpes</option>
                     <option value="beginner">Incontournables (Débutant)</option>
                     <option value="curated">Toutes les fiches enrichies ({taxonomy.stats.curated})</option>
@@ -765,7 +785,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
               const q = quizQuestions[qIdx];
               const labels = q.optionLabels || q.options.map((o) => o.frenchName);
               return (
-                <div className="space-y-5 rounded-3xl border border-stone bg-card p-6 shadow-sm dark:border-night-border dark:bg-night-card">
+                <div className="space-y-5 rounded-xl border border-stone bg-card p-6 dark:border-night-border dark:bg-night-card">
                   {/* Progress */}
                   <div className="flex items-center justify-between gap-4">
                     <div className="text-xs font-semibold text-ink-muted dark:text-night-muted">
@@ -802,6 +822,23 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                       className="mx-auto aspect-[16/10] max-h-72 w-full rounded-2xl border border-stone dark:border-night-border"
                       imgClassName="object-cover"
                     />
+                  )}
+                  {q.mode === 'silhouette' && (
+                    <div className="relative mx-auto aspect-[16/10] max-h-72 w-full overflow-hidden rounded-2xl border border-stone bg-gradient-to-b from-[#6d9ac0] via-[#b7d1e3] to-[#f1e4c8] dark:border-night-border">
+                      <BirdImage
+                        bird={q.target}
+                        eager
+                        className="h-full w-full bg-transparent"
+                        imgClassName={`object-cover transition-all duration-700 ${
+                          selectedOpt === null ? 'brightness-0 contrast-200 opacity-90' : 'brightness-100 contrast-100 opacity-100'
+                        }`}
+                      />
+                      {selectedOpt === null && (
+                        <div className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-black/65 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                          Mode Contre-jour · photo révélée après réponse
+                        </div>
+                      )}
+                    </div>
                   )}
                   {q.mode === 'clue' && (
                     <div className="rounded-2xl border border-pine/25 bg-pine-soft/50 p-5 text-sm leading-relaxed text-ink dark:border-emerald-800/40 dark:bg-emerald-950/30 dark:text-night-ink">

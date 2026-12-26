@@ -5,9 +5,7 @@ import {
   Compass,
   GraduationCap,
   MapPin,
-  Mountain,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import type { AltitudeBeltId, Bird, TaxonomyData } from '../types/bird';
 import { useUserStore } from '../hooks/useUserStore';
@@ -30,7 +28,8 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
 }) => {
   const { openBirdDetail } = useUserStore();
   const [activeBeltId, setActiveBeltId] = useState<AltitudeBeltId>('subalpin');
-  const [classFilter, setClassFilter] = useState<'all' | 'oiseau' | 'mammifere' | 'herpeto'>('all');
+  const [classFilter, setClassFilter] = useState<'all' | 'oiseau' | 'mammifere' | 'herpeto' | 'poispap'>('all');
+  const [panelTab, setPanelTab] = useState<'fauna' | 'flora'>('fauna');
 
   const activeBelt = useMemo(
     () => taxonomy.alpineBelts.find((b) => b.id === activeBeltId) || taxonomy.alpineBelts[2],
@@ -40,8 +39,11 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
   const matchClass = (b: Bird) => {
     if (classFilter === 'all') return true;
     if (classFilter === 'herpeto') return b.animalClass === 'reptile' || b.animalClass === 'amphibien';
+    if (classFilter === 'poispap') return b.animalClass === 'poisson' || b.animalClass === 'papillon';
     return b.animalClass === classFilter;
   };
+
+  const activeFlora = taxonomy.alpineFloraByBelt?.[activeBelt.id] || [];
 
   const beltBirds = useMemo(() => {
     const list = birds.filter(
@@ -77,37 +79,37 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <section className="rounded-3xl border border-stone bg-card p-6 shadow-xs sm:p-8 dark:border-night-border dark:bg-night-card">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      {/* Editorial Header */}
+      <header className="border-b border-stone pb-5 dark:border-night-border">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-glacier dark:text-sky-400">
+          Alpes françaises · Départements 74, 73, 38, 05, 04, 06
+        </div>
+        <div className="mt-1 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-glacier-soft px-3 py-1 text-xs font-semibold text-glacier dark:bg-sky-950/60 dark:text-sky-200">
-              <Mountain className="h-3.5 w-3.5" />
-              Focus Spécial Alpes françaises (6 départements : 74, 73, 38, 05, 04, 06)
-            </div>
             <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl dark:text-night-ink">
-              Transect altitudinal de la faune des Alpes
+              Transect altitudinal des Alpes
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base dark:text-night-muted">
-              Cliquez sur un étage de la montagne pour découvrir la végétation, les conditions
-              climatiques, la quiétude hivernale et tous les <strong>oiseaux, mammifères, reptiles et
-              amphibiens</strong> caractéristiques jusqu’à plus de 3 000 m.
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-muted dark:text-night-muted">
+              Sélectionnez un étage pour consulter la végétation indicatrice, la quiétude hivernale
+              et les espèces recensées (oiseaux, mammifères, reptiles, amphibiens, poissons et papillons).
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
             <button
               type="button"
               onClick={() => onStartBeltQuiz(activeBelt.id)}
-              className="inline-flex items-center gap-2 rounded-xl bg-glacier px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-lg bg-glacier px-3.5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 sm:text-sm"
             >
               <GraduationCap className="h-4 w-4" />
               Quiz étage {activeBelt.name.replace('Étage ', '')}
             </button>
           </div>
         </div>
+      </header>
 
+      <section className="rounded-xl border border-stone bg-card p-4 sm:p-6 dark:border-night-border dark:bg-night-card">
         {/* Interactive SVG Transect */}
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="overflow-hidden rounded-2xl border border-stone bg-[#eaf2f8] dark:border-night-border dark:bg-[#13202a]">
               <svg viewBox="0 0 800 370" className="h-auto w-full select-none" role="img" aria-label="Coupe interactive des étages altitudinaux des Alpes">
@@ -317,38 +319,88 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
         </div>
       </section>
 
-      {/* Emblematic species of selected belt */}
+      {/* Emblematic species & Indicator flora of selected belt */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-ochre" />
-            <h2 className="font-display text-2xl font-semibold text-ink dark:text-night-ink">
-              Espèces emblématiques — {activeBelt.name}
-            </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPanelTab('fauna')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold sm:text-sm ${
+                panelTab === 'fauna'
+                  ? 'bg-pine text-white dark:bg-emerald-700'
+                  : 'border border-stone bg-card text-ink dark:border-night-border dark:bg-night-card dark:text-night-ink'
+              }`}
+            >
+              <Compass className="h-4 w-4" />
+              Faune emblématique ({emblematicBirds.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setPanelTab('flora')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold sm:text-sm ${
+                panelTab === 'flora'
+                  ? 'bg-pine text-white dark:bg-emerald-700'
+                  : 'border border-stone bg-card text-ink dark:border-night-border dark:bg-night-card dark:text-night-ink'
+              }`}
+            >
+              Flore indicatrice ({activeFlora.length})
+            </button>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { id: 'all' as const, label: 'Toute la faune' },
-              { id: 'oiseau' as const, label: 'Oiseaux' },
-              { id: 'mammifere' as const, label: 'Mammifères' },
-              { id: 'herpeto' as const, label: 'Reptiles & Amphibiens' },
-            ].map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setClassFilter(opt.id)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                  classFilter === opt.id
-                    ? 'border-glacier bg-glacier text-white'
-                    : 'border-stone bg-card text-ink-muted hover:text-ink dark:border-night-border dark:bg-night-card dark:text-night-muted'
-                }`}
+          {panelTab === 'fauna' && (
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { id: 'all' as const, label: 'Toute la faune' },
+                { id: 'oiseau' as const, label: 'Oiseaux' },
+                { id: 'mammifere' as const, label: 'Mammifères' },
+                { id: 'herpeto' as const, label: 'Reptiles & Amph.' },
+                { id: 'poispap' as const, label: 'Poissons & Pap.' },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setClassFilter(opt.id)}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                    classFilter === opt.id
+                      ? 'border-glacier bg-glacier text-white'
+                      : 'border-stone bg-card text-ink-muted hover:text-ink dark:border-night-border dark:bg-night-card dark:text-night-muted'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {panelTab === 'flora' ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {activeFlora.map((fl) => (
+              <div
+                key={fl.name}
+                className="flex flex-col justify-between rounded-2xl border border-stone bg-card p-5 shadow-xs dark:border-night-border dark:bg-night-card"
               >
-                {opt.label}
-              </button>
+                <div>
+                  <span className="rounded-full bg-pine-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold text-pine dark:bg-emerald-950/60 dark:text-emerald-300">
+                    {fl.altitude}
+                  </span>
+                  <h3 className="mt-2 font-display text-lg font-semibold text-ink dark:text-night-ink">
+                    {fl.name}
+                  </h3>
+                  <p className="text-xs italic text-ink-muted dark:text-night-muted">
+                    {fl.scientificName}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-ink/90 dark:text-night-ink/90">
+                    {fl.description}
+                  </p>
+                </div>
+                <div className="mt-3 rounded-xl bg-ochre-soft/75 p-3 text-xs text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+                  <strong>Lien faune :</strong> {fl.faunaLink}
+                </div>
+              </div>
             ))}
           </div>
-        </div>
-        {emblematicBirds.length > 0 ? (
+        ) : emblematicBirds.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {emblematicBirds.map((bird) => (
               <BirdCard

@@ -6,6 +6,9 @@ dist/
 .env
 .env.*
 *.log
+*.db
+*.db-shm
+*.db-wal
 
 # Python cache
 scripts/__pycache__/

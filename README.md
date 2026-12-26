@@ -1,52 +1,61 @@
-# Faune — Atlas & École Naturaliste France & Alpes
+# Faune — Atlas Naturaliste France & Alpes
 
-Application web interactive et pédagogique répertoriant les **929 espèces de vertébrés terrestres de France métropolitaine**, avec un focus approfondi sur les **Alpes françaises** et leurs étages altitudinaux.
+Application web progressive (PWA) hors-ligne et pédagogique répertoriant **1 320 espèces de France métropolitaine**, avec un focus approfondi sur les **Alpes françaises**, une **école de pistage et d’affût**, un **mode refuge sans réseau** et une **synchronisation multi-appareils** auto-hébergée sur Portainer.
 
-- **645 oiseaux** (taxonomie AviList 2026 / UICN France)
-- **188 mammifères** (Bouquetin, Chamois, Marmotte, Loup, Lynx, Cerf, Chauves-souris, Cétacés…)
+## Contenu naturaliste (6 classes, 57 ordres, 190 familles)
+
+- **645 oiseaux** (AviList 2026 / UICN France)
+- **188 mammifères** (Bouquetin, Chamois, Marmotte, Lièvre variable, Hermine, Loup, Lynx, Cerf, Chauves-souris, Cétacés…)
 - **49 reptiles** (Vipères, Couleuvres, Orvet, Lézards, Tortues…)
 - **47 amphibiens** (Salamandres, Triton alpestre, Grenouille rousse, Crapaud, Rainette…)
+- **135 poissons d’eau douce** (Truite brune / fario, Omble chevalier, Ombre commun, Chabot, Brochet, Perche…)
+- **256 papillons de jour / Rhopalocères** (Apollon, Machaon, Flambé, Citron, Vulcain, Paon-du-jour, Argus…)
+- **754 espèces présentes dans les Alpes** (202 spécialistes/montagnardes) + **flore indicatrice** des 5 étages altitudinaux.
 
-## Fonctionnalités principales
+## Modules principaux
 
-- **Atlas complet (929 espèces, 37 ordres, 149 familles)** : sélection instantanée par classe animale, descriptions brèves, recherche insensible aux accents, filtres multi-critères et vue Grille / Liste.
-- **Focus Alpes & Altitude** : transect altitudinal SVG interactif (du Collinéen au Nival), filtre par classe, 81 spécialistes/montagnards et 7 grands massifs alpins.
-- **Fiche espèce détaillée à 6 onglets** : critères d’identification & biométrie, monographie Wikipédia FR en direct, sons & cris audio (iNaturalist / Xeno-canto), carte interactive **Leaflet** (*OpenTopoMap* + heatmap iNaturalist) & phénologie mensuelle, galerie photo, notes & carnet d’observations.
-- **Outils d’apprentissage** : **16 parcours guidés**, flashcards à répétition espacée (**SM-2**), quiz multi-modes (distracteurs intelligents de la même classe/famille), comparateur côte à côte (**24 duels classiques** dont *Chamois vs Bouquetin* et *Vipère vs Couleuvre vs Orvet*), clé d’identification interactive, arbre taxonomique, clés de terrain (*Vipère/Couleuvre/Orvet*, *Traces de montagne*), topographie aviaire SVG et glossaire.
-- **Mode clair / sombre** et sauvegarde locale (`localStorage`) avec export/import JSON et export CSV du carnet.
+- **Atlas** : vues *Grille*, *Liste* et *Ordres* (taxonomie), **recherche floue multi-mots** (`gipaete` → Gypaète barbu, `truite fario` → Truite brune), filtre saisonnier *« En [mois] »*, cartes épurées et fiches détaillées avec encyclopédie Wikipédia FR, sons iNaturalist, phénologie, carte de répartition et empreintes associées.
+- **Alpes** : transect altitudinal interactif (Collinéen → Nival), flore indicatrice reliée à la faune, quiétude hivernale et quiz par étage.
+- **Pistage & Affût** :
+  - *Affût & Approche* : diagramme SVG interactif des brises thermiques en montagne (matin/soir) et du cône d’odeur, horloge d’activité 24 h, camouflage, approche silencieuse et signaux d’alerte.
+  - *Passages & Coulées* : lecture des coulées, écotones, points d’eau, cols, adret/ubac et stratégies par milieu.
+  - *Empreintes (17 planches SVG à l’échelle)* : catalogue filtrable avec barre en cm, repères d’analyse (X du loup, ligne du renard, Y du lièvre), schémas d’allures, **4 comparateurs piégeux** (Loup vs Renard vs Chien, Cerf vs Chevreuil vs Sanglier vs Chamois, Lynx vs Loup, Lièvre vs Écureuil vs Martre) et **quiz empreintes**. Les fiches des mammifères concernés intègrent directement leur planche.
+  - *Indices de présence* : planche comparative des 4 façons de décortiquer un cône d’épicéa (Écureuil, Mulot, Bec-croisé, Pic épeiche), laissées/épreintes/pelotes, terriers et loges.
+- **Apprendre** : **18 parcours guidés**, cartes mémoire **SM-2**, **28 duels de confusions**, quiz multi-modes dont **Contre-jour / Silhouette** et audio.
+- **Comparer & Identifier** : comparateur côte à côte (jusqu’à 3 espèces) et clé d’identification interactive.
+- **Carnet & Hors-Ligne** : relevés avec bouton 1-clic *Ma position GPS*, carte personnelle **Leaflet** (*OpenTopoMap*), exports **CSV / GPX / GeoJSON / JSON**, **Pack Alpes hors-ligne** (Service Worker Workbox) et synchronisation **Node.js + `node:sqlite`** entre téléphone et PC.
 
 ## Développement local
 
 ```bash
 npm install
+# Optionnel (sync multi-appareils locale) :
+# DB_PATH=./tmp-faune.db node server/index.mjs
 npm run dev
 ```
 
-Build de production :
+Build de production (génère aussi `dist/sw.js` et `dist/manifest.webmanifest`) :
 
 ```bash
 npm run build
 ```
 
-Rafraîchir la base de données depuis Wikipédia FR et iNaturalist (Python 3 requis) :
+Rafraîchir la base officielle depuis Wikipédia FR & iNaturalist (Python 3 requis) :
 
 ```bash
 npm run build:data
 ```
 
-## Déploiement sur Portainer (depuis GitHub)
+## Déploiement sur Portainer (GitHub + Volume persistant + GitOps)
 
-Les fichiers `public/data/species.json` et `public/data/taxonomy.json` sont inclus dans le dépôt : aucun script Python n’est nécessaire au déploiement.
+`docker-compose.yml` lance **2 conteneurs** derrière le **même port unique** (`APP_PORT`, défaut `41873`) :
+- **`faune-api`** : serveur Node.js 24 + SQLite intégré stockant `/data/faune.db` dans le volume persistant `faune_data`.
+- **`avifaune`** : Nginx servant la PWA compilée (gzip) et faisant le reverse-proxy `/api/` vers `faune-api:3001`.
 
-1. Poussez ce dépôt sur GitHub.
-2. Dans **Portainer**, allez dans **Stacks → Add stack**.
-3. Choisissez la méthode de build **Repository**.
-4. Renseignez :
-   - **Repository URL** : `https://github.com/MrVal1/birdy`
-   - **Repository reference** : `refs/heads/main`.
-   - **Compose path** : `docker-compose.yml`.
-5. **Gestion du port** :
-   - Par défaut, le site est exposé sur le port **`41873`** (`http://<ip-serveur>:41873`), stable après redémarrage et peu susceptible d’entrer en conflit.
-   - Pour choisir un autre port dans Portainer, ajoutez simplement la variable d’environnement **`APP_PORT`** (ex. `48291`).
-   - Pour laisser Docker choisir automatiquement un port éphémère libre à chaque démarrage, remplacez `- "${APP_PORT:-41873}:80"` par `- "80"` dans `docker-compose.yml` (le port attribué apparaît alors dans la colonne *Published Ports* de Portainer).
+### Installation dans Portainer
+1. **Stacks → Add stack → Repository**.
+2. **Repository URL** : `https://github.com/MrVal1/birdy`
+3. **Repository reference** : `refs/heads/main` · **Compose path** : `docker-compose.yml`.
+4. *(Optionnel)* Variable d’environnement **`APP_PORT`** (ex. `48291`) ou remplacer `- "${APP_PORT:-41873}:80"` par `- "80"` pour un port libre automatique.
+5. **Redéploiement automatique (GitOps)** : activez *« GitOps updates »* (polling ou **Webhook** GitHub sur événement *push*) ; vos données sont conservées dans le volume `faune_data`.
 6. Cliquez sur **Deploy the stack**.

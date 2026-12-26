@@ -1,0 +1,15 @@
+FROM node:24-slim
+
+WORKDIR /app
+
+COPY server/index.mjs ./server/index.mjs
+
+RUN mkdir -p /data
+
+ENV PORT=3001
+ENV DB_PATH=/data/faune.db
+
+VOLUME ["/data"]
+EXPOSE 3001
+
+CMD ["node", "server/index.mjs"]

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, Mountain, Network } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, Mountain } from 'lucide-react';
 import type { AnimalClass, Bird, TaxonomyData } from '../types/bird';
 import { ANIMAL_CLASS_META } from '../data/constants';
 import { useUserStore } from '../hooks/useUserStore';
@@ -7,12 +7,14 @@ import { useUserStore } from '../hooks/useUserStore';
 interface TaxonomyTreeViewProps {
   birds: Bird[];
   taxonomy: TaxonomyData;
+  embedded?: boolean;
   onExploreInAtlas: (order: string, family?: string) => void;
 }
 
 export const TaxonomyTreeView: React.FC<TaxonomyTreeViewProps> = ({
   birds,
   taxonomy,
+  embedded = false,
   onExploreInAtlas,
 }) => {
   const { getProgress } = useUserStore();
@@ -34,51 +36,52 @@ export const TaxonomyTreeView: React.FC<TaxonomyTreeViewProps> = ({
     setExpanded((prev) => ({ ...prev, [name]: !prev[name] }));
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl border border-stone bg-card p-6 shadow-xs sm:p-8 dark:border-night-border dark:bg-night-card">
-        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-pine-soft px-3 py-1 text-xs font-semibold text-pine dark:bg-emerald-950/60 dark:text-emerald-300">
-          <Network className="h-3.5 w-3.5" />
-          Classification AviList 2026
-        </div>
-        <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl dark:text-night-ink">
-          Arbre taxonomique : {taxonomy.stats.orders} ordres &amp; {taxonomy.stats.families} familles
-        </h1>
-        <p className="mt-1.5 max-w-3xl text-sm text-ink-muted dark:text-night-muted">
-          Comprendre les grands ordres et familles de vertébrés est la méthode la plus rapide pour
-          progresser en identification naturelle. Suivez votre maîtrise et explorez chaque famille.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setClassFilter('')}
-            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold ${
-              classFilter === ''
-                ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-night-bg'
-                : 'border-stone bg-parchment text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
-            }`}
-          >
-            Toutes les classes ({taxonomy.orders.length} ordres)
-          </button>
-          {(['oiseau', 'mammifere', 'reptile', 'amphibien'] as AnimalClass[]).map((c) => {
-            const meta = ANIMAL_CLASS_META[c];
-            const cnt = taxonomy.orders.filter((o) => o.animalClass === c).length;
-            return (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setClassFilter(classFilter === c ? '' : c)}
-                className={`rounded-xl border px-3.5 py-2 text-xs font-semibold ${
-                  classFilter === c
-                    ? meta.chipActiveClass
-                    : 'border-stone bg-parchment text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
-                }`}
-              >
-                {meta.label} ({cnt})
-              </button>
-            );
-          })}
-        </div>
-      </section>
+    <div className="space-y-5">
+      {!embedded && (
+        <header className="border-b border-stone pb-5 dark:border-night-border">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pine dark:text-emerald-400">
+            Classification systématique
+          </div>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-ink sm:text-4xl dark:text-night-ink">
+            {taxonomy.stats.orders} ordres &amp; {taxonomy.stats.families} familles
+          </h1>
+          <p className="mt-1.5 max-w-3xl text-sm text-ink-muted dark:text-night-muted">
+            Parcourez les ordres et familles de France métropolitaine et suivez votre progression
+            par groupe taxonomique.
+          </p>
+        </header>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          onClick={() => setClassFilter('')}
+          className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+            classFilter === ''
+              ? 'border-ink bg-ink text-parchment dark:border-night-ink dark:bg-night-ink dark:text-night-bg'
+              : 'border-stone bg-card text-ink dark:border-night-border dark:bg-night-card dark:text-night-ink'
+          }`}
+        >
+          Toutes les classes ({taxonomy.orders.length})
+        </button>
+        {(['oiseau', 'mammifere', 'reptile', 'amphibien', 'poisson', 'papillon'] as AnimalClass[]).map((c) => {
+          const meta = ANIMAL_CLASS_META[c];
+          const cnt = taxonomy.orders.filter((o) => o.animalClass === c).length;
+          return (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setClassFilter(classFilter === c ? '' : c)}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                classFilter === c
+                  ? meta.chipActiveClass
+                  : 'border-stone bg-card text-ink dark:border-night-border dark:bg-night-card dark:text-night-ink'
+              }`}
+            >
+              {meta.label} ({cnt})
+            </button>
+          );
+        })}
+      </div>
 
       <div className="space-y-3">
         {visibleOrders.map((order) => {

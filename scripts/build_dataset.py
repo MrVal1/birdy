@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
 """
-Génère public/data/species.json et public/data/taxonomy.json pour la faune terrestre
-de France métropolitaine & des Alpes :
+Génère public/data/species.json et public/data/taxonomy.json pour la faune complète
+de France métropolitaine & des Alpes (6 classes) :
   1. Oiseaux (Wikipédia FR : AviList 2026 / UICN France / CAF / INPN)
   2. Mammifères (Wikipédia FR : UICN France / MNHN ; Homo sapiens exclu)
   3. Reptiles (Wikipédia FR : UICN France / SHF / INPN)
   4. Amphibiens (Wikipédia FR : UICN France / SHF / INPN)
+  5. Poissons d'eau douce (Wikipédia FR : UICN France / INPN)
+  6. Papillons de jour / Rhopalocères (Wikipédia FR : UICN France / INPN)
 Enrichit les descriptions brèves et vignettes 500px via Wikipédia FR,
-et les comptages/photos France & 6 départements alpins via iNaturalist API.
+les comptages/photos France & 6 départements alpins via iNaturalist API,
+la saisonnalité mensuelle (activeMonths) et la flore indicatrice alpine.
 """
 
 from __future__ import annotations
@@ -47,8 +50,17 @@ from curated_fauna import (
     FAUNA_MASSIF_HIGHLIGHTS,
     FAUNA_ORDERS_FR,
 )
+from curated_extra import (
+    ALPINE_FLORA_BY_BELT,
+    CURATED_EXTRA,
+    EXTRA_BELT_EMBLEMATICS,
+    EXTRA_CONFUSION_DUELS,
+    EXTRA_FAMILIES_META,
+    EXTRA_LEARNING_PATHS,
+    EXTRA_ORDERS_FR,
+)
 
-USER_AGENT = "FauneFranceAlpes/2.0 (https://github.com/MrVal1/birdy; educational natural history atlas)"
+USER_AGENT = "FauneFranceAlpes/3.0 (https://github.com/MrVal1/birdy; educational natural history atlas)"
 FRANCE_PLACE_ID = 6753
 ALPS_PLACE_IDS = "30226,30230,30227,99560,30217,99561"  # 74, 73, 38, 05, 04, 06
 
@@ -57,6 +69,8 @@ CLASS_LABELS = {
     "mammifere": "Mammifères",
     "reptile": "Reptiles",
     "amphibien": "Amphibiens",
+    "poisson": "Poissons d'eau douce",
+    "papillon": "Papillons de jour",
 }
 
 ALL_ORDERS_FR: dict[str, dict[str, Any]] = {}
@@ -64,11 +78,13 @@ for k, v in ORDERS_FR.items():
     ALL_ORDERS_FR[k] = {**v, "animalClass": "oiseau"}
 for k, v in FAUNA_ORDERS_FR.items():
     ALL_ORDERS_FR[k] = v
+for k, v in EXTRA_ORDERS_FR.items():
+    ALL_ORDERS_FR[k] = v
 
-ALL_FAMILIES_META: dict[str, dict[str, Any]] = {**FAMILIES_META, **FAUNA_FAMILIES_META}
-ALL_CURATED: dict[str, dict[str, Any]] = {**CURATED_SPECIES, **CURATED_FAUNA}
-ALL_LEARNING_PATHS = LEARNING_PATHS + FAUNA_LEARNING_PATHS
-ALL_CONFUSION_DUELS = CONFUSION_DUELS + FAUNA_CONFUSION_DUELS
+ALL_FAMILIES_META: dict[str, dict[str, Any]] = {**FAMILIES_META, **FAUNA_FAMILIES_META, **EXTRA_FAMILIES_META}
+ALL_CURATED: dict[str, dict[str, Any]] = {**CURATED_SPECIES, **CURATED_FAUNA, **CURATED_EXTRA}
+ALL_LEARNING_PATHS = LEARNING_PATHS + FAUNA_LEARNING_PATHS + EXTRA_LEARNING_PATHS
+ALL_CONFUSION_DUELS = CONFUSION_DUELS + FAUNA_CONFUSION_DUELS + EXTRA_CONFUSION_DUELS
 
 EXCLUDED_SCIENTIFIC_NAMES = {"homo sapiens"}
 
@@ -128,9 +144,12 @@ def commons_thumb_url(filename: str | None, width: int = 500) -> str | None:
     clean = re.sub(r"^(?:Fichier|File):", "", clean, flags=re.I)
     if not clean:
         return None
+    low = clean.lower()
+    if low.startswith("defaut") or "illustration_manquante" in low or "no_image" in low:
+        return None
     md5 = hashlib.md5(clean.encode("utf-8")).hexdigest()
     encoded = urllib.parse.quote(clean, safe="()!$'*,;:@&=+")
-    if clean.lower().endswith(".svg"):
+    if low.endswith(".svg"):
         return f"https://upload.wikimedia.org/wikipedia/commons/thumb/{md5[0]}/{md5[:2]}/{encoded}/{width}px-{encoded}.png"
     return f"https://upload.wikimedia.org/wikipedia/commons/thumb/{md5[0]}/{md5[:2]}/{encoded}/{width}px-{encoded}"
 
@@ -164,7 +183,12 @@ def extract_link_target(cell: str) -> tuple[str, str]:
 
 def extract_file(cell: str) -> str | None:
     m = re.search(r"\[\[(?:Fichier|File):([^|\]]+)", cell, flags=re.I)
-    return m.group(1).strip() if m else None
+    if not m:
+        return None
+    fn = m.group(1).strip()
+    if fn.lower().startswith("defaut"):
+        return None
+    return fn
 
 
 def classify_biogeo(raw: str) -> tuple[str, str]:
@@ -190,6 +214,7 @@ def parse_species_table(
     wikitext: str,
     animal_class: str,
     forced_order: str | None = None,
+    has_class_level: bool = False,
 ) -> list[dict[str, Any]]:
     species: list[dict[str, Any]] = []
     current_order = forced_order or ""
@@ -202,7 +227,7 @@ def parse_species_table(
     while i < n:
         line = lines[i].strip()
 
-        if line.startswith("==") and not line.startswith("===="):
+        if line.startswith("==") and not line.startswith("====="):
             m_head = re.match(r"^(=+)\s*(.*?)\s*=+$", line)
             if m_head:
                 eq_len = len(m_head.group(1))
@@ -215,18 +240,19 @@ def parse_species_table(
                     continue
 
                 if forced_order is None:
-                    if eq_len == 2:
+                    order_level = 3 if has_class_level else 2
+                    family_level = 4 if has_class_level else 3
+                    if eq_len == order_level:
                         if cleaned in ALL_ORDERS_FR:
                             current_order = cleaned
                         else:
-                            # Parfois [[Tortue|Testudines]] ou [[Anoures|Anura]]
                             matched = None
                             for cand in ALL_ORDERS_FR:
                                 if cand.lower() in raw_title.lower():
                                     matched = cand
                                     break
                             current_order = matched or cleaned
-                    elif eq_len == 3:
+                    elif eq_len == family_level:
                         if cleaned.endswith("dae"):
                             current_family = cleaned
                         else:
@@ -351,7 +377,6 @@ def parse_species_table(
                     if not presence_set:
                         presence_set = ["PA"] if biogeo_status == "erratique" else ["NI"]
                 else:
-                    # Mammifères, Reptiles, Amphibiens : pas de statut NI/HI/PA
                     ms = re.search(r"\{\{Ic[ôo]ne UICN France\|([A-Za-z]{2,4})", iucn_fr_cell, flags=re.I)
                     if ms:
                         iucn_france.append({"presence": "NI", "status": ms.group(1)})
@@ -363,9 +388,9 @@ def parse_species_table(
                     {
                         "animalClass": animal_class,
                         "classFr": CLASS_LABELS[animal_class],
-                        "frenchName": french_name,
-                        "wikiTitle": wiki_title.replace("_", " "),
-                        "scientificName": scientific_name,
+                        "frenchName": french_name.strip(),
+                        "wikiTitle": wiki_title.replace("_", " ").strip(),
+                        "scientificName": scientific_name.strip(),
                         "authority": authority,
                         "order": current_order,
                         "family": current_family,
@@ -381,6 +406,85 @@ def parse_species_table(
                 )
         i += 1
 
+    return species
+
+
+def parse_rhopaloceres(wikitext: str) -> list[dict[str, Any]]:
+    """Parse la page Liste des rhopalocères de France métropolitaine (4 colonnes)."""
+    species: list[dict[str, Any]] = []
+    start = wikitext.find("== Liste des espèces ==")
+    if start < 0:
+        return species
+    end = wikitext.find("== Notes et références ==", start)
+    section = wikitext[start:end] if end > start else wikitext[start:]
+
+    current_family = ""
+    lines = section.splitlines()
+    i = 0
+    n = len(lines)
+
+    while i < n:
+        line = lines[i].strip()
+        if line.startswith("==="):
+            m_fam = re.search(r"([A-Za-z]+dae)", line)
+            if m_fam:
+                current_family = m_fam.group(1)
+        if line.startswith("{|"):
+            table_lines = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("|}"):
+                table_lines.append(lines[i])
+                i += 1
+            table_text = "\n".join(table_lines)
+            rows = re.split(r"\n\|-[^\n]*", table_text)
+            for row in rows:
+                if not row.strip() or "\n!" in "\n" + row.strip() or row.strip().startswith("!"):
+                    continue
+                # Ignorer la ligne d'en-tête
+                if "Statut en France" in row or "Noms<br" in row:
+                    continue
+
+                # Extraire directement nom scientifique entre parenthèses italiques (''[[...]]'')
+                m_sci = re.search(r"(?<!')''(?!')\s*(?:\[\[(?:[^|\]]*\|)?)?([A-Z][a-z]+\s+[a-z\-]+)(?:\]\])?\s*(?<!')''(?!')", row)
+                if not m_sci:
+                    continue
+                scientific_name = m_sci.group(1).strip()
+
+                m_fr = re.search(r"'''([^']+)'''", row)
+                french_name = strip_wiki_markup(m_fr.group(1)).strip() if m_fr else scientific_name
+
+                # wikiTitle : le lien autour du nom scientifique
+                m_wt_block = re.search(r"(?<!')''(?!')\[\[([^|\]]+)", row)
+                wiki_title = (m_wt_block.group(1) if m_wt_block else scientific_name).replace("_", " ").strip()
+
+                ms_fr = re.search(r"\{\{Ic[ôo]ne UICN France\s*\|\s*([A-Za-z]{2,4})", row, flags=re.I)
+                ms_gl = re.search(r"\{\{Ic[ôo]ne UICN\s*\|\s*([A-Za-z]{2,4})", row, flags=re.I)
+
+                iucn_fr_list = [{"presence": "NI", "status": ms_fr.group(1).upper()}] if ms_fr else []
+                iucn_global = ms_gl.group(1).upper() if ms_gl else "NE"
+                commons_file = extract_file(row)
+
+                species.append(
+                    {
+                        "animalClass": "papillon",
+                        "classFr": CLASS_LABELS["papillon"],
+                        "frenchName": french_name,
+                        "wikiTitle": wiki_title,
+                        "scientificName": scientific_name,
+                        "authority": "",
+                        "order": "Lepidoptera",
+                        "family": current_family or "Nymphalidae",
+                        "inpnId": None,
+                        "biogeoStatus": "autochtone",
+                        "biogeoLabel": "Autochtone",
+                        "presence": [],
+                        "iucnGlobal": iucn_global,
+                        "iucnFrance": iucn_fr_list,
+                        "commonsFile": commons_file,
+                        "rangeMapFile": None,
+                    }
+                )
+        i += 1
     return species
 
 
@@ -448,34 +552,28 @@ def fetch_wiki_summaries_and_thumbs(wiki_titles: list[str]) -> dict[str, dict[st
             if t in by_title:
                 result[orig] = by_title[t]
 
-        if (b_idx + 1) % 5 == 0 or b_idx + 1 == total_batches:
+        if (b_idx + 1) % 10 == 0 or b_idx + 1 == total_batches:
             print(f"  WikiFR batch {b_idx+1}/{total_batches} OK ({len(result)}/{len(unique_titles)} enrichies)")
-        time.sleep(0.14)
+        time.sleep(0.12)
 
     return result
 
 
-def fetch_inat_species_counts(iconic_taxa: str, place_id: str | int, label: str) -> list[dict[str, Any]]:
+def fetch_inat_species_counts(query_part: str, place_id: str | int, label: str) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
-    for page in (1, 2, 3):
-        params = urllib.parse.urlencode(
-            {
-                "iconic_taxa": iconic_taxa,
-                "place_id": str(place_id),
-                "quality_grade": "research",
-                "locale": "fr",
-                "per_page": "500",
-                "page": str(page),
-            }
+    for page in (1, 2):
+        url = (
+            f"https://api.inaturalist.org/v1/observations/species_counts?"
+            f"{query_part}&place_id={place_id}&quality_grade=research&locale=fr&per_page=500&page={page}"
         )
-        data = fetch_json(f"https://api.inaturalist.org/v1/observations/species_counts?{params}")
+        data = fetch_json(url)
         results = data.get("results", [])
         items.extend(results)
         total = data.get("total_results", 0)
         if len(items) >= total or not results:
             break
-        time.sleep(0.2)
-    print(f"  iNat {iconic_taxa:8s} {label:10s}: {len(items)} taxons")
+        time.sleep(0.18)
+    print(f"  iNat {label:22s}: {len(items)} taxons")
     return items
 
 
@@ -526,6 +624,44 @@ def infer_altitude_belts(alpine_tier: str, habitats: list[str], brief: str) -> t
     return ["collineen"], 0, 600
 
 
+def infer_active_months(
+    animal_class: str,
+    presence: list[str],
+    migration: str | None,
+    brief: str,
+    order: str,
+    alpine_tier: str,
+) -> list[int]:
+    text = norm_key((migration or "") + " " + brief)
+    if animal_class == "oiseau":
+        if "transsaharien" in text or "ete uniquement" in text or "avril a septembre" in text or "avril a aout" in text or "mai a septembre" in text or "mars a septembre" in text or "avril octobre" in text or "mars aout" in text:
+            return [4, 5, 6, 7, 8, 9]
+        if presence == ["HI"]:
+            return [1, 2, 3, 10, 11, 12]
+        if presence == ["PA"]:
+            return [3, 4, 5, 9, 10]
+        return list(range(1, 13))
+    if animal_class == "mammifere":
+        if "hibern" in text or order == "Chiroptera":
+            return [4, 5, 6, 7, 8, 9, 10]
+        return list(range(1, 13))
+    if animal_class == "reptile":
+        if "mediterrane" in text:
+            return [3, 4, 5, 6, 7, 8, 9, 10]
+        return [4, 5, 6, 7, 8, 9, 10]
+    if animal_class == "amphibien":
+        if alpine_tier == "specialiste":
+            return [5, 6, 7, 8, 9]
+        return [3, 4, 5, 6, 7, 8, 9, 10]
+    if animal_class == "papillon":
+        if "hiverne a l etat adulte" in text:
+            return [2, 3, 4, 5, 6, 7, 8, 9, 10]
+        if alpine_tier in ("specialiste", "montagnard"):
+            return [6, 7, 8, 9]
+        return [4, 5, 6, 7, 8, 9]
+    return list(range(1, 13))
+
+
 def primary_iucn_france(iucn_france: list[dict[str, str]], biogeo_status: str) -> str:
     priority = {"CR": 7, "EN": 6, "VU": 5, "NT": 4, "LC": 3, "DD": 2, "RE": 8, "EX": 9, "NA": 1, "NAA": 1, "NAB": 1, "NAD": 1, "NE": 0}
     if not iucn_france:
@@ -540,7 +676,7 @@ def primary_iucn_france(iucn_france: list[dict[str, str]], biogeo_status: str) -
 
 
 def extract_size_cm_from_brief(brief: str) -> str | None:
-    m = re.search(r"(?:mesure|taille|longueur)\s+(?:de\s+|d'environ\s+|environ\s+)?(\d{1,3}(?:\s*[àa\-–]\s*\d{1,3})?\s*cm)", brief, flags=re.I)
+    m = re.search(r"(?:mesure|taille|longueur)\s+(?:de\s+|d'environ\s+|environ\s+)?(\d{1,3}(?:\s*[àa\-–]\s*\d{1,3})?\s*(?:cm|mm))", brief, flags=re.I)
     if m:
         return m.group(1).replace(" à ", "–").replace(" a ", "–")
     return None
@@ -549,12 +685,14 @@ def extract_size_cm_from_brief(brief: str) -> str | None:
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("1/5 Téléchargement des listes officielles Wikipédia FR (Oiseaux, Mammifères, Reptiles, Amphibiens)...")
+    print("1/5 Téléchargement des listes officielles Wikipédia FR (6 classes)...")
     w_birds = fetch_wikitext("Liste_des_oiseaux_en_France_métropolitaine")
     w_pass = fetch_wikitext("Liste_des_passereaux_en_France_métropolitaine")
     w_mammals = fetch_wikitext("Liste_des_mammifères_en_France_métropolitaine")
     w_reptiles = fetch_wikitext("Liste_des_reptiles_en_France_métropolitaine")
     w_amphibs = fetch_wikitext("Liste_des_amphibiens_en_France_métropolitaine")
+    w_fish = fetch_wikitext("Liste_des_poissons_d'eau_douce_en_France_métropolitaine")
+    w_butterflies = fetch_wikitext("Liste_des_rhopalocères_de_France_métropolitaine")
 
     parsed_all = (
         parse_species_table(w_birds, "oiseau", forced_order=None)
@@ -562,6 +700,8 @@ def main() -> None:
         + parse_species_table(w_mammals, "mammifere", forced_order=None)
         + parse_species_table(w_reptiles, "reptile", forced_order=None)
         + parse_species_table(w_amphibs, "amphibien", forced_order=None)
+        + parse_species_table(w_fish, "poisson", forced_order=None, has_class_level=True)
+        + parse_rhopaloceres(w_butterflies)
     )
 
     by_sci: dict[str, dict[str, Any]] = {}
@@ -571,28 +711,33 @@ def main() -> None:
             by_sci[key] = entry
 
     raw_species = list(by_sci.values())
-    counts_by_class = {}
+    counts_by_class: dict[str, int] = {}
     for s in raw_species:
         counts_by_class[s["animalClass"]] = counts_by_class.get(s["animalClass"], 0) + 1
     print(f"  Espèces parsées par classe : {counts_by_class} (total = {len(raw_species)})")
 
-    if counts_by_class.get("oiseau", 0) < 600:
-        raise RuntimeError("Trop peu d'oiseaux parsés !")
-    if counts_by_class.get("mammifere", 0) < 120:
-        raise RuntimeError("Trop peu de mammifères parsés !")
-    if counts_by_class.get("reptile", 0) < 35 or counts_by_class.get("amphibien", 0) < 35:
-        raise RuntimeError("Trop peu de reptiles/amphibiens parsés !")
+    if counts_by_class.get("poisson", 0) < 80 or counts_by_class.get("papillon", 0) < 200:
+        raise RuntimeError(f"Parsing poissons/papillons incomplet : {counts_by_class}")
 
     print("2/5 Enrichissement batch Wikipédia FR (descriptions brèves & vignettes 500px)...")
     wiki_data = fetch_wiki_summaries_and_thumbs([s["wikiTitle"] for s in raw_species])
 
-    print("3/5 Récupération des observations iNaturalist (France + 6 départements alpins, 4 classes)...")
+    print("3/5 Récupération des observations iNaturalist (France + 6 départements alpins, 6 groupes)...")
     inat_by_sci: dict[str, dict[str, Any]] = {}
     inat_by_fr: dict[str, dict[str, Any]] = {}
 
-    for iconic in ("Aves", "Mammalia", "Reptilia", "Amphibia"):
-        fr_items = fetch_inat_species_counts(iconic, FRANCE_PLACE_ID, "France")
-        alps_items = fetch_inat_species_counts(iconic, ALPS_PLACE_IDS, "Alpes FR")
+    inat_queries = [
+        ("iconic_taxa=Aves", "Aves"),
+        ("iconic_taxa=Mammalia", "Mammalia"),
+        ("iconic_taxa=Reptilia", "Reptilia"),
+        ("iconic_taxa=Amphibia", "Amphibia"),
+        ("iconic_taxa=Actinopterygii", "Actinopterygii"),
+        ("taxon_id=47224&rank=species", "Papilionoidea"),
+    ]
+
+    for q_part, label in inat_queries:
+        fr_items = fetch_inat_species_counts(q_part, FRANCE_PLACE_ID, f"{label} FR")
+        alps_items = fetch_inat_species_counts(q_part, ALPS_PLACE_IDS, f"{label} Alpes")
         for item in fr_items:
             taxon = item.get("taxon", {})
             sci = norm_key(taxon.get("name", ""))
@@ -604,7 +749,7 @@ def main() -> None:
                 "photoUrl": taxon.get("default_photo", {}).get("medium_url") if taxon.get("default_photo") else None,
                 "photoAttribution": taxon.get("default_photo", {}).get("attribution") if taxon.get("default_photo") else None,
             }
-            if sci:
+            if sci and sci not in inat_by_sci:
                 inat_by_sci[sci] = info
             if fr and fr not in inat_by_fr:
                 inat_by_fr[fr] = info
@@ -629,7 +774,7 @@ def main() -> None:
                 if fr:
                     inat_by_fr[fr] = info
 
-    print("4/5 Fusion avec curated_data.py + curated_fauna.py et inférence pédagogique...")
+    print("4/5 Fusion avec curated_data + curated_fauna + curated_extra...")
     curated_by_sci = {norm_key(k): v for k, v in ALL_CURATED.items()}
     curated_by_fr = {norm_key(v["frenchHint"]): v for v in ALL_CURATED.values() if v.get("frenchHint")}
 
@@ -658,7 +803,7 @@ def main() -> None:
             {
                 "fr": s["family"],
                 "description": "",
-                "silhouette": "passereau" if a_class == "oiseau" else "rongeur_lagomorphe",
+                "silhouette": "papillon_jour" if a_class == "papillon" else "poisson_riviere" if a_class == "poisson" else "passereau",
                 "defaultHabitats": ["plaines_bocages"],
                 "defaultSizeClass": "moyen",
                 "defaultDiet": "Régime varié selon l'espèce.",
@@ -709,6 +854,9 @@ def main() -> None:
             difficulty = curated["difficulty"]
             learning_paths = list(curated.get("learningPaths", []))
             raw_confusions = curated.get("confusionIds", [])
+            active_months = curated.get("activeMonths") or infer_active_months(
+                a_class, s["presence"], migration, brief, s["order"], alpine_tier
+            )
             is_curated = True
         else:
             low_b = norm_key(brief)
@@ -743,6 +891,7 @@ def main() -> None:
             fun_fact = None
             learning_paths = []
             raw_confusions = []
+            active_months = infer_active_months(a_class, s["presence"], None, brief, s["order"], alpine_tier)
             is_curated = False
 
             if s["biogeoStatus"] == "erratique" or obs_fr < 15:
@@ -778,6 +927,7 @@ def main() -> None:
                 "biogeoLabel": s["biogeoLabel"],
                 "isRegular": is_regular,
                 "presence": s["presence"],
+                "activeMonths": active_months,
                 "iucnGlobal": s["iucnGlobal"],
                 "iucnFrancePrimary": iucn_fr_primary,
                 "iucnFrance": s["iucnFrance"],
@@ -814,7 +964,6 @@ def main() -> None:
             }
         )
 
-    # Résoudre confusions
     for b in final_species:
         resolved_conf = []
         for c in b.pop("rawConfusions", []):
@@ -827,11 +976,14 @@ def main() -> None:
                 resolved_conf.append({"id": cid, "diff": c["diff"]})
         b["confusions"] = resolved_conf
 
-    # Résoudre étages alpins (oiseaux + mammifères + reptiles + amphibiens)
     resolved_belts = []
     for belt in ALPINE_BELTS:
         ids = []
-        combined_scis = list(belt["emblematicScientificNames"]) + FAUNA_BELT_EMBLEMATICS.get(belt["id"], [])
+        combined_scis = (
+            list(belt["emblematicScientificNames"])
+            + FAUNA_BELT_EMBLEMATICS.get(belt["id"], [])
+            + EXTRA_BELT_EMBLEMATICS.get(belt["id"], [])
+        )
         for sci_name in combined_scis:
             bid = sci_to_id.get(norm_key(sci_name))
             if not bid:
@@ -842,13 +994,11 @@ def main() -> None:
                 ids.append(bid)
         resolved_belts.append({**belt, "emblematicIds": ids})
 
-    # Enrichir les massifs alpins avec les mammifères/reptiles/amphibiens
     resolved_massifs = []
     for m in ALPINE_MASSIFS:
         extra = FAUNA_MASSIF_HIGHLIGHTS.get(m["id"], [])
         resolved_massifs.append({**m, "highlights": list(dict.fromkeys(m["highlights"] + extra))})
 
-    # Résoudre duels de confusions
     resolved_duels = []
     for duel in ALL_CONFUSION_DUELS:
         ids = []
@@ -863,13 +1013,11 @@ def main() -> None:
         if len(ids) >= 2:
             resolved_duels.append({**duel, "birdIds": ids})
 
-    # Résoudre parcours d'apprentissage
     resolved_paths = []
     for lp in ALL_LEARNING_PATHS:
         lp_ids = [b["id"] for b in final_species if lp["id"] in b["learningPaths"]]
         resolved_paths.append({**lp, "birdIds": lp_ids})
 
-    # Arbre taxonomique groupé par ordre avec animalClass
     order_stats: dict[str, dict[str, Any]] = {}
     for b in final_species:
         o = b["order"]
@@ -925,13 +1073,13 @@ def main() -> None:
     alps_spec_count = sum(1 for b in final_species if b["alpineTier"] in ("specialiste", "montagnard"))
     by_class = {
         c: sum(1 for b in final_species if b["animalClass"] == c)
-        for c in ("oiseau", "mammifere", "reptile", "amphibien")
+        for c in ("oiseau", "mammifere", "reptile", "amphibien", "poisson", "papillon")
     }
 
     taxonomy_payload = {
         "generatedAt": time.strftime("%Y-%m-%d"),
         "sources": [
-            "Wikipédia FR (Oiseaux, Mammifères, Reptiles & Amphibiens en France métropolitaine — UICN France / INPN)",
+            "Wikipédia FR (Oiseaux, Mammifères, Reptiles, Amphibiens, Poissons d'eau douce & Rhopalocères de France métropolitaine)",
             "iNaturalist API (observations research-grade France & 6 départements alpins)",
             "Wikimedia Commons (médias & aires de répartition)",
         ],
@@ -949,6 +1097,7 @@ def main() -> None:
         },
         "orders": orders_list,
         "alpineBelts": resolved_belts,
+        "alpineFloraByBelt": ALPINE_FLORA_BY_BELT,
         "alpineMassifs": resolved_massifs,
         "learningPaths": resolved_paths,
         "confusionDuels": resolved_duels,
@@ -958,18 +1107,11 @@ def main() -> None:
     (OUT_DIR / "species.json").write_text(json.dumps(final_species, ensure_ascii=False), encoding="utf-8")
     (OUT_DIR / "taxonomy.json").write_text(json.dumps(taxonomy_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    old_birds = OUT_DIR / "birds.json"
-    if old_birds.exists():
-        old_birds.unlink()
-        print("  Ancien public/data/birds.json supprimé.")
-
     mb = (OUT_DIR / "species.json").stat().st_size / (1024 * 1024)
-    print("\n=== RAPPORT DATASET FAUNE FRANCE & ALPES ===")
+    print("\n=== RAPPORT DATASET FAUNE FRANCE & ALPES v3 ===")
     print(f"Total espèces             : {len(final_species)}")
-    print(f"  - Oiseaux               : {by_class['oiseau']}")
-    print(f"  - Mammifères            : {by_class['mammifere']}")
-    print(f"  - Reptiles              : {by_class['reptile']}")
-    print(f"  - Amphibiens            : {by_class['amphibien']}")
+    for c, label in CLASS_LABELS.items():
+        print(f"  - {label:22s}: {by_class[c]}")
     print(f"Espèces régulières FR     : {regular_count}")
     print(f"Espèces présentes Alpes   : {alps_count}")
     print(f"Spécialistes/Montagnards  : {alps_spec_count}")

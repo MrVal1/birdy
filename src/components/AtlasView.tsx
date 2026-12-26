@@ -1,48 +1,61 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Calendar,
   ChevronDown,
-  GraduationCap,
   LayoutGrid,
   List,
-  Mountain,
+  Loader2,
+  Network,
   SlidersHorizontal,
-  Sparkles,
-  Compass,
 } from 'lucide-react';
 import type { AnimalClass, Bird, FilterState, PresetKey, TaxonomyData } from '../types/bird';
 import type { IndexedBird } from '../hooks/useBirdsData';
-import { ANIMAL_CLASS_META, IUCN_META, normalizeText } from '../data/constants';
+import {
+  ANIMAL_CLASS_META,
+  IUCN_META,
+  MONTH_LABELS_FULL,
+  SEASONAL_HINTS,
+  normalizeText,
+} from '../data/constants';
+import { scoreFuzzyMatch } from '../utils/fuzzySearch';
 import { useUserStore } from '../hooks/useUserStore';
 import { FilterSidebar } from './FilterSidebar';
 import { BirdCard } from './BirdCard';
 import { BirdListRow } from './BirdListRow';
 
+const TaxonomyTreeView = React.lazy(() =>
+  import('./TaxonomyTreeView').then((m) => ({ default: m.TaxonomyTreeView }))
+);
+
 interface AtlasViewProps {
+  birds: Bird[];
   indexed: IndexedBird[];
   taxonomy: TaxonomyData;
   filters: FilterState;
   onUpdateFilters: (patch: Partial<FilterState>) => void;
   onResetFilters: () => void;
-  onNavigate: (view: 'alps' | 'learn' | 'identify') => void;
+  onJumpToTaxonomy: (order: string, family?: string) => void;
+  onNavigate: (view: 'alps' | 'tracking' | 'learn' | 'identify') => void;
 }
 
 const PAGE_SIZE = 36;
 
 export const AtlasView: React.FC<AtlasViewProps> = ({
+  birds,
   indexed,
   taxonomy,
   filters,
   onUpdateFilters,
   onResetFilters,
+  onJumpToTaxonomy,
   onNavigate,
 }) => {
   const { getProgress, isObserved, openBirdDetail, dueCount, masteredCount } = useUserStore();
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'orders'>('grid');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // Raccourci clavier `/` pour focaliser la recherche
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
@@ -59,57 +72,69 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Reset pagination when filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [filters]);
+
+  const currentMonth = new Date().getMonth() + 1;
 
   const filteredBirds = useMemo<Bird[]>(() => {
     const qNorm = normalizeText(filters.query);
     const now = Date.now();
 
-    const list = indexed
-      .filter(({ bird, searchBlob }) => {
-        if (filters.animalClass && bird.animalClass !== filters.animalClass) return false;
-        if (filters.preset === 'regular' && !bird.isRegular) return false;
-        if (filters.preset === 'alps' && !bird.inAlps) return false;
-        if (
-          filters.preset === 'alpine_specialists' &&
-          bird.alpineTier !== 'specialiste' &&
-          bird.alpineTier !== 'montagnard'
-        ) {
-          return false;
+    const matched: { bird: Bird; fuzzyScore: number }[] = [];
+    for (const { bird, nameNorm, sciNorm, searchBlob } of indexed) {
+      if (filters.animalClass && bird.animalClass !== filters.animalClass) continue;
+      if (filters.onlyThisMonth && !(bird.isRegular && bird.activeMonths?.includes(currentMonth))) {
+        continue;
+      }
+      if (filters.preset === 'regular' && !bird.isRegular) continue;
+      if (filters.preset === 'alps' && !bird.inAlps) continue;
+      if (
+        filters.preset === 'alpine_specialists' &&
+        bird.alpineTier !== 'specialiste' &&
+        bird.alpineTier !== 'montagnard'
+      ) {
+        continue;
+      }
+      if (filters.preset === 'beginner' && bird.difficulty !== 'debutant') continue;
+
+      let fScore = 0;
+      if (qNorm) {
+        fScore = scoreFuzzyMatch(qNorm, nameNorm, sciNorm, searchBlob);
+        if (fScore < 0) continue;
+      }
+
+      if (filters.order && bird.order !== filters.order) continue;
+      if (filters.family && bird.family !== filters.family) continue;
+      if (filters.altitudeBelt && !bird.altitudeBelts.includes(filters.altitudeBelt)) continue;
+      if (filters.habitat && !bird.habitats.includes(filters.habitat)) continue;
+      if (filters.silhouette && bird.silhouette !== filters.silhouette) continue;
+      if (filters.presence && !bird.presence.includes(filters.presence)) continue;
+      if (filters.biogeo && bird.biogeoStatus !== filters.biogeo) continue;
+      if (filters.iucnFrance && bird.iucnFrancePrimary !== filters.iucnFrance) continue;
+      if (filters.difficulty && bird.difficulty !== filters.difficulty) continue;
+
+      if (filters.personal) {
+        const p = getProgress(bird.id);
+        if (filters.personal === 'curated' && !bird.isCurated) continue;
+        if (filters.personal === 'mastered' && !p.mastered) continue;
+        if (filters.personal === 'unmastered' && p.mastered) continue;
+        if (filters.personal === 'favorites' && !p.favorite) continue;
+        if (filters.personal === 'observed' && !isObserved(bird.id)) continue;
+        if (filters.personal === 'due' && !(p.nextReview > 0 && p.nextReview <= now && !p.mastered)) {
+          continue;
         }
-        if (filters.preset === 'beginner' && bird.difficulty !== 'debutant') return false;
+      }
+      matched.push({ bird, fuzzyScore: fScore });
+    }
 
-        if (qNorm && !searchBlob.includes(qNorm)) return false;
-        if (filters.order && bird.order !== filters.order) return false;
-        if (filters.family && bird.family !== filters.family) return false;
-        if (filters.altitudeBelt && !bird.altitudeBelts.includes(filters.altitudeBelt)) return false;
-        if (filters.habitat && !bird.habitats.includes(filters.habitat)) return false;
-        if (filters.silhouette && bird.silhouette !== filters.silhouette) return false;
-        if (filters.presence && !bird.presence.includes(filters.presence)) return false;
-        if (filters.biogeo && bird.biogeoStatus !== filters.biogeo) return false;
-        if (filters.iucnFrance && bird.iucnFrancePrimary !== filters.iucnFrance) return false;
-        if (filters.difficulty && bird.difficulty !== filters.difficulty) return false;
-
-        if (filters.personal) {
-          const p = getProgress(bird.id);
-          if (filters.personal === 'curated' && !bird.isCurated) return false;
-          if (filters.personal === 'mastered' && !p.mastered) return false;
-          if (filters.personal === 'unmastered' && p.mastered) return false;
-          if (filters.personal === 'favorites' && !p.favorite) return false;
-          if (filters.personal === 'observed' && !isObserved(bird.id)) return false;
-          if (filters.personal === 'due' && !(p.nextReview > 0 && p.nextReview <= now && !p.mastered)) {
-            return false;
-          }
-        }
-        return true;
-      })
-      .map((item) => item.bird);
-
-    // Sort
-    list.sort((a, b) => {
+    matched.sort((ma, mb) => {
+      if (qNorm && ma.fuzzyScore !== mb.fuzzyScore) {
+        return ma.fuzzyScore - mb.fuzzyScore;
+      }
+      const a = ma.bird;
+      const b = mb.bird;
       switch (filters.sort) {
         case 'obs_fr':
           return b.obsFrance - a.obsFrance || a.frenchName.localeCompare(b.frenchName, 'fr');
@@ -133,8 +158,8 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
       }
     });
 
-    return list;
-  }, [indexed, filters, getProgress, isObserved]);
+    return matched.map((m) => m.bird);
+  }, [indexed, filters, getProgress, isObserved, currentMonth]);
 
   const contextIds = useMemo(() => filteredBirds.map((b) => b.id), [filteredBirds]);
   const visibleBirds = filteredBirds.slice(0, visibleCount);
@@ -152,6 +177,7 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
     filters.iucnFrance,
     filters.difficulty,
     filters.personal,
+    filters.onlyThisMonth ? '1' : '',
   ].filter(Boolean).length;
 
   const classScopedIndexed = useMemo(
@@ -162,129 +188,98 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
     [indexed, filters.animalClass]
   );
 
-  const presets: { key: PresetKey; label: string; count: number; accent?: boolean }[] = [
-    { key: 'all', label: 'Toutes les espèces', count: classScopedIndexed.length },
-    { key: 'regular', label: 'Régulières en France', count: classScopedIndexed.filter((i) => i.bird.isRegular).length },
-    { key: 'alps', label: 'Présentes dans les Alpes', count: classScopedIndexed.filter((i) => i.bird.inAlps).length },
+  const presets: { key: PresetKey; label: string; count: number }[] = [
+    { key: 'all', label: 'Toutes', count: classScopedIndexed.length },
+    { key: 'regular', label: 'Régulières FR', count: classScopedIndexed.filter((i) => i.bird.isRegular).length },
+    { key: 'alps', label: 'Présentes Alpes', count: classScopedIndexed.filter((i) => i.bird.inAlps).length },
     {
       key: 'alpine_specialists',
-      label: 'Spécialistes Alpes & Montagne',
+      label: 'Spécialistes Alpes',
       count: classScopedIndexed.filter(
         (i) => i.bird.alpineTier === 'specialiste' || i.bird.alpineTier === 'montagnard'
       ).length,
-      accent: true,
     },
-    { key: 'beginner', label: 'Incontournables (Débutant)', count: classScopedIndexed.filter((i) => i.bird.difficulty === 'debutant').length },
+    { key: 'beginner', label: 'Incontournables', count: classScopedIndexed.filter((i) => i.bird.difficulty === 'debutant').length },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Compact editorial hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-stone bg-gradient-to-br from-[#1b3a30] via-[#1f5c4a] to-[#264b68] p-6 text-white shadow-sm sm:p-8">
-        {/* Decorative subtle alpine ridge SVG */}
-        <svg
-          viewBox="0 0 1200 220"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 h-32 w-full opacity-15"
-          aria-hidden="true"
-        >
-          <path d="M0,220 L0,160 L140,105 L240,145 L380,68 L510,130 L660,42 L800,118 L940,58 L1080,122 L1200,82 L1200,220 Z" fill="white" />
-          <path d="M0,220 L0,185 L180,138 L320,170 L470,112 L640,158 L790,102 L960,152 L1110,115 L1200,148 L1200,220 Z" fill="white" opacity="0.6" />
-        </svg>
-
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-emerald-50 backdrop-blur-xs">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              Atlas officiel · Oiseaux, Mammifères, Reptiles &amp; Amphibiens
+      {/* Editorial masthead directly on parchment */}
+      <header className="border-b border-stone pb-5 dark:border-night-border">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pine dark:text-emerald-400">
+              Atlas de terrain · France métropolitaine &amp; Alpes
             </div>
-            <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-              Toute la faune de France &amp; des Alpes
+            <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl dark:text-night-ink">
+              Répertoire de la faune
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-emerald-50/90 sm:text-base">
-              Explorez les <strong>{taxonomy.stats.total} espèces</strong> de vertébrés terrestres de
-              France métropolitaine : <strong>{taxonomy.stats.byClass.oiseau} oiseaux</strong>,{' '}
-              <strong>{taxonomy.stats.byClass.mammifere} mammifères</strong>,{' '}
-              <strong>{taxonomy.stats.byClass.reptile} reptiles</strong> et{' '}
-              <strong>{taxonomy.stats.byClass.amphibien} amphibiens</strong> — dont{' '}
-              <strong>{taxonomy.stats.inAlps} observées dans les Alpes</strong>.
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-muted dark:text-night-muted">
+              {taxonomy.stats.total} espèces réparties en {taxonomy.stats.orders} ordres et{' '}
+              {taxonomy.stats.families} familles — dont {taxonomy.stats.inAlps} observées dans les
+              Alpes françaises ({taxonomy.stats.alpineSpecialists} spécialistes ou montagnardes).
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={() => onNavigate('alps')}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-pine shadow-sm transition-transform hover:-translate-y-0.5"
-            >
-              <Mountain className="h-4 w-4 text-glacier" />
-              Transect alpin
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('learn')}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
-            >
-              <GraduationCap className="h-4 w-4 text-amber-300" />
-              Apprendre {dueCount > 0 ? `(${dueCount} à revoir)` : ''}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('identify')}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
-            >
-              <Compass className="h-4 w-4" />
-              Identifier
-            </button>
-          </div>
-        </div>
-
-        {/* Mini KPI strip */}
-        <div className="relative z-10 mt-6 grid grid-cols-2 gap-3 border-t border-white/15 pt-4 sm:grid-cols-4 lg:max-w-3xl">
-          <div>
-            <div className="font-mono text-xl font-semibold">{taxonomy.stats.total}</div>
-            <div className="text-[11px] text-emerald-100/80">Espèces répertoriées</div>
-          </div>
-          <div>
-            <div className="font-mono text-xl font-semibold">{taxonomy.stats.alpineSpecialists}</div>
-            <div className="text-[11px] text-emerald-100/80">Alpins &amp; montagnards</div>
-          </div>
-          <div>
-            <div className="font-mono text-xl font-semibold">
-              {taxonomy.stats.orders} <span className="text-sm font-normal opacity-75">/ {taxonomy.stats.families}</span>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+            <div className="flex items-baseline gap-1.5 font-mono text-ink-muted dark:text-night-muted">
+              <span className="text-base font-semibold text-ink dark:text-night-ink">{masteredCount}</span>
+              <span>maîtrisées</span>
+              {dueCount > 0 && (
+                <>
+                  <span className="opacity-40">·</span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('learn')}
+                    className="text-glacier hover:underline dark:text-sky-400"
+                  >
+                    {dueCount} à revoir
+                  </button>
+                </>
+              )}
             </div>
-            <div className="text-[11px] text-emerald-100/80">Ordres / Familles</div>
-          </div>
-          <div>
-            <div className="font-mono text-xl font-semibold">{masteredCount}</div>
-            <div className="text-[11px] text-emerald-100/80">Espèces maîtrisées</div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('tracking')}
+                className="rounded-lg border border-stone bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-pine hover:text-pine dark:border-night-border dark:bg-night-card dark:text-night-ink"
+              >
+                Pistage &amp; Affût
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('alps')}
+                className="rounded-lg border border-stone bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-glacier hover:text-glacier dark:border-night-border dark:bg-night-card dark:text-night-ink"
+              >
+                Transect alpin
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('identify')}
+                className="rounded-lg bg-pine px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-pine-dark dark:bg-emerald-700"
+              >
+                Identifier
+              </button>
+            </div>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* Sélecteur rapide de classe animale */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Class tabs */}
+      <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           onClick={() => onUpdateFilters({ animalClass: '', order: '', family: '', silhouette: '', presence: '' })}
-          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
             filters.animalClass === ''
-              ? 'border-ink bg-ink text-white shadow-sm dark:border-white dark:bg-white dark:text-night-bg'
-              : 'border-stone bg-card text-ink hover:border-ink/40 dark:border-night-border dark:bg-night-card dark:text-night-ink'
+              ? 'border-ink bg-ink text-parchment dark:border-night-ink dark:bg-night-ink dark:text-night-bg'
+              : 'border-stone bg-card text-ink hover:border-stone-deep dark:border-night-border dark:bg-night-card dark:text-night-ink'
           }`}
         >
           <span>Toute la faune</span>
-          <span
-            className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-              filters.animalClass === ''
-                ? 'bg-white/25 text-white dark:bg-black/15 dark:text-night-bg'
-                : 'bg-stone/70 text-ink-muted dark:bg-night-elevated dark:text-night-muted'
-            }`}
-          >
-            {taxonomy.stats.total}
-          </span>
+          <span className="font-mono text-[11px] opacity-70">{taxonomy.stats.total}</span>
         </button>
-        {(['oiseau', 'mammifere', 'reptile', 'amphibien'] as AnimalClass[]).map((cls) => {
+        {(['oiseau', 'mammifere', 'reptile', 'amphibien', 'poisson', 'papillon'] as AnimalClass[]).map((cls) => {
           const meta = ANIMAL_CLASS_META[cls];
           const active = filters.animalClass === cls;
           return (
@@ -300,27 +295,34 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
                   presence: '',
                 })
               }
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all sm:text-sm ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                 active
-                  ? `${meta.chipActiveClass} shadow-sm`
-                  : 'border-stone bg-card text-ink hover:border-pine/40 dark:border-night-border dark:bg-night-card dark:text-night-ink'
+                  ? meta.chipActiveClass
+                  : 'border-stone bg-card text-ink hover:border-stone-deep dark:border-night-border dark:bg-night-card dark:text-night-ink'
               }`}
             >
               <span>{meta.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-                  active ? 'bg-white/25 text-white' : 'bg-stone/70 text-ink-muted dark:bg-night-elevated dark:text-night-muted'
-                }`}
-              >
-                {taxonomy.stats.byClass[cls]}
-              </span>
+              <span className="font-mono text-[11px] opacity-75">{taxonomy.stats.byClass[cls]}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Preset pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Presets + seasonal filter */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => onUpdateFilters({ onlyThisMonth: !filters.onlyThisMonth })}
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+            filters.onlyThisMonth
+              ? 'border-[#8a5422] bg-[#8a5422] text-white'
+              : 'border-stone bg-transparent text-[#6d451d] hover:bg-ochre-soft/60 dark:border-amber-900/60 dark:text-amber-200'
+          }`}
+        >
+          <Calendar className="h-3.5 w-3.5" />
+          <span>En {MONTH_LABELS_FULL[currentMonth - 1]}</span>
+        </button>
+        <span className="mx-1 h-4 w-px bg-stone dark:bg-night-border" />
         {presets.map((p) => {
           const active = filters.preset === p.key;
           return (
@@ -328,119 +330,155 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
               key={p.key}
               type="button"
               onClick={() => onUpdateFilters({ preset: p.key })}
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                 active
-                  ? p.accent
-                    ? 'border-glacier bg-glacier text-white shadow-sm'
-                    : 'border-pine bg-pine text-white shadow-sm dark:border-emerald-700 dark:bg-emerald-700'
-                  : 'border-stone bg-card text-ink hover:border-pine/40 dark:border-night-border dark:bg-night-card dark:text-night-ink'
+                  ? 'border-pine bg-pine-soft text-pine dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200'
+                  : 'border-transparent text-ink-muted hover:border-stone hover:text-ink dark:text-night-muted dark:hover:border-night-border'
               }`}
             >
-              {p.accent && <Mountain className="h-3.5 w-3.5" />}
               <span>{p.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-                  active ? 'bg-white/20 text-white' : 'bg-stone/70 text-ink-muted dark:bg-night-elevated dark:text-night-muted'
-                }`}
-              >
-                {p.count}
-              </span>
+              <span className="font-mono text-[10px] opacity-70">{p.count}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Main layout: Sidebar + Grid */}
+      {filters.onlyThisMonth && (
+        <div className="flex items-start gap-2.5 border-l-2 border-[#8a5422] bg-ochre-soft/50 px-4 py-2.5 text-xs leading-relaxed text-ink dark:border-amber-700 dark:bg-amber-950/25 dark:text-amber-100">
+          <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8a5422] dark:text-amber-300" />
+          <div>
+            <strong>{MONTH_LABELS_FULL[currentMonth - 1]} :</strong> {SEASONAL_HINTS[currentMonth]}
+          </div>
+        </div>
+      )}
+
+      {/* Main layout: Sidebar + Content */}
       <div className="flex gap-6">
-        <FilterSidebar
-          filters={filters}
-          orders={taxonomy.orders}
-          onChange={onUpdateFilters}
-          onReset={onResetFilters}
-          searchInputRef={searchRef}
-          activeCount={activeFilterCount}
-          mobileOpen={mobileFiltersOpen}
-          onCloseMobile={() => setMobileFiltersOpen(false)}
-        />
+        {viewMode !== 'orders' && (
+          <FilterSidebar
+            filters={filters}
+            orders={taxonomy.orders}
+            onChange={onUpdateFilters}
+            onReset={onResetFilters}
+            searchInputRef={searchRef}
+            activeCount={activeFilterCount}
+            mobileOpen={mobileFiltersOpen}
+            onCloseMobile={() => setMobileFiltersOpen(false)}
+          />
+        )}
 
         <div className="min-w-0 flex-1 space-y-4">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone bg-card px-4 py-3 dark:border-night-border dark:bg-night-card">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone pb-3 dark:border-night-border">
             <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setMobileFiltersOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-stone bg-parchment px-3 py-1.5 text-xs font-semibold text-ink lg:hidden dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                Filtres
-                {activeFilterCount > 0 && (
-                  <span className="rounded-full bg-pine px-1.5 py-0.2 text-[10px] text-white">
-                    {activeFilterCount}
+              {viewMode !== 'orders' && (
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-stone bg-card px-2.5 py-1 text-xs font-medium text-ink lg:hidden dark:border-night-border dark:bg-night-card dark:text-night-ink"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  Filtres
+                  {activeFilterCount > 0 && (
+                    <span className="font-mono text-[10px] text-pine dark:text-emerald-400">
+                      ({activeFilterCount})
+                    </span>
+                  )}
+                </button>
+              )}
+              <div className="text-xs text-ink-muted sm:text-sm dark:text-night-muted">
+                {viewMode === 'orders' ? (
+                  <span>
+                    <span className="font-mono font-medium text-ink dark:text-night-ink">
+                      {taxonomy.stats.orders}
+                    </span>{' '}
+                    ordres ·{' '}
+                    <span className="font-mono font-medium text-ink dark:text-night-ink">
+                      {taxonomy.stats.families}
+                    </span>{' '}
+                    familles
                   </span>
-                )}
-              </button>
-              <div className="text-sm text-ink-muted dark:text-night-muted">
-                <span className="font-mono font-semibold text-ink dark:text-night-ink">
-                  {filteredBirds.length}
-                </span>{' '}
-                {filteredBirds.length > 1 ? 'espèces trouvées' : 'espèce trouvée'}
-                {filters.order && (
-                  <span className="ml-2 inline-flex items-center rounded-md bg-pine-soft px-2 py-0.5 text-xs font-medium text-pine dark:bg-emerald-950/60 dark:text-emerald-300">
-                    {filters.order}
-                  </span>
-                )}
-                {filters.family && (
-                  <span className="ml-1 inline-flex items-center rounded-md bg-glacier-soft px-2 py-0.5 text-xs font-medium text-glacier dark:bg-sky-950/60 dark:text-sky-300">
-                    {filters.family}
-                  </span>
+                ) : (
+                  <>
+                    <span className="font-mono font-medium text-ink dark:text-night-ink">
+                      {filteredBirds.length}
+                    </span>{' '}
+                    {filteredBirds.length > 1 ? 'espèces' : 'espèce'}
+                    {filters.order && (
+                      <span className="ml-2 rounded bg-pine-soft px-1.5 py-0.5 text-xs font-medium text-pine dark:bg-emerald-950/60 dark:text-emerald-300">
+                        {filters.order}
+                      </span>
+                    )}
+                    {filters.family && (
+                      <span className="ml-1 rounded bg-glacier-soft px-1.5 py-0.5 text-xs font-medium text-glacier dark:bg-sky-950/60 dark:text-sky-300">
+                        {filters.family}
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center gap-1 rounded-xl border border-stone bg-parchment p-1 dark:border-night-border dark:bg-night-elevated">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                  viewMode === 'grid'
-                    ? 'bg-card text-ink shadow-xs dark:bg-night-card dark:text-night-ink'
-                    : 'text-ink-muted hover:text-ink dark:text-night-muted'
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-                Grille
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                  viewMode === 'list'
-                    ? 'bg-card text-ink shadow-xs dark:bg-night-card dark:text-night-ink'
-                    : 'text-ink-muted hover:text-ink dark:text-night-muted'
-                }`}
-              >
-                <List className="h-3.5 w-3.5" />
-                Liste
-              </button>
+            <div className="flex items-center gap-0.5 rounded-lg border border-stone bg-card p-0.5 dark:border-night-border dark:bg-night-card">
+              {[
+                { id: 'grid' as const, label: 'Grille', icon: LayoutGrid },
+                { id: 'list' as const, label: 'Liste', icon: List },
+                { id: 'orders' as const, label: 'Ordres', icon: Network },
+              ].map((m) => {
+                const Icon = m.icon;
+                const active = viewMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setViewMode(m.id)}
+                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                      active
+                        ? 'bg-ink text-parchment dark:bg-night-ink dark:text-night-bg'
+                        : 'text-ink-muted hover:text-ink dark:text-night-muted'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {m.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Empty state */}
-          {filteredBirds.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-stone-deep bg-card p-12 text-center dark:border-night-border dark:bg-night-card">
+          {viewMode === 'orders' ? (
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center gap-2 py-12 text-xs text-ink-muted">
+                  <Loader2 className="h-4 w-4 animate-spin text-pine" />
+                  Chargement de la taxonomie…
+                </div>
+              }
+            >
+              <TaxonomyTreeView
+                birds={birds}
+                taxonomy={taxonomy}
+                embedded
+                onExploreInAtlas={(order, family) => {
+                  onJumpToTaxonomy(order, family);
+                  setViewMode('grid');
+                }}
+              />
+            </Suspense>
+          ) : filteredBirds.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-stone-deep bg-card p-12 text-center dark:border-night-border dark:bg-night-card">
               <p className="font-display text-xl font-semibold text-ink dark:text-night-ink">
                 Aucune espèce ne correspond à vos filtres
               </p>
-              <p className="mt-2 text-sm text-ink-muted dark:text-night-muted">
-                Essayez d’élargir la recherche ou de revenir au preset « Toutes les espèces ».
+              <p className="mt-1.5 text-sm text-ink-muted dark:text-night-muted">
+                Élargissez la recherche ou revenez au preset « Toutes ».
               </p>
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="mt-4 rounded-xl bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-pine-dark dark:bg-emerald-700"
+                className="mt-4 rounded-lg bg-pine px-4 py-2 text-xs font-medium text-white hover:bg-pine-dark dark:bg-emerald-700"
               >
-                Réinitialiser tous les filtres
+                Réinitialiser les filtres
               </button>
             </div>
           ) : viewMode === 'grid' ? (
@@ -454,7 +492,7 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
               ))}
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {visibleBirds.map((bird) => (
                 <BirdListRow
                   key={bird.id}
@@ -465,19 +503,18 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
             </div>
           )}
 
-          {/* Load more */}
-          {visibleCount < filteredBirds.length && (
-            <div className="flex flex-col items-center gap-2 pt-2 pb-4">
+          {viewMode !== 'orders' && visibleCount < filteredBirds.length && (
+            <div className="flex flex-col items-center gap-2 pt-3 pb-4">
               <p className="text-xs text-ink-muted dark:text-night-muted">
-                Affichage de {visibleBirds.length} sur {filteredBirds.length} espèces
+                {visibleBirds.length} sur {filteredBirds.length} espèces affichées
               </p>
               <button
                 type="button"
                 onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                className="inline-flex items-center gap-2 rounded-xl border border-stone bg-card px-5 py-2.5 text-sm font-semibold text-ink shadow-xs transition-colors hover:border-pine hover:text-pine dark:border-night-border dark:bg-night-card dark:text-night-ink"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-stone bg-card px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-pine hover:text-pine dark:border-night-border dark:bg-night-card dark:text-night-ink"
               >
-                <ChevronDown className="h-4 w-4" />
-                Afficher {Math.min(PAGE_SIZE, filteredBirds.length - visibleCount)} espèces supplémentaires
+                <ChevronDown className="h-3.5 w-3.5" />
+                Afficher {Math.min(PAGE_SIZE, filteredBirds.length - visibleCount)} supplémentaires
               </button>
             </div>
           )}

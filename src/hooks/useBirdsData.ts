@@ -63,18 +63,24 @@ export function useBirdsData(): BirdsDataResult {
     return map;
   }, [birds]);
 
-  const indexed = useMemo<IndexedBird[]>(
-    () =>
-      birds.map((bird) => ({
-        bird,
-        nameNorm: normalizeText(bird.frenchName),
-        sciNorm: normalizeText(bird.scientificName),
-        searchBlob: normalizeText(
-          `${bird.frenchName} ${bird.scientificName} ${bird.classFr} ${bird.order} ${bird.orderFr} ${bird.family} ${bird.familyFr} ${bird.briefDescription} ${bird.habitats.join(' ')}`
-        ),
-      })),
-    [birds]
-  );
+  const indexed = useMemo<IndexedBird[]>(() => {
+    const SEARCH_ALIASES: Record<string, string> = {
+      'truite-brune': 'truite fario truite de riviere truite commune',
+      'loup': 'loup gris loup d europe',
+      'castor-d-europe': 'castor d eurasie',
+      'loutre-commune': 'loutre d europe',
+      'chevreuil': 'chevreuil europeen brocard chevrette',
+      'bouquetin-des-alpes': 'bouquetin ibex',
+    };
+    return birds.map((bird) => ({
+      bird,
+      nameNorm: normalizeText(bird.frenchName),
+      sciNorm: normalizeText(bird.scientificName),
+      searchBlob: normalizeText(
+        `${bird.frenchName} ${bird.scientificName} ${SEARCH_ALIASES[bird.id] || ''} ${bird.classFr} ${bird.order} ${bird.orderFr} ${bird.family} ${bird.familyFr} ${bird.briefDescription} ${bird.fieldMarks.join(' ')} ${bird.habitats.join(' ')}`
+      ),
+    }));
+  }, [birds]);
 
   return { birds, indexed, taxonomy, byId, loading, error };
 }

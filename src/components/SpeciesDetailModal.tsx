@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -15,17 +15,19 @@ import {
   Loader2,
   MapPin,
   Mountain,
+  Navigation,
   NotebookPen,
   Plus,
   Ruler,
   Scale,
-  Sparkles,
   Star,
   Trash2,
   Volume2,
   X,
 } from 'lucide-react';
 import type { Bird, InatPhoto, WikiSection } from '../types/bird';
+import { getTrackForSpecies } from '../data/trackingData';
+import { SpeciesTrackCard } from './TracksGuide';
 import {
   ALPINE_TIER_META,
   ALTITUDE_BELT_LABELS,
@@ -39,8 +41,11 @@ import { fetchInatPhotos, fetchWikipediaMonograph } from '../services/liveApis';
 import { useUserStore } from '../hooks/useUserStore';
 import { BirdImage } from './BirdImage';
 import { AudioPlayer } from './AudioPlayer';
-import { DistributionMap } from './DistributionMap';
 import { PhenologyChart } from './PhenologyChart';
+
+const DistributionMap = React.lazy(() =>
+  import('./DistributionMap').then((m) => ({ default: m.DistributionMap }))
+);
 
 interface SpeciesDetailModalProps {
   bird: Bird;
@@ -92,6 +97,9 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
   const [sLocation, setSLocation] = useState('');
   const [sMassif, setSMassif] = useState('');
   const [sAlt, setSAlt] = useState('');
+  const [sLat, setSLat] = useState('');
+  const [sLng, setSLng] = useState('');
+  const [gpsLoading, setGpsLoading] = useState(false);
   const [sCount, setSCount] = useState('1');
   const [sNotes, setSNotes] = useState('');
 
@@ -102,6 +110,11 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
   const alpineMeta = ALPINE_TIER_META[bird.alpineTier];
   const classMeta = ANIMAL_CLASS_META[bird.animalClass];
   const diffMeta = DIFFICULTY_META[bird.difficulty];
+
+  const matchedTrack = useMemo(
+    () => getTrackForSpecies(bird.id, bird.scientificName),
+    [bird.id, bird.scientificName]
+  );
 
   const birdSightings = useMemo(
     () => state.sightings.filter((s) => s.birdId === bird.id),
@@ -198,6 +211,21 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
     };
   }, [tab, bird.inatId, gallery]);
 
+  const handleUseGps = () => {
+    if (!('geolocation' in navigator)) return;
+    setGpsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setSLat(pos.coords.latitude.toFixed(5));
+        setSLng(pos.coords.longitude.toFixed(5));
+        if (pos.coords.altitude != null) setSAlt(String(Math.round(pos.coords.altitude)));
+        setGpsLoading(false);
+      },
+      () => setGpsLoading(false),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
   const handleAddSighting = (e: React.FormEvent) => {
     e.preventDefault();
     addSighting({
@@ -206,11 +234,15 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
       location: sLocation.trim() || 'Observation sans lieu précis',
       massif: sMassif,
       altitudeM: sAlt ? Number(sAlt) : null,
+      lat: sLat ? Number(sLat) : null,
+      lng: sLng ? Number(sLng) : null,
       count: Math.max(1, Number(sCount) || 1),
       notes: sNotes.trim(),
     });
     setSLocation('');
     setSAlt('');
+    setSLat('');
+    setSLng('');
     setSCount('1');
     setSNotes('');
   };
@@ -236,7 +268,7 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex h-full max-h-[100dvh] w-full max-w-5xl flex-col overflow-hidden bg-parchment shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-3xl dark:bg-night-bg">
+      <div className="relative flex h-full max-h-[100dvh] w-full max-w-5xl flex-col overflow-hidden bg-parchment shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl dark:bg-night-bg">
         {/* Top bar */}
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-stone bg-card px-4 py-3 sm:px-6 dark:border-night-border dark:bg-night-card">
           <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-muted dark:text-night-muted">
@@ -314,16 +346,10 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                     <Mountain className="h-3 w-3" />
                     {alpineMeta.label}
                   </span>
-                  <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${diffMeta.className}`}>
+                  <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${diffMeta.className}`}>
                     {diffMeta.label}
                   </span>
-                  {bird.isCurated && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-ochre-soft px-2 py-0.5 text-[11px] font-semibold text-ochre dark:bg-amber-950/50 dark:text-amber-300">
-                      <Sparkles className="h-3 w-3" />
-                      Fiche enrichie
-                    </span>
-                  )}
-                  <span className="rounded-full bg-stone/70 px-2 py-0.5 text-[11px] font-medium text-ink-muted dark:bg-night-elevated dark:text-night-muted">
+                  <span className="rounded-md bg-stone/70 px-2 py-0.5 text-[11px] font-medium text-ink-muted dark:bg-night-elevated dark:text-night-muted">
                     {bird.biogeoLabel}
                   </span>
                 </div>
@@ -605,16 +631,19 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                       </div>
                     )}
                     {bird.funFact && (
-                      <div className="rounded-2xl border border-sky-200 bg-glacier-soft/70 p-4 dark:border-sky-900/40 dark:bg-sky-950/25">
-                        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-glacier dark:text-sky-300">
-                          <Sparkles className="h-4 w-4" />
-                          Le saviez-vous ?
+                      <div className="rounded-xl border border-stone bg-glacier-soft/50 p-4 dark:border-night-border dark:bg-sky-950/20">
+                        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-glacier dark:text-sky-300">
+                          <BookOpen className="h-4 w-4" />
+                          Note naturaliste
                         </div>
                         <p className="text-sm leading-relaxed text-ink dark:text-night-ink">{bird.funFact}</p>
                       </div>
                     )}
                   </div>
                 )}
+
+                {/* Footprint & field signs card (when tracked) */}
+                {matchedTrack && <SpeciesTrackCard track={matchedTrack} />}
 
                 {/* Confusions */}
                 {bird.confusions.length > 0 && (
@@ -811,7 +840,16 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                   <h3 className="mb-3 font-display text-base font-semibold text-ink dark:text-night-ink">
                     Carte des observations en France &amp; dans les Alpes
                   </h3>
-                  <DistributionMap bird={bird} />
+                  <Suspense
+                    fallback={
+                      <div className="flex h-[340px] items-center justify-center gap-2 rounded-2xl border border-stone bg-parchment/60 text-xs text-ink-muted dark:border-night-border dark:bg-night-elevated">
+                        <Loader2 className="h-4 w-4 animate-spin text-pine" />
+                        Chargement de la carte interactive...
+                      </div>
+                    }
+                  >
+                    <DistributionMap bird={bird} />
+                  </Suspense>
                 </div>
 
                 <PhenologyChart bird={bird} />
@@ -962,6 +1000,33 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                           className="w-full rounded-lg border border-stone bg-parchment/60 px-2.5 py-2 text-xs dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
                         />
                       </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <input
+                        type="number"
+                        step="0.00001"
+                        value={sLat}
+                        onChange={(e) => setSLat(e.target.value)}
+                        placeholder="Lat."
+                        className="rounded-lg border border-stone bg-parchment/60 px-2 py-2 text-xs dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                      />
+                      <input
+                        type="number"
+                        step="0.00001"
+                        value={sLng}
+                        onChange={(e) => setSLng(e.target.value)}
+                        placeholder="Lng."
+                        className="rounded-lg border border-stone bg-parchment/60 px-2 py-2 text-xs dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleUseGps}
+                        disabled={gpsLoading}
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-glacier/40 bg-glacier-soft px-2 py-2 text-[11px] font-semibold text-glacier hover:bg-glacier hover:text-white disabled:opacity-50 dark:bg-sky-950/60 dark:text-sky-200"
+                      >
+                        {gpsLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
+                        GPS
+                      </button>
                     </div>
                     <input
                       type="text"
