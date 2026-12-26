@@ -22,6 +22,7 @@ import { useUserStore } from '../hooks/useUserStore';
 import { FilterSidebar } from './FilterSidebar';
 import { BirdCard } from './BirdCard';
 import { BirdListRow } from './BirdListRow';
+import { SpeciesOfTheDay } from './SpeciesOfTheDay';
 
 const TaxonomyTreeView = React.lazy(() =>
   import('./TaxonomyTreeView').then((m) => ({ default: m.TaxonomyTreeView }))
@@ -35,7 +36,7 @@ interface AtlasViewProps {
   onUpdateFilters: (patch: Partial<FilterState>) => void;
   onResetFilters: () => void;
   onJumpToTaxonomy: (order: string, family?: string) => void;
-  onNavigate: (view: 'alps' | 'tracking' | 'learn' | 'identify') => void;
+  onNavigate: (view: 'alps' | 'alps_briefing' | 'tracking' | 'learn' | 'identify') => void;
 }
 
 const PAGE_SIZE = 36;
@@ -241,6 +242,13 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                onClick={() => onNavigate('alps_briefing')}
+                className="rounded-lg border border-stone bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-pine hover:text-pine dark:border-night-border dark:bg-night-card dark:text-night-ink"
+              >
+                Briefing rando
+              </button>
+              <button
+                type="button"
                 onClick={() => onNavigate('tracking')}
                 className="rounded-lg border border-stone bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-pine hover:text-pine dark:border-night-border dark:bg-night-card dark:text-night-ink"
               >
@@ -264,6 +272,9 @@ export const AtlasView: React.FC<AtlasViewProps> = ({
           </div>
         </div>
       </header>
+
+      {/* Espèce du jour */}
+      <SpeciesOfTheDay birds={birds} />
 
       {/* Class tabs */}
       <div className="flex flex-wrap items-center gap-1.5">

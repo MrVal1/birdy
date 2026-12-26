@@ -1,6 +1,6 @@
 # Faune — Atlas Naturaliste France & Alpes
 
-Application web progressive (PWA) hors-ligne et pédagogique répertoriant **1 320 espèces de France métropolitaine**, avec un focus approfondi sur les **Alpes françaises**, une **école de pistage et d’affût**, un **mode refuge sans réseau** et une **synchronisation multi-appareils** auto-hébergée sur Portainer.
+Application web progressive (PWA) hors-ligne et pédagogique répertoriant **1 320 espèces de France métropolitaine**, avec un focus approfondi sur les **Alpes françaises**, un **Briefing Rando Alpes**, une **école de pistage et d’affût**, une **révision audio mains-libres**, un **mode refuge sans réseau** et une **synchronisation multi-profils avec PIN & photos WebP** auto-hébergée sur Portainer.
 
 ## Contenu naturaliste (6 classes, 57 ordres, 190 familles)
 
@@ -14,22 +14,19 @@ Application web progressive (PWA) hors-ligne et pédagogique répertoriant **1 3
 
 ## Modules principaux
 
-- **Atlas** : vues *Grille*, *Liste* et *Ordres* (taxonomie), **recherche floue multi-mots** (`gipaete` → Gypaète barbu, `truite fario` → Truite brune), filtre saisonnier *« En [mois] »*, cartes épurées et fiches détaillées avec encyclopédie Wikipédia FR, sons iNaturalist, phénologie, carte de répartition et empreintes associées.
-- **Alpes** : transect altitudinal interactif (Collinéen → Nival), flore indicatrice reliée à la faune, quiétude hivernale et quiz par étage.
-- **Pistage & Affût** :
-  - *Affût & Approche* : diagramme SVG interactif des brises thermiques en montagne (matin/soir) et du cône d’odeur, horloge d’activité 24 h, camouflage, approche silencieuse et signaux d’alerte.
-  - *Passages & Coulées* : lecture des coulées, écotones, points d’eau, cols, adret/ubac et stratégies par milieu.
-  - *Empreintes (17 planches SVG à l’échelle)* : catalogue filtrable avec barre en cm, repères d’analyse (X du loup, ligne du renard, Y du lièvre), schémas d’allures, **4 comparateurs piégeux** (Loup vs Renard vs Chien, Cerf vs Chevreuil vs Sanglier vs Chamois, Lynx vs Loup, Lièvre vs Écureuil vs Martre) et **quiz empreintes**. Les fiches des mammifères concernés intègrent directement leur planche.
-  - *Indices de présence* : planche comparative des 4 façons de décortiquer un cône d’épicéa (Écureuil, Mulot, Bec-croisé, Pic épeiche), laissées/épreintes/pelotes, terriers et loges.
-- **Apprendre** : **18 parcours guidés**, cartes mémoire **SM-2**, **28 duels de confusions**, quiz multi-modes dont **Contre-jour / Silhouette** et audio.
-- **Comparer & Identifier** : comparateur côte à côte (jusqu’à 3 espèces) et clé d’identification interactive.
-- **Carnet & Hors-Ligne** : relevés avec bouton 1-clic *Ma position GPS*, carte personnelle **Leaflet** (*OpenTopoMap*), exports **CSV / GPX / GeoJSON / JSON**, **Pack Alpes hors-ligne** (Service Worker Workbox) et synchronisation **Node.js + `node:sqlite`** entre téléphone et PC.
+- **Atlas** : *Espèce du jour* avec *Question éclair*, vues *Grille / Liste / Ordres*, **recherche floue multi-mots** (`gipaete` → Gypaète barbu, `truite fario` → Truite brune), filtre saisonnier *« En [mois] »*, **échelle de taille visuelle SVG**, **statut de protection légale en France**, passerelles **Faune-France (LPO)** / **Oiseaux de France** / **INPN** / **iNaturalist**.
+- **Alpes & Briefing Rando Alpes** :
+  - Transect altitudinal interactif (Collinéen → Nival), flore indicatrice et **réglementation par Parc national / massif** (chiens, drones, bivouac, quiétude hivernale).
+  - **Briefing Rando Alpes** : choix du massif, dénivelé et mois → 18 espèces probables, checklist terrain 1-tap reliée au Carnet, **quiz express pré-rando** et **impression / PDF de poche** (`@media print`).
+- **Pistage & Affût** : brises thermiques interactives (matin/soir) & cône d’odeur, horloge d’activité 24 h, coulées/passages, **17 planches d’empreintes anatomiques SVG à l’échelle** (comparateur 4 duels + quiz + intégration dans les fiches mammifères), et indices de présence (dont les 4 cônes d’épicéa).
+- **Apprendre** : **18 parcours guidés**, cartes mémoire **SM-2**, tracker **« Mes bêtes noires »** (confusions personnelles), **14 fiches & quiz « Femelles, Juvéniles & Hivernaux »**, **Contre-jour / Silhouette**, **spectrogramme temps réel Web Audio API** dans le lecteur audio et **mode Audio mains-libres** (synthèse vocale française `speechSynthesis`).
+- **Carnet, Écussons & Hors-Ligne** : relevés GPS, carte personnelle **Leaflet** (*OpenTopoMap*), **photos persos compressées en WebP** + *Album photos*, **6 Écussons de Parcs Nationaux** en SVG gravé, exports **CSV / GPX / GeoJSON / JSON**, **Pack Alpes hors-ligne** (Service Worker Workbox) et synchronisation **multi-profils avec code PIN optionnel** (`Node.js 24 + node:sqlite`).
 
 ## Développement local
 
 ```bash
 npm install
-# Optionnel (sync multi-appareils locale) :
+# Optionnel (sync multi-profils, PIN & photos WebP en local) :
 # DB_PATH=./tmp-faune.db node server/index.mjs
 npm run dev
 ```
@@ -49,13 +46,13 @@ npm run build:data
 ## Déploiement sur Portainer (GitHub + Volume persistant + GitOps)
 
 `docker-compose.yml` lance **2 conteneurs** derrière le **même port unique** (`APP_PORT`, défaut `41873`) :
-- **`faune-api`** : serveur Node.js 24 + SQLite intégré stockant `/data/faune.db` dans le volume persistant `faune_data`.
-- **`avifaune`** : Nginx servant la PWA compilée (gzip) et faisant le reverse-proxy `/api/` vers `faune-api:3001`.
+- **`faune-api`** : serveur Node.js 24 + SQLite intégré stockant `/data/faune.db` (profils, PINs chiffrés `scrypt` et photos WebP) dans le volume persistant `faune_data`.
+- **`avifaune`** : Nginx servant la PWA compilée (gzip) et faisant le reverse-proxy `/api/` (jusqu’à 10 Mo) vers `faune-api:3001`.
 
 ### Installation dans Portainer
 1. **Stacks → Add stack → Repository**.
 2. **Repository URL** : `https://github.com/MrVal1/birdy`
 3. **Repository reference** : `refs/heads/main` · **Compose path** : `docker-compose.yml`.
 4. *(Optionnel)* Variable d’environnement **`APP_PORT`** (ex. `48291`) ou remplacer `- "${APP_PORT:-41873}:80"` par `- "80"` pour un port libre automatique.
-5. **Redéploiement automatique (GitOps)** : activez *« GitOps updates »* (polling ou **Webhook** GitHub sur événement *push*) ; vos données sont conservées dans le volume `faune_data`.
+5. **Redéploiement automatique (GitOps)** : activez *« GitOps updates »* (polling ou **Webhook** GitHub sur événement *push*) ; vos données, profils et photos sont conservés dans le volume `faune_data`.
 6. Cliquez sur **Deploy the stack**.

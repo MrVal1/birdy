@@ -9,12 +9,21 @@ import {
   updateStudyStreak,
 } from '../services/storage';
 import {
+  getStoredProfilePin,
   getStoredSyncCode,
   mergeUserStates,
   pullRemoteState,
   pushRemoteState,
+  setStoredProfilePin,
   setStoredSyncCode,
 } from '../services/sync';
+import { deleteRemotePhoto } from '../services/photos';
+
+export interface ConfusionPair {
+  targetId: string;
+  wrongId: string;
+  count: number;
+}
 
 interface UserStoreContextValue {
   state: UserState;
@@ -28,6 +37,11 @@ interface UserStoreContextValue {
   setPersonalNote: (birdId: string, note: string) => void;
   reviewCard: (birdId: string, quality: 0 | 1 | 2 | 3) => void;
   recordQuizResult: (correct: number, total: number, bestStreak: number) => void;
+  recordConfusion: (targetId: string, wrongPickedId: string) => void;
+  recordActivityStat: (
+    kind: 'handsFree' | 'tracksQuiz' | 'duelCorrect' | 'dailyDone',
+    value?: number
+  ) => void;
   addSighting: (sighting: Omit<FieldSighting, 'id'>) => void;
   deleteSighting: (id: string) => void;
   toggleDarkMode: () => void;
@@ -42,10 +56,14 @@ interface UserStoreContextValue {
   masteredCount: number;
   observedSpeciesCount: number;
   favoritesCount: number;
+  nemesisIds: string[];
+  topConfusionPairs: ConfusionPair[];
   syncCode: string;
+  profilePin: string;
   syncStatus: SyncStatus;
   lastSyncedAt: number | null;
-  changeSyncCode: (code: string) => void;
+  changeSyncCode: (code: string, pin?: string) => void;
+  setProfilePin: (pin: string) => void;
   syncNow: () => Promise<void>;
 }
 
@@ -57,6 +75,7 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [activeBirdId, setActiveBirdId] = useState<string | null>(null);
   const [detailContextIds, setDetailContextIds] = useState<string[]>([]);
   const [syncCode, setSyncCode] = useState<string>(() => getStoredSyncCode());
+  const [profilePin, setProfilePinState] = useState<string>(() => getStoredProfilePin(getStoredSyncCode()));
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() =>
     typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'idle'
   );
@@ -74,16 +93,23 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return;
     }
     setSyncStatus('syncing');
-    const pulled = await pullRemoteState(syncCode);
+    const pulled = await pullRemoteState(syncCode, profilePin);
     if (!pulled.reachable) {
       setSyncStatus('local_only');
       return;
     }
+    if (pulled.pinRequired) {
+      setSyncStatus('pin_required');
+      return;
+    }
     setState((current) => {
-      const merged = pulled.state ? mergeUserStates(current, pulled.state) : { ...current, updatedAt: Date.now() };
-      // Push asynchronously if merged differs or remote empty
-      pushRemoteState(syncCode, merged).then((res) => {
-        if (res.ok) {
+      const merged = pulled.state
+        ? mergeUserStates(current, pulled.state)
+        : { ...current, updatedAt: Date.now() };
+      pushRemoteState(syncCode, merged, profilePin).then((res) => {
+        if (res.pinRequired) {
+          setSyncStatus('pin_required');
+        } else if (res.ok) {
           setSyncStatus('synced');
           setLastSyncedAt(res.updatedAt);
         } else {
@@ -92,9 +118,8 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       });
       return merged;
     });
-  }, [syncCode]);
+  }, [syncCode, profilePin]);
 
-  // Initial sync on mount & profile change
   useEffect(() => {
     syncReadyRef.current = false;
     syncNow().finally(() => {
@@ -102,7 +127,6 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, [syncNow]);
 
-  // Re-sync when coming back online
   useEffect(() => {
     const onOnline = () => syncNow();
     const onOffline = () => setSyncStatus('offline');
@@ -114,17 +138,18 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
   }, [syncNow]);
 
-  // Debounced background push on local state changes
   useEffect(() => {
-    if (!syncReadyRef.current) return;
+    if (!syncReadyRef.current || syncStatus === 'pin_required') return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setSyncStatus('offline');
       return;
     }
     if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
     pushTimerRef.current = window.setTimeout(async () => {
-      const res = await pushRemoteState(syncCode, state);
-      if (res.ok) {
+      const res = await pushRemoteState(syncCode, state, profilePin);
+      if (res.pinRequired) {
+        setSyncStatus('pin_required');
+      } else if (res.ok) {
         setSyncStatus('synced');
         setLastSyncedAt(res.updatedAt);
       } else {
@@ -134,12 +159,26 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return () => {
       if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
     };
-  }, [state, syncCode]);
+  }, [state, syncCode, profilePin, syncStatus]);
 
-  const changeSyncCode = useCallback((code: string) => {
+  const changeSyncCode = useCallback((code: string, pin?: string) => {
     const cleaned = setStoredSyncCode(code);
     setSyncCode(cleaned);
+    if (pin !== undefined) {
+      setStoredProfilePin(cleaned, pin);
+      setProfilePinState(pin.trim());
+    } else {
+      setProfilePinState(getStoredProfilePin(cleaned));
+    }
   }, []);
+
+  const setProfilePin = useCallback(
+    (pin: string) => {
+      setStoredProfilePin(syncCode, pin);
+      setProfilePinState(pin.trim());
+    },
+    [syncCode]
+  );
 
   useEffect(() => {
     const root = document.documentElement;
@@ -165,6 +204,7 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const cur = prev.progress[birdId] || createEmptyProgress();
       return {
         ...prev,
+        updatedAt: Date.now(),
         progress: {
           ...prev.progress,
           [birdId]: { ...cur, favorite: !cur.favorite },
@@ -181,6 +221,7 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return {
         ...prev,
         ...streak,
+        updatedAt: Date.now(),
         progress: {
           ...prev.progress,
           [birdId]: {
@@ -198,6 +239,7 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const cur = prev.progress[birdId] || createEmptyProgress();
       return {
         ...prev,
+        updatedAt: Date.now(),
         progress: {
           ...prev.progress,
           [birdId]: { ...cur, personalNote: note },
@@ -213,6 +255,7 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return {
         ...prev,
         ...streak,
+        updatedAt: Date.now(),
         progress: {
           ...prev.progress,
           [birdId]: updated,
@@ -227,6 +270,7 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return {
         ...prev,
         ...streak,
+        updatedAt: Date.now(),
         quizStats: {
           totalQuizzes: prev.quizStats.totalQuizzes + 1,
           totalQuestions: prev.quizStats.totalQuestions + total,
@@ -237,6 +281,61 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, []);
 
+  const recordConfusion = useCallback((targetId: string, wrongPickedId: string) => {
+    if (!targetId || !wrongPickedId || targetId === wrongPickedId) return;
+    setState((prev) => {
+      const confusions = { ...(prev.confusions || {}) };
+      const inner = { ...(confusions[targetId] || {}) };
+      inner[wrongPickedId] = (inner[wrongPickedId] || 0) + 1;
+      confusions[targetId] = inner;
+      return {
+        ...prev,
+        confusions,
+        updatedAt: Date.now(),
+      };
+    });
+  }, []);
+
+  const recordActivityStat = useCallback(
+    (kind: 'handsFree' | 'tracksQuiz' | 'duelCorrect' | 'dailyDone', value = 1) => {
+      setState((prev) => {
+        const streak = updateStudyStreak(prev);
+        if (kind === 'handsFree') {
+          return {
+            ...prev,
+            ...streak,
+            handsFreeCompleted: (prev.handsFreeCompleted || 0) + value,
+            updatedAt: Date.now(),
+          };
+        }
+        if (kind === 'tracksQuiz') {
+          return {
+            ...prev,
+            ...streak,
+            tracksQuizPassed: Math.max(prev.tracksQuizPassed || 0, value),
+            updatedAt: Date.now(),
+          };
+        }
+        if (kind === 'duelCorrect') {
+          return {
+            ...prev,
+            ...streak,
+            duelCorrectCount: (prev.duelCorrectCount || 0) + value,
+            updatedAt: Date.now(),
+          };
+        }
+        const today = new Date().toISOString().slice(0, 10);
+        return {
+          ...prev,
+          ...streak,
+          dailyQuizDoneDate: today,
+          updatedAt: Date.now(),
+        };
+      });
+    },
+    []
+  );
+
   const addSighting = useCallback((sighting: Omit<FieldSighting, 'id'>) => {
     const newItem: FieldSighting = {
       ...sighting,
@@ -244,16 +343,27 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
     setState((prev) => ({
       ...prev,
+      updatedAt: Date.now(),
       sightings: [newItem, ...prev.sightings],
     }));
   }, []);
 
-  const deleteSighting = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      sightings: prev.sightings.filter((s) => s.id !== id),
-    }));
-  }, []);
+  const deleteSighting = useCallback(
+    (id: string) => {
+      setState((prev) => {
+        const target = prev.sightings.find((s) => s.id === id);
+        if (target?.photoId) {
+          deleteRemotePhoto(target.photoId, syncCode, profilePin);
+        }
+        return {
+          ...prev,
+          updatedAt: Date.now(),
+          sightings: prev.sightings.filter((s) => s.id !== id),
+        };
+      });
+    },
+    [syncCode, profilePin]
+  );
 
   const toggleDarkMode = useCallback(() => {
     setState((prev) => ({ ...prev, darkMode: !prev.darkMode }));
@@ -263,11 +373,12 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setState({
       ...DEFAULT_USER_STATE,
       ...newState,
+      updatedAt: Date.now(),
     });
   }, []);
 
   const resetAllProgress = useCallback(() => {
-    setState((prev) => ({ ...DEFAULT_USER_STATE, darkMode: prev.darkMode }));
+    setState((prev) => ({ ...DEFAULT_USER_STATE, darkMode: prev.darkMode, updatedAt: Date.now() }));
   }, []);
 
   const toggleCompare = useCallback((birdId: string) => {
@@ -298,13 +409,43 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     let dueCount = 0;
     let masteredCount = 0;
     let favoritesCount = 0;
-    for (const p of Object.values(state.progress)) {
+    const wrongScores = new Map<string, number>();
+
+    for (const [id, p] of Object.entries(state.progress)) {
       if (p.mastered) masteredCount++;
       if (p.favorite) favoritesCount++;
       if (p.nextReview > 0 && p.nextReview <= now && !p.mastered) dueCount++;
+      if ((p.wrongCount || 0) > 0 && !p.mastered) {
+        wrongScores.set(id, (wrongScores.get(id) || 0) + p.wrongCount);
+      }
     }
-    return { dueCount, masteredCount, favoritesCount, observedSpeciesCount: observedSet.size };
-  }, [state.progress, observedSet]);
+
+    const pairs: ConfusionPair[] = [];
+    for (const [targetId, inner] of Object.entries(state.confusions || {})) {
+      for (const [wrongId, count] of Object.entries(inner || {})) {
+        if (count > 0) {
+          pairs.push({ targetId, wrongId, count });
+          wrongScores.set(targetId, (wrongScores.get(targetId) || 0) + count * 2);
+          wrongScores.set(wrongId, (wrongScores.get(wrongId) || 0) + count);
+        }
+      }
+    }
+    pairs.sort((a, b) => b.count - a.count);
+
+    const nemesisIds = Array.from(wrongScores.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([id]) => id)
+      .slice(0, 30);
+
+    return {
+      dueCount,
+      masteredCount,
+      favoritesCount,
+      observedSpeciesCount: observedSet.size,
+      nemesisIds,
+      topConfusionPairs: pairs.slice(0, 8),
+    };
+  }, [state.progress, state.confusions, observedSet]);
 
   const value: UserStoreContextValue = {
     state,
@@ -318,6 +459,8 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setPersonalNote,
     reviewCard,
     recordQuizResult,
+    recordConfusion,
+    recordActivityStat,
     addSighting,
     deleteSighting,
     toggleDarkMode,
@@ -330,9 +473,11 @@ export const UserStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     closeBirdDetail,
     ...stats,
     syncCode,
+    profilePin,
     syncStatus,
     lastSyncedAt,
     changeSyncCode,
+    setProfilePin,
     syncNow,
   };
 

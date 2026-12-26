@@ -20,6 +20,7 @@ import {
   Plus,
   Ruler,
   Scale,
+  ShieldCheck,
   Star,
   Trash2,
   Volume2,
@@ -27,7 +28,10 @@ import {
 } from 'lucide-react';
 import type { Bird, InatPhoto, WikiSection } from '../types/bird';
 import { getTrackForSpecies } from '../data/trackingData';
+import { getFrenchProtectionStatus } from '../data/parkBadgesAndLaw';
+import { compressImageToWebP, uploadSightingPhoto } from '../services/photos';
 import { SpeciesTrackCard } from './TracksGuide';
+import { SizeScaleSvg } from './SizeScaleSvg';
 import {
   ALPINE_TIER_META,
   ALTITUDE_BELT_LABELS,
@@ -80,6 +84,8 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
     toggleCompare,
     addSighting,
     deleteSighting,
+    syncCode,
+    profilePin,
   } = useUserStore();
 
   const [tab, setTab] = useState<DetailTab>('overview');
@@ -102,6 +108,9 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
   const [gpsLoading, setGpsLoading] = useState(false);
   const [sCount, setSCount] = useState('1');
   const [sNotes, setSNotes] = useState('');
+  const [sPhotoDataUrl, setSPhotoDataUrl] = useState<string | null>(null);
+  const [sPhotoKb, setSPhotoKb] = useState<number | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   const progress = getProgress(bird.id);
   const inCompare = compareIds.includes(bird.id);
@@ -110,6 +119,7 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
   const alpineMeta = ALPINE_TIER_META[bird.alpineTier];
   const classMeta = ANIMAL_CLASS_META[bird.animalClass];
   const diffMeta = DIFFICULTY_META[bird.difficulty];
+  const protection = getFrenchProtectionStatus(bird);
 
   const matchedTrack = useMemo(
     () => getTrackForSpecies(bird.id, bird.scientificName),
@@ -226,8 +236,30 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
     );
   };
 
-  const handleAddSighting = (e: React.FormEvent) => {
+  const handlePickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      const { dataUrl, sizeKb } = await compressImageToWebP(file);
+      setSPhotoDataUrl(dataUrl);
+      setSPhotoKb(sizeKb);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleAddSighting = async (e: React.FormEvent) => {
     e.preventDefault();
+    let photoUrl: string | null = null;
+    let photoId: string | null = null;
+    if (sPhotoDataUrl) {
+      setPhotoBusy(true);
+      const uploaded = await uploadSightingPhoto(syncCode, sPhotoDataUrl, profilePin);
+      photoUrl = uploaded.photoUrl;
+      photoId = uploaded.photoId;
+      setPhotoBusy(false);
+    }
     addSighting({
       birdId: bird.id,
       date: sDate,
@@ -238,6 +270,8 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
       lng: sLng ? Number(sLng) : null,
       count: Math.max(1, Number(sCount) || 1),
       notes: sNotes.trim(),
+      photoUrl,
+      photoId,
     });
     setSLocation('');
     setSAlt('');
@@ -245,12 +279,16 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
     setSLng('');
     setSCount('1');
     setSNotes('');
+    setSPhotoDataUrl(null);
+    setSPhotoKb(null);
   };
 
   const wikiUrl = `https://fr.wikipedia.org/wiki/${encodeURIComponent(bird.wikiTitle.replace(/\s+/g, '_'))}`;
   const inpnUrl = bird.inpnId ? `https://inpn.mnhn.fr/espece/cd_nom/${bird.inpnId}` : null;
   const oiseauxNetUrl = `https://www.oiseaux.net/recherche/?q=${encodeURIComponent(bird.frenchName)}`;
   const inatUrl = bird.inatId ? `https://www.inaturalist.org/taxa/${bird.inatId}` : null;
+  const fauneFranceUrl = 'https://www.faune-france.org/index.php?m_id=610';
+  const odfUrl = 'https://www.oiseauxdefrance.org/';
 
   const tabs: { id: DetailTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Synthèse & ID', icon: Eye },
@@ -384,6 +422,13 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                   >
                     Monde : {bird.iucnGlobal}
                   </span>
+                  <span
+                    title={`${protection.detail} (${protection.reference})`}
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium ${protection.badgeClass}`}
+                  >
+                    <ShieldCheck className="h-3 w-3" />
+                    {protection.shortLabel}
+                  </span>
                 </div>
               </div>
 
@@ -472,15 +517,43 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                   <p className="text-sm leading-relaxed text-ink/90 dark:text-night-ink/90">
                     {bird.briefDescription}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-stone/70 pt-3 text-xs dark:border-night-border">
                     <button
                       type="button"
                       onClick={() => setTab('wiki')}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-pine hover:underline dark:text-emerald-400"
+                      className="inline-flex items-center gap-1.5 font-medium text-pine hover:underline dark:text-emerald-400"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
-                      Lire l’encyclopédie complète →
+                      Encyclopédie complète →
                     </button>
+                    <a
+                      href={fauneFranceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-ink-muted hover:text-pine hover:underline dark:text-night-muted"
+                    >
+                      Faune-France (LPO) <ExternalLink className="h-3 w-3" />
+                    </a>
+                    {bird.animalClass === 'oiseau' && (
+                      <a
+                        href={odfUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-ink-muted hover:text-pine hover:underline dark:text-night-muted"
+                      >
+                        Oiseaux de France <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    {inpnUrl && (
+                      <a
+                        href={inpnUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-ink-muted hover:text-pine hover:underline dark:text-night-muted"
+                      >
+                        INPN <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
                   </div>
                 </div>
 
@@ -523,6 +596,9 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                     </div>
                   </div>
                 </div>
+
+                {/* Visual size comparison scale */}
+                <SizeScaleSvg bird={bird} />
 
                 {/* Field marks */}
                 {bird.fieldMarks.length > 0 && (
@@ -732,9 +808,27 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                         href={inatUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-stone bg-parchment px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone bg-parchment px-2.5 py-1.5 text-xs font-medium text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
                       >
                         iNaturalist <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    <a
+                      href={fauneFranceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-stone bg-parchment px-2.5 py-1.5 text-xs font-medium text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                    >
+                      Faune-France <ExternalLink className="h-3 w-3" />
+                    </a>
+                    {bird.animalClass === 'oiseau' && (
+                      <a
+                        href={odfUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone bg-parchment px-2.5 py-1.5 text-xs font-medium text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                      >
+                        Oiseaux de France <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
                     {bird.animalClass === 'oiseau' && (
@@ -1035,9 +1129,21 @@ export const SpeciesDetailModal: React.FC<SpeciesDetailModalProps> = ({
                       placeholder="Notes (comportement, météo, plumage...)"
                       className="w-full rounded-lg border border-stone bg-parchment/60 px-2.5 py-2 text-xs dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
                     />
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                      <label className="cursor-pointer rounded-md border border-stone bg-parchment px-2.5 py-1.5 font-medium text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink">
+                        {photoBusy ? 'Compression…' : sPhotoDataUrl ? `Photo prête (${sPhotoKb} Ko)` : '+ Joindre une photo (WebP)'}
+                        <input type="file" accept="image/*" className="hidden" onChange={handlePickPhoto} />
+                      </label>
+                      {sPhotoDataUrl && (
+                        <button type="button" onClick={() => { setSPhotoDataUrl(null); setSPhotoKb(null); }} className="hover:underline">
+                          Retirer
+                        </button>
+                      )}
+                    </div>
                     <button
                       type="submit"
-                      className="w-full rounded-xl bg-pine py-2.5 text-xs font-semibold text-white hover:bg-pine-dark dark:bg-emerald-700"
+                      disabled={photoBusy}
+                      className="w-full rounded-lg bg-pine py-2.5 text-xs font-medium text-white hover:bg-pine-dark disabled:opacity-60 dark:bg-emerald-700"
                     >
                       Ajouter à mon carnet d’observations
                     </button>

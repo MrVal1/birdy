@@ -66,6 +66,8 @@ const AppShell: React.FC = () => {
   const [activeView, setActiveView] = useState<AppView>('atlas');
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [pendingBeltQuiz, setPendingBeltQuiz] = useState<AltitudeBeltId | null>(null);
+  const [pendingAlpsTab, setPendingAlpsTab] = useState<'transect' | 'briefing' | null>(null);
+  const [pendingCustomQuiz, setPendingCustomQuiz] = useState<{ ids: string[]; label: string } | null>(null);
 
   const updateFilters = useCallback((patch: Partial<FilterState>) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -108,6 +110,12 @@ const AppShell: React.FC = () => {
 
   const handleStartBeltQuiz = useCallback((beltId: AltitudeBeltId) => {
     setPendingBeltQuiz(beltId);
+    setActiveView('learn');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleStartCustomQuiz = useCallback((ids: string[], label: string) => {
+    setPendingCustomQuiz({ ids, label });
     setActiveView('learn');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -174,7 +182,12 @@ const AppShell: React.FC = () => {
             onResetFilters={resetFilters}
             onJumpToTaxonomy={handleJumpToTaxonomy}
             onNavigate={(v) => {
-              setActiveView(v);
+              if (v === 'alps_briefing') {
+                setPendingAlpsTab('briefing');
+                setActiveView('alps');
+              } else {
+                setActiveView(v);
+              }
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
@@ -186,7 +199,10 @@ const AppShell: React.FC = () => {
               birds={birds}
               byId={byId}
               taxonomy={taxonomy}
+              initialSubTab={pendingAlpsTab || undefined}
+              onClearInitialSubTab={() => setPendingAlpsTab(null)}
               onStartBeltQuiz={handleStartBeltQuiz}
+              onStartCustomQuiz={handleStartCustomQuiz}
               onFilterAtlasByBelt={handleFilterAtlasByBelt}
             />
           )}
@@ -202,6 +218,9 @@ const AppShell: React.FC = () => {
               taxonomy={taxonomy}
               initialBeltQuiz={pendingBeltQuiz}
               onClearInitialBeltQuiz={() => setPendingBeltQuiz(null)}
+              initialCustomQuiz={pendingCustomQuiz}
+              onClearInitialCustomQuiz={() => setPendingCustomQuiz(null)}
+              onJumpToCompare={handleJumpToCompare}
             />
           )}
 

@@ -1,21 +1,28 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Backpack,
   Compass,
   GraduationCap,
   MapPin,
+  Mountain,
   ShieldCheck,
 } from 'lucide-react';
 import type { AltitudeBeltId, Bird, TaxonomyData } from '../types/bird';
+import { PARK_REGULATIONS } from '../data/parkBadgesAndLaw';
 import { useUserStore } from '../hooks/useUserStore';
 import { BirdCard } from './BirdCard';
+import { HikeBriefingView } from './HikeBriefingView';
 
 interface AlpineTransectViewProps {
   birds: Bird[];
   byId: Map<string, Bird>;
   taxonomy: TaxonomyData;
+  initialSubTab?: 'transect' | 'briefing';
+  onClearInitialSubTab?: () => void;
   onStartBeltQuiz: (beltId: AltitudeBeltId) => void;
+  onStartCustomQuiz: (ids: string[], label: string) => void;
   onFilterAtlasByBelt: (beltId: AltitudeBeltId) => void;
 }
 
@@ -23,13 +30,24 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
   birds,
   byId,
   taxonomy,
+  initialSubTab,
+  onClearInitialSubTab,
   onStartBeltQuiz,
+  onStartCustomQuiz,
   onFilterAtlasByBelt,
 }) => {
   const { openBirdDetail } = useUserStore();
+  const [subTab, setSubTab] = useState<'transect' | 'briefing'>(initialSubTab || 'transect');
   const [activeBeltId, setActiveBeltId] = useState<AltitudeBeltId>('subalpin');
   const [classFilter, setClassFilter] = useState<'all' | 'oiseau' | 'mammifere' | 'herpeto' | 'poispap'>('all');
   const [panelTab, setPanelTab] = useState<'fauna' | 'flora'>('fauna');
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setSubTab(initialSubTab);
+      onClearInitialSubTab?.();
+    }
+  }, [initialSubTab, onClearInitialSubTab]);
 
   const activeBelt = useMemo(
     () => taxonomy.alpineBelts.find((b) => b.id === activeBeltId) || taxonomy.alpineBelts[2],
@@ -94,19 +112,55 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
               et les espèces recensées (oiseaux, mammifères, reptiles, amphibiens, poissons et papillons).
             </p>
           </div>
-          <div className="flex shrink-0 gap-2">
-            <button
-              type="button"
-              onClick={() => onStartBeltQuiz(activeBelt.id)}
-              className="inline-flex items-center gap-2 rounded-lg bg-glacier px-3.5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 sm:text-sm"
-            >
-              <GraduationCap className="h-4 w-4" />
-              Quiz étage {activeBelt.name.replace('Étage ', '')}
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-lg border border-stone bg-card p-0.5 dark:border-night-border dark:bg-night-card">
+              <button
+                type="button"
+                onClick={() => setSubTab('transect')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  subTab === 'transect'
+                    ? 'bg-ink text-parchment dark:bg-night-ink dark:text-night-bg'
+                    : 'text-ink-muted hover:text-ink dark:text-night-muted'
+                }`}
+              >
+                <Mountain className="h-3.5 w-3.5" />
+                Transect &amp; Massifs
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubTab('briefing')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  subTab === 'briefing'
+                    ? 'bg-pine text-white dark:bg-emerald-700'
+                    : 'text-ink-muted hover:text-ink dark:text-night-muted'
+                }`}
+              >
+                <Backpack className="h-3.5 w-3.5" />
+                Briefing Rando Alpes
+              </button>
+            </div>
+            {subTab === 'transect' && (
+              <button
+                type="button"
+                onClick={() => onStartBeltQuiz(activeBelt.id)}
+                className="inline-flex items-center gap-2 rounded-lg bg-glacier px-3.5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
+              >
+                <GraduationCap className="h-4 w-4" />
+                Quiz étage {activeBelt.name.replace('Étage ', '')}
+              </button>
+            )}
           </div>
         </div>
       </header>
 
+      {subTab === 'briefing' ? (
+        <HikeBriefingView
+          birds={birds}
+          taxonomy={taxonomy}
+          onStartCustomQuiz={onStartCustomQuiz}
+        />
+      ) : (
+        <>
       <section className="rounded-xl border border-stone bg-card p-4 sm:p-6 dark:border-night-border dark:bg-night-card">
         {/* Interactive SVG Transect */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -464,6 +518,16 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
                     );
                   })}
                 </div>
+                {PARK_REGULATIONS[m.id] && (
+                  <div className="mt-3 rounded-lg border border-stone/70 bg-parchment/60 p-2.5 text-[11px] leading-snug text-ink-muted dark:border-night-border dark:bg-night-elevated/60 dark:text-night-muted">
+                    <div className="font-semibold text-ink dark:text-night-ink">
+                      {PARK_REGULATIONS[m.id].status}
+                    </div>
+                    <div className="mt-0.5">
+                      Chiens : {PARK_REGULATIONS[m.id].dogs}
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="mt-4 border-t border-stone/70 pt-2.5 text-[11px] text-ink-muted dark:border-night-border dark:text-night-muted">
                 <strong className="text-ink dark:text-night-ink">Meilleure période :</strong>{' '}
@@ -475,17 +539,17 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
       </section>
 
       {/* Ethics card */}
-      <section className="rounded-2xl border border-pine/25 bg-pine-soft/50 p-6 dark:border-emerald-800/40 dark:bg-emerald-950/25">
+      <section className="rounded-xl border border-pine/25 bg-pine-soft/50 p-6 dark:border-emerald-800/40 dark:bg-emerald-950/25">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-pine dark:text-emerald-400" />
           <div className="space-y-1.5">
             <h3 className="font-display text-lg font-semibold text-pine dark:text-emerald-300">
-              Code éthique de l’ornithologue en montagne
+              Code éthique en montagne
             </h3>
             <ul className="grid grid-cols-1 gap-1.5 text-xs leading-relaxed text-ink sm:grid-cols-2 dark:text-night-ink">
               <li>• Ne jamais diffuser la position précise d’un nid sensible (Aigle, Gypaète, Grand-duc, Tétras).</li>
               <li>• En hiver, contournez impérativement les zones d’hivernage balisées pour la faune sauvage.</li>
-              <li>• Tenez les chiens en laisse en alpage (nids au sol de Lagopède, Bartavelle, Pipit spioncelle).</li>
+              <li>• Respectez les interdictions chiens/drones en cœur de Parc national et réserves naturelles.</li>
               <li>• Ne nourrissez jamais les Chocards ni les Niverolles avec des aliments salés ou industriels.</li>
               <li>• Limitez la repasse (diffusion de chants audio) qui épuise et stresse les oiseaux nicheurs.</li>
               <li>• Observez à bonne distance aux jumelles plutôt que de poursuivre un individu farouche.</li>
@@ -493,6 +557,8 @@ export const AlpineTransectView: React.FC<AlpineTransectViewProps> = ({
           </div>
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 };

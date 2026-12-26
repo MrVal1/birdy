@@ -1,6 +1,8 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Award,
   BookOpen,
+  Camera,
   Cloud,
   CloudOff,
   Download,
@@ -8,6 +10,7 @@ import {
   Feather,
   HardDriveDownload,
   Loader2,
+  Lock,
   Map as MapIcon,
   Navigation,
   Plus,
@@ -16,6 +19,8 @@ import {
   Smartphone,
   Trash2,
   Upload,
+  Users,
+  X,
 } from 'lucide-react';
 import type { AnimalClass, Bird, TaxonomyData, UserState } from '../types/bird';
 import {
@@ -38,8 +43,15 @@ import {
   getOfflinePackStatus,
   type OfflinePackProgress,
 } from '../services/offlinePack';
+import {
+  listRemoteProfiles,
+  setRemoteProfilePin,
+  type RemoteProfileSummary,
+} from '../services/sync';
+import { compressImageToWebP, uploadSightingPhoto } from '../services/photos';
 import { useUserStore } from '../hooks/useUserStore';
 import { TracksGuide } from './TracksGuide';
+import { ParkBadgesPanel } from './ParkBadgesPanel';
 
 const PersonalSightingsMap = React.lazy(() =>
   import('./PersonalSightingsMap').then((m) => ({ default: m.PersonalSightingsMap }))
@@ -73,22 +85,35 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
     observedSpeciesCount,
     favoritesCount,
     syncCode,
+    profilePin,
     syncStatus,
     lastSyncedAt,
     changeSyncCode,
+    setProfilePin,
     syncNow,
   } = useUserStore();
 
-  const [tab, setTab] = useState<'logbook' | 'map' | 'anatomy' | 'glossary'>('logbook');
+  const [tab, setTab] = useState<'logbook' | 'map' | 'crests' | 'anatomy' | 'glossary'>('logbook');
   const [anatomySub, setAnatomySub] = useState<'guides' | 'bird_svg' | 'tracks'>('guides');
   const [selectedZoneId, setSelectedZoneId] = useState('calotte');
   const [glossaryQuery, setGlossaryQuery] = useState('');
   const [importMsg, setImportMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Sync UI state
+  // Sync & Multi-profiles PIN state
   const [codeDraft, setCodeDraft] = useState(syncCode);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  const [remoteProfiles, setRemoteProfiles] = useState<RemoteProfileSummary[]>([]);
+  const [pinDraft, setPinDraft] = useState('');
+  const [pinInput, setPinInput] = useState('');
+  const [showPinForm, setShowPinForm] = useState(false);
+
+  // Photo album / upload state
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
+  const [photoKb, setPhotoKb] = useState<number | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [onlyWithPhotos, setOnlyWithPhotos] = useState(false);
+  const [lightboxPhoto, setLightboxPhoto] = useState<string | null>(null);
 
   // Offline Alps Pack state
   const [offlineCount, setOfflineCount] = useState<number>(0);
@@ -116,6 +141,10 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
   useEffect(() => {
     setCodeDraft(syncCode);
   }, [syncCode]);
+
+  useEffect(() => {
+    listRemoteProfiles().then(setRemoteProfiles);
+  }, [syncStatus, syncCode]);
 
   useEffect(() => {
     getOfflinePackStatus().then((st) => {
@@ -176,9 +205,31 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
     );
   };
 
-  const handleAddSighting = (e: React.FormEvent) => {
+  const handlePickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      const { dataUrl, sizeKb } = await compressImageToWebP(file);
+      setPhotoDataUrl(dataUrl);
+      setPhotoKb(sizeKb);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleAddSighting = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pickedBirdId) return;
+    let photoUrl: string | null = null;
+    let photoId: string | null = null;
+    if (photoDataUrl) {
+      setPhotoBusy(true);
+      const uploaded = await uploadSightingPhoto(syncCode, photoDataUrl, profilePin);
+      photoUrl = uploaded.photoUrl;
+      photoId = uploaded.photoId;
+      setPhotoBusy(false);
+    }
     addSighting({
       birdId: pickedBirdId,
       date,
@@ -189,6 +240,8 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
       lng: lng ? Number(lng) : null,
       count: Math.max(1, Number(count) || 1),
       notes: notes.trim(),
+      photoUrl,
+      photoId,
     });
     setBirdQuery('');
     setPickedBirdId('');
@@ -199,6 +252,8 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
     setGpsMsg(null);
     setCount('1');
     setNotes('');
+    setPhotoDataUrl(null);
+    setPhotoKb(null);
   };
 
   const handleExportJson = () => {
@@ -313,6 +368,7 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
             {[
               { id: 'logbook' as const, label: 'Carnet & Sync', icon: Eye },
               { id: 'map' as const, label: `Ma Carte (${geoCount})`, icon: MapIcon },
+              { id: 'crests' as const, label: 'Écussons', icon: Award },
               { id: 'anatomy' as const, label: 'Clés & Anatomie', icon: Feather },
               { id: 'glossary' as const, label: 'Glossaire & UICN', icon: BookOpen },
             ].map((t) => {
@@ -415,15 +471,67 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
                     ? 'Synchronisé'
                     : syncStatus === 'syncing'
                     ? 'Sync...'
+                    : syncStatus === 'pin_required'
+                    ? 'PIN requis'
                     : syncStatus === 'offline'
                     ? 'Hors-ligne'
                     : 'Local uniquement'}
                 </span>
               </div>
               <p className="mb-3 text-xs leading-relaxed text-ink-muted dark:text-night-muted">
-                Saisissez le même code de profil sur votre téléphone et votre PC pour fusionner
-                automatiquement votre progression SM-2, favoris, notes et carnet GPS via SQLite sur Portainer.
+                Un profil par personne si vous partagez votre instance Portainer (avec code PIN
+                optionnel 4–8 caractères).
               </p>
+
+              {/* Profile switcher chips */}
+              {remoteProfiles.length > 0 && (
+                <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+                    <Users className="h-3 w-3" /> Profils :
+                  </span>
+                  {remoteProfiles.map((rp) => (
+                    <button
+                      key={rp.code}
+                      type="button"
+                      onClick={() => changeSyncCode(rp.code)}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium transition-colors ${
+                        rp.code === syncCode
+                          ? 'border-pine bg-pine text-white dark:border-emerald-700 dark:bg-emerald-700'
+                          : 'border-stone bg-parchment text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
+                      }`}
+                    >
+                      {rp.hasPin && <Lock className="h-2.5 w-2.5" />}
+                      {rp.displayName}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* PIN unlock prompt when server returns 401 */}
+              {syncStatus === 'pin_required' && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setProfilePin(pinInput);
+                    setPinInput('');
+                  }}
+                  className="mb-3 flex gap-2 rounded-lg border border-[#8a5422]/40 bg-ochre-soft/60 p-2.5 dark:border-amber-800 dark:bg-amber-950/30"
+                >
+                  <input
+                    type="password"
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value)}
+                    placeholder="Code PIN du profil…"
+                    className="min-w-0 flex-1 rounded-md border border-stone bg-card px-2.5 py-1.5 font-mono text-xs text-ink dark:border-night-border dark:bg-night-card dark:text-night-ink"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-md bg-[#8a5422] px-3 py-1.5 text-xs font-medium text-white"
+                  >
+                    Déverrouiller
+                  </button>
+                </form>
+              )}
               <form onSubmit={handleSaveSyncCode} className="flex flex-wrap gap-2">
                 <input
                   type="text"
@@ -447,14 +555,56 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
                   Sync
                 </button>
               </form>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-ink-muted dark:text-night-muted">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted dark:text-night-muted">
                 <span>
                   Profil actif : <strong className="font-mono text-ink dark:text-night-ink">{syncCode}</strong>
                 </span>
-                {lastSyncedAt && (
-                  <span>Dernière sync : {new Date(lastSyncedAt).toLocaleTimeString('fr-FR')}</span>
-                )}
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowPinForm((v) => !v)}
+                    className="inline-flex items-center gap-1 font-medium text-pine hover:underline dark:text-emerald-400"
+                  >
+                    <Lock className="h-3 w-3" />
+                    {profilePin ? 'Modifier / retirer PIN' : 'Protéger par PIN'}
+                  </button>
+                  {lastSyncedAt && (
+                    <span>Sync : {new Date(lastSyncedAt).toLocaleTimeString('fr-FR')}</span>
+                  )}
+                </div>
               </div>
+              {showPinForm && (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const res = await setRemoteProfilePin(syncCode, pinDraft.trim(), profilePin || undefined);
+                    if (res.ok) {
+                      setProfilePin(pinDraft.trim());
+                      setSyncMsg(pinDraft.trim() ? 'Code PIN activé pour ce profil.' : 'Code PIN retiré.');
+                      setPinDraft('');
+                      setShowPinForm(false);
+                      listRemoteProfiles().then(setRemoteProfiles);
+                    } else {
+                      setSyncMsg(res.error || 'Impossible de modifier le PIN.');
+                    }
+                  }}
+                  className="mt-2 flex flex-wrap gap-2 border-t border-stone/70 pt-2 dark:border-night-border"
+                >
+                  <input
+                    type="password"
+                    value={pinDraft}
+                    onChange={(e) => setPinDraft(e.target.value)}
+                    placeholder="Nouveau PIN (4–8 car., vide = retirer)"
+                    className="min-w-0 flex-1 rounded-md border border-stone bg-parchment px-2.5 py-1.5 font-mono text-xs dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-parchment dark:bg-night-ink dark:text-night-bg"
+                  >
+                    Enregistrer
+                  </button>
+                </form>
+              )}
               {syncMsg && <p className="mt-1 text-xs font-medium text-pine dark:text-emerald-400">{syncMsg}</p>}
             </div>
 
@@ -674,9 +824,37 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
                   className="w-full rounded-xl border border-stone bg-parchment/70 px-3 py-2 text-xs dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
                 />
 
+                {/* Photo personnelle (compression WebP auto) */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone bg-parchment/70 px-3 py-1.5 font-medium text-ink hover:border-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink">
+                    <Camera className="h-3.5 w-3.5 text-pine dark:text-emerald-400" />
+                    {photoBusy
+                      ? 'Compression WebP…'
+                      : photoDataUrl
+                      ? `Photo prête (${photoKb} Ko)`
+                      : 'Ajouter ma photo (WebP auto)'}
+                    <input type="file" accept="image/*" className="hidden" onChange={handlePickPhoto} />
+                  </label>
+                  {photoDataUrl && (
+                    <div className="flex items-center gap-2">
+                      <img src={photoDataUrl} alt="Aperçu" className="h-8 w-10 rounded object-cover border border-stone" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPhotoDataUrl(null);
+                          setPhotoKb(null);
+                        }}
+                        className="text-[11px] text-ink-muted hover:text-[#8c3b32]"
+                      >
+                        Retirer
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="submit"
-                  disabled={!pickedBirdId}
+                  disabled={!pickedBirdId || photoBusy}
                   className="w-full rounded-xl bg-pine py-2.5 text-sm font-semibold text-white transition-colors hover:bg-pine-dark disabled:opacity-50 dark:bg-emerald-700"
                 >
                   Enregistrer l’observation
@@ -736,35 +914,58 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
 
             {/* Sightings list */}
             <div className="rounded-2xl border border-stone bg-card p-5 lg:col-span-7 dark:border-night-border dark:bg-night-card">
-              <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-xl font-semibold text-ink dark:text-night-ink">
                   Historique de mes observations ({state.sightings.length})
                 </h2>
-                {geoCount > 0 && (
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setTab('map')}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-glacier hover:underline dark:text-sky-300"
+                    onClick={() => setOnlyWithPhotos((v) => !v)}
+                    className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium ${
+                      onlyWithPhotos
+                        ? 'border-pine bg-pine text-white dark:border-emerald-700 dark:bg-emerald-700'
+                        : 'border-stone bg-parchment text-ink-muted hover:text-ink dark:border-night-border dark:bg-night-elevated'
+                    }`}
                   >
-                    <MapIcon className="h-3.5 w-3.5" />
-                    Voir sur ma carte ({geoCount})
+                    <Camera className="h-3.5 w-3.5" />
+                    Album photos
                   </button>
-                )}
+                  {geoCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setTab('map')}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-glacier hover:underline dark:text-sky-300"
+                    >
+                      <MapIcon className="h-3.5 w-3.5" />
+                      Carte ({geoCount})
+                    </button>
+                  )}
+                </div>
               </div>
               {state.sightings.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-stone-deep p-10 text-center text-sm text-ink-muted dark:border-night-border dark:text-night-muted">
                   Votre carnet est encore vierge. Consignez votre première observation à gauche ou
-                  directement depuis la fiche d’une espèce !
+                  directement depuis la fiche d’une espèce.
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {state.sightings.map((s) => {
+                  {(onlyWithPhotos ? state.sightings.filter((s) => Boolean(s.photoUrl)) : state.sightings).map((s) => {
                     const b = byId.get(s.birdId);
                     return (
                       <div
                         key={s.id}
                         className="flex items-center justify-between gap-3 rounded-xl border border-stone bg-parchment/60 px-4 py-3 text-xs dark:border-night-border dark:bg-night-elevated"
                       >
+                        {s.photoUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setLightboxPhoto(s.photoUrl || null)}
+                            className="h-12 w-14 shrink-0 overflow-hidden rounded-md border border-stone/80"
+                          >
+                            <img src={s.photoUrl} alt={b?.frenchName || s.birdId} className="h-full w-full object-cover" />
+                          </button>
+                        )}
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono font-semibold text-pine dark:text-emerald-400">
@@ -860,6 +1061,9 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
           </Suspense>
         </div>
       )}
+
+      {/* 2b. ÉCUSSONS DE PARCS NATIONAUX */}
+      {tab === 'crests' && <ParkBadgesPanel birds={birds} byId={byId} />}
 
       {/* 3. TRACES SVG, CLÉS & ANATOMIE */}
       {tab === 'anatomy' && (
@@ -1084,6 +1288,27 @@ export const GuideAndLogbookView: React.FC<GuideAndLogbookViewProps> = ({
               })}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Photo lightbox */}
+      {lightboxPhoto && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setLightboxPhoto(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxPhoto(null)}
+            className="absolute top-4 right-4 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={lightboxPhoto}
+            alt="Photo d'observation"
+            className="max-h-[90vh] max-w-[92vw] rounded-lg object-contain shadow-2xl"
+          />
         </div>
       )}
     </div>

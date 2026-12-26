@@ -1,0 +1,226 @@
+export type PlumageCategory = 'dimorphisme' | 'juvenile' | 'hiver';
+
+export interface TrickyPlumageEntry {
+  id: string;
+  speciesId: string;
+  category: PlumageCategory;
+  morphTitle: string;
+  adultStandard: string;
+  trickyTraits: string[];
+  quizScenario: string;
+  keyRule: string;
+  distractorIds: string[];
+}
+
+export const TRICKY_PLUMAGES: TrickyPlumageEntry[] = [
+  {
+    id: 'lagopede-hiver',
+    speciesId: 'lagopede-alpin',
+    category: 'hiver',
+    morphTitle: 'Plumage d’hiver blanc pur (vs plumage d’été brun-gris)',
+    adultStandard: 'En été, plumage brun-gris finement barré très mimétique dans les éboulis.',
+    trickyTraits: [
+      'En hiver, corps entièrement blanc neige mais rectrices (queue) toujours NOIRES.',
+      'Le mâle garde un trait noir épais entre le bec et l’œil (les lores) et un sourcil rouge vif.',
+      'Pattes emplumées jusqu’aux ongles formant des raquettes anti-enfoncement.',
+    ],
+    quizScenario: 'En janvier à 2 600 m, oiseau rond tout blanc qui s’envole en montrant une queue noire bordée de blanc.',
+    keyRule: 'Queue noire en vol + pattes emplumées = Lagopède alpin (unique gallinacé blanc d’hiver dans les Alpes).',
+    distractorIds: ['perdrix-bartavelle', 'tetras-lyre', 'niverolle-alpine'],
+  },
+  {
+    id: 'tetras-lyre-poule',
+    speciesId: 'tetras-lyre',
+    category: 'dimorphisme',
+    morphTitle: 'Poule (femelle) brune barrée (vs coq noir à queue en lyre)',
+    adultStandard: 'Le mâle est noir bleuté avec sous-caudales blanches éclatantes et queue recourbée en lyre.',
+    trickyTraits: [
+      'La femelle est brun roussâtre finement barrée de noir, très discrète au sol.',
+      'Sa queue est légèrement fourchue (jamais en lyre), sans sous-caudales blanc pur.',
+      'Barre alaire blanche étroite visible lorsqu’elle décolle brusquement des rhododendrons.',
+    ],
+    quizScenario: 'En juillet dans les landes à rhododendrons (1 900 m), gros oiseau brun barré à queue peu échancrée.',
+    keyRule: 'Femelle nettement barrée rousse et plus petite que le coq ; queue faiblement échancrée en vol.',
+    distractorIds: ['lagopede-alpin', 'perdrix-bartavelle', 'faisan-de-colchide'],
+  },
+  {
+    id: 'rougegorge-juv',
+    speciesId: 'rougegorge-familier',
+    category: 'juvenile',
+    morphTitle: 'Juvénile entièrement moucheté brun-doré (SANS gorge rouge)',
+    adultStandard: 'L’adulte arbore un large plastron orange vif bordé de gris.',
+    trickyTraits: [
+      'Le jeune sorti du nid est brun chaud tacheté de chamois sur tout le dos et la poitrine.',
+      'Aucune trace d’orange avant la première mue post-juvénile (août-septembre).',
+      'Garde la silhouette rondelette, les grands yeux noirs expressifs et la posture dressée.',
+    ],
+    quizScenario: 'En juin dans un jardin ombragé, petit passereau rond entièrement moucheté brun-doré sans poitrine orange.',
+    keyRule: 'Silhouette, grands yeux noirs et attitude d’un Rougegorge, mais costume moucheté de jeune.',
+    distractorIds: ['merle-noir', 'rossignol-philomele', 'accenteur-mouchet'],
+  },
+  {
+    id: 'mouette-rieuse-hiver',
+    speciesId: 'mouette-rieuse',
+    category: 'hiver',
+    morphTitle: 'Plumage d’hiver : tête blanche avec simple tache noire à l’oreille',
+    adultStandard: 'En été (nuptial), capuchon brun chocolat couvrant toute la tête.',
+    trickyTraits: [
+      'En hiver, la tête devient presque toute blanche avec une petite tache sombre en arrière de l’œil.',
+      'Le bec et les pattes restent rouge vif (plus ternes chez les jeunes).',
+      'En vol, large triangle blanc caractéristique sur le bord d’attaque des ailes.',
+    ],
+    quizScenario: 'En décembre sur un lac alpin, petite mouette à tête blanche portant un seul point noir sur la joue.',
+    keyRule: 'Tache auriculaire noire isolée + bord d’aile blanc éclatant = Mouette rieuse en hiver.',
+    distractorIds: ['goeland-leucophee', 'mouette-melanocephale', 'sterne-pierregarin'],
+  },
+  {
+    id: 'fauvette-tn-femelle',
+    speciesId: 'fauvette-a-tete-noire',
+    category: 'dimorphisme',
+    morphTitle: 'Femelle & jeune à calotte ROUSSE (vs mâle à calotte noire)',
+    adultStandard: 'Le mâle porte une calotte noir franc très nette.',
+    trickyTraits: [
+      'La femelle et les juvéniles ont une calotte brun-roux cannelle très élégante.',
+      'Le reste du corps reste gris-olive uni, sans motif marqué sur les ailes.',
+      'Même chant flûté puissant et mêmes mouvements vifs dans les buissons.',
+    ],
+    quizScenario: 'Dans une haie fleurie, fauvette grise unie portant une petite calotte brun-roux nette.',
+    keyRule: 'Seule fauvette de France à calotte brun-roux nette = femelle (ou jeune) de Fauvette à tête noire.',
+    distractorIds: ['fauvette-des-jardins', 'pouillot-veloce', 'mesange-nonnette'],
+  },
+  {
+    id: 'pinson-femelle',
+    speciesId: 'pinson-des-arbres',
+    category: 'dimorphisme',
+    morphTitle: 'Femelle gris-verdâtre terne (vs mâle rose-brique et bleu-gris)',
+    adultStandard: 'Le mâle nuptial est rose vineux dessous avec la calotte gris-bleu.',
+    trickyTraits: [
+      'La femelle est brun-olive très sobre, pouvant sembler anonyme posée au sol.',
+      'Repère absolu : deux larges barres alaires blanches et le croupion verdâtre.',
+      'Rectrices externes blanches bien visibles dès l’envol.',
+    ],
+    quizScenario: 'Sous une mangeoire, petit oiseau brun-olive sobre mais orné de deux fortes barres alaires blanches.',
+    keyRule: 'Double barre alaire blanche éclatante + bords de queue blancs = Pinson des arbres femelle.',
+    distractorIds: ['moineau-domestique', 'verdier-d-europe', 'linotte-melodieuse'],
+  },
+  {
+    id: 'bouvreuil-femelle',
+    speciesId: 'bouvreuil-pivoine',
+    category: 'dimorphisme',
+    morphTitle: 'Femelle beige-rosé terne (vs mâle poitrine rouge carmin)',
+    adultStandard: 'Le mâle a une poitrine rouge-rosé spectaculaire.',
+    trickyTraits: [
+      'La femelle porte une poitrine gris-beige sobre mais conserve la calotte noire lustrée.',
+      'Croupion blanc pur éclatant en vol, identique chez les deux sexes.',
+      'Bec très court, épais et noir, et cri doux flûté « diu ».',
+    ],
+    quizScenario: 'En lisière de forêt, oiseau trapu à calotte noire, poitrine beige-gris et croupion blanc pur en vol.',
+    keyRule: 'Croupion blanc + calotte noire + gros bec court = Bouvreuil pivoine (femelle si poitrine beige).',
+    distractorIds: ['pinson-des-arbres', 'grosbec-casse-noyaux', 'mesange-charbonniere'],
+  },
+  {
+    id: 'merle-plastron-femelle',
+    speciesId: 'merle-a-plastron',
+    category: 'dimorphisme',
+    morphTitle: 'Femelle & jeune au plastron gris-brun écailleux (discret)',
+    adultStandard: 'Le mâle alpin est noir avec un large croissant blanc éclatant sur la poitrine.',
+    trickyTraits: [
+      'La femelle est brun sombre à plumage écaillé de liserés pâles.',
+      'Le croissant pectoral est terne, blanc cassé ou beige-gris (parfois très faible chez les jeunes).',
+      'En vol, les ailes paraissent plus pâles/argentées que celles du Merle noir.',
+    ],
+    quizScenario: 'À 1 800 m dans une prairie à mélèzes, merle brun foncé aux flancs écaillés avec un léger collier pâle.',
+    keyRule: 'Altitude subalpine + aspect écaillé + reflets argentés sur les ailes en vol = Merle à plastron.',
+    distractorIds: ['merle-noir', 'grive-draine', 'grive-litorne'],
+  },
+  {
+    id: 'chardonneret-juv',
+    speciesId: 'chardonneret-elegant',
+    category: 'juvenile',
+    morphTitle: 'Juvénile à tête gris-beige striée (SANS masque rouge)',
+    adultStandard: 'L’adulte se reconnaît immédiatement à sa face rouge, blanche et noire.',
+    trickyTraits: [
+      'Le jeune n’a ni rouge ni noir sur la tête : tête et poitrine beige finement striées.',
+      'Conserve en revanche la large bande jaune d’or vive sur les ailes noires.',
+      'En groupe familial d’été, les jeunes accompagnent souvent les adultes sur les chardons.',
+    ],
+    quizScenario: 'En août sur un massif de chardons, oiseau beige strié sans masque rouge mais aux ailes noires rayées de jaune vif.',
+    keyRule: 'Même sans tête rouge, la bande alaire jaune d’or large est diagnostique du Chardonneret.',
+    distractorIds: ['tarin-des-aulnes', 'verdier-d-europe', 'serin-cini'],
+  },
+  {
+    id: 'colvert-eclipse',
+    speciesId: 'canard-colvert',
+    category: 'hiver',
+    morphTitle: 'Femelle & mâle en éclipse d’été (bruns striés sans tête verte)',
+    adultStandard: 'En hiver et au printemps, le mâle a la tête vert émeraude et la poitrine brune.',
+    trickyTraits: [
+      'De juin à septembre, le mâle mue en plumage « éclipse » brun ressemblant à la femelle.',
+      'Seul son bec reste jaune-vert uni (bec orange taché de sombre chez la femelle).',
+      'Le miroir alaire bleu-violet bordé de blanc reste visible toute l’année.',
+    ],
+    quizScenario: 'En juillet sur un lac, canard entièrement brun strié avec un bec jaune-vert uni sans tache noire.',
+    keyRule: 'Bec jaune uni en été sur un canard brun = mâle de Colvert en mue d’éclipse.',
+    distractorIds: ['canard-chipeau', 'sarcelle-d-hiver', 'canard-souchet'],
+  },
+  {
+    id: 'harle-bievre-femelle',
+    speciesId: 'harle-bievre',
+    category: 'dimorphisme',
+    morphTitle: 'Femelle & juvénile à tête brun-roux ébouriffée',
+    adultStandard: 'Le mâle a la tête vert foncé lustrée et le corps blanc-saumon.',
+    trickyTraits: [
+      'La femelle porte une nette tête brun-roux terminée par une petite huppe arrière.',
+      'Limite très franche entre la gorge blanche et la tête rousse.',
+      'Long bec rouge effilé à pointe crochue pour saisir les poissons.',
+    ],
+    quizScenario: 'En hiver sur le lac d’Annecy, grand canard plongeur gris à tête rousse coiffée et long bec rouge.',
+    keyRule: 'Limite franche gorge blanche / tête rousse + bec rouge long et fin = Harle bièvre femelle.',
+    distractorIds: ['grebe-huppe', 'fuligule-morillon', 'harle-huppe'],
+  },
+  {
+    id: 'niverolle-hiver',
+    speciesId: 'niverolle-alpine',
+    category: 'hiver',
+    morphTitle: 'Plumage d’hiver : bec jaune et tête gris-brun (vs bec noir d’été)',
+    adultStandard: 'En été (reproduction), bec noir profond et bavette noire bien contrastée.',
+    trickyTraits: [
+      'En hiver, son bec devient jaune terne à pointe sombre et la gorge est moins noire.',
+      'Se rassemble parfois en troupes autour des cols et stations de ski.',
+      'En vol, les immenses plages blanches des ailes et de la queue restent impossibles à confondre.',
+    ],
+    quizScenario: 'En février près d’un refuge à 2 400 m, passereau gris au bec jaune qui dévoile de grandes ailes blanches en vol.',
+    keyRule: 'Bec jaune l’hiver, noir l’été ; panneaux alaires blancs massifs en toute saison.',
+    distractorIds: ['lagopede-alpin', 'pinson-du-nord', 'accenteur-alpin'],
+  },
+  {
+    id: 'lievre-var-hiver',
+    speciesId: 'lievre-variable',
+    category: 'hiver',
+    morphTitle: 'Mue hivernale blanche (oreilles courtes à pointe noire)',
+    adultStandard: 'En été, pelage brun-gris plus court que celui du Lièvre d’Europe.',
+    trickyTraits: [
+      'En hiver, pelage blanc pur épais sauf l’extrémité des oreilles qui reste noire.',
+      'Oreilles plus courtes que la longueur de la tête (critère clé vs Lièvre d’Europe).',
+      'Mue progressive en automne et au printemps donnant un pelage pie tacheté.',
+    ],
+    quizScenario: 'Au printemps à 2 100 m, lièvre pie blanc et brun-gris aux oreilles assez courtes terminées de noir.',
+    keyRule: 'Oreilles plus courtes que la tête + bout noir + altitude > 1 300 m = Lièvre variable.',
+    distractorIds: ['lievre-d-europe', 'lapin-de-garenne', 'hermine'],
+  },
+  {
+    id: 'hermine-hiver',
+    speciesId: 'hermine',
+    category: 'hiver',
+    morphTitle: 'Hermine blanche d’hiver à pinceau de queue noir',
+    adultStandard: 'En été, pelage brun dessus et ventre blanc-crème nettement séparés.',
+    trickyTraits: [
+      'Blanchit intégralement dès l’automne en montagne, mais le bout de la queue reste NOIR toute l’année.',
+      'Ce contraste sert de leurre visuel face aux rapaces (qui frappent la pointe noire).',
+      'Contrairement à la Belette, l’Hermine est un peu plus grande et garde toujours ce pinceau noir.',
+    ],
+    quizScenario: 'En janvier sur un talus enneigé, petit mustélidé agile tout blanc portant une pointe de queue noire.',
+    keyRule: 'Queue à extrémité noire en toute saison = signature absolue de l’Hermine (absente chez la Belette).',
+    distractorIds: ['belette-d-europe', 'fouine', 'martre-des-pins'],
+  },
+];

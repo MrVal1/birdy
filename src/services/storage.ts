@@ -14,6 +14,11 @@ export const DEFAULT_USER_STATE: UserState = {
     bestStreak: 0,
   },
   darkMode: false,
+  confusions: {},
+  handsFreeCompleted: 0,
+  tracksQuizPassed: 0,
+  duelCorrectCount: 0,
+  dailyQuizDoneDate: null,
 };
 
 export function createEmptyProgress(): SpeciesProgress {
@@ -47,6 +52,11 @@ export function loadUserState(): UserState {
         bestStreak: parsed.quizStats?.bestStreak || 0,
       },
       darkMode: Boolean(parsed.darkMode),
+      confusions: parsed.confusions && typeof parsed.confusions === 'object' ? parsed.confusions : {},
+      handsFreeCompleted: typeof parsed.handsFreeCompleted === 'number' ? parsed.handsFreeCompleted : 0,
+      tracksQuizPassed: typeof parsed.tracksQuizPassed === 'number' ? parsed.tracksQuizPassed : 0,
+      duelCorrectCount: typeof parsed.duelCorrectCount === 'number' ? parsed.duelCorrectCount : 0,
+      dailyQuizDoneDate: parsed.dailyQuizDoneDate || null,
     };
   } catch {
     return DEFAULT_USER_STATE;

@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Award,
   BookOpen,
   Check,
+  Feather,
   Flame,
+  GitCompareArrows,
+  Headphones,
   HelpCircle,
   Layers,
   Mountain,
@@ -14,9 +18,11 @@ import {
 } from 'lucide-react';
 import type { AltitudeBeltId, Bird, LearningPath, TaxonomyData } from '../types/bird';
 import { ALTITUDE_BELT_LABELS, DIFFICULTY_META } from '../data/constants';
+import { TRICKY_PLUMAGES, type PlumageCategory, type TrickyPlumageEntry } from '../data/plumageData';
 import { useUserStore } from '../hooks/useUserStore';
 import { BirdImage } from './BirdImage';
 import { AudioPlayer } from './AudioPlayer';
+import { HandsFreeAudioView } from './HandsFreeAudioView';
 
 interface LearnStudioViewProps {
   birds: Bird[];
@@ -24,10 +30,13 @@ interface LearnStudioViewProps {
   taxonomy: TaxonomyData;
   initialBeltQuiz?: AltitudeBeltId | null;
   onClearInitialBeltQuiz?: () => void;
+  initialCustomQuiz?: { ids: string[]; label: string } | null;
+  onClearInitialCustomQuiz?: () => void;
+  onJumpToCompare?: (ids: string[]) => void;
 }
 
-type LearnTab = 'paths' | 'flashcards' | 'quiz';
-type QuizMode = 'photo' | 'silhouette' | 'clue' | 'alpine' | 'audio' | 'duel';
+type LearnTab = 'paths' | 'plumages' | 'flashcards' | 'quiz' | 'handsfree';
+type QuizMode = 'photo' | 'silhouette' | 'plumage' | 'clue' | 'alpine' | 'audio' | 'duel';
 type FlashMode = 'photo_to_name' | 'name_to_marks' | 'audio_to_name';
 
 interface QuizQuestion {
@@ -38,6 +47,7 @@ interface QuizQuestion {
   correctLabel?: string;
   optionLabels?: string[];
   correctIdx: number;
+  plumageEntry?: TrickyPlumageEntry;
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -55,18 +65,27 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
   taxonomy,
   initialBeltQuiz,
   onClearInitialBeltQuiz,
+  initialCustomQuiz,
+  onClearInitialCustomQuiz,
+  onJumpToCompare,
 }) => {
   const {
     state,
     getProgress,
     reviewCard,
     recordQuizResult,
+    recordConfusion,
+    recordActivityStat,
     openBirdDetail,
     dueCount,
     masteredCount,
+    nemesisIds,
+    topConfusionPairs,
   } = useUserStore();
 
   const [tab, setTab] = useState<LearnTab>('paths');
+  const [plumageFilter, setPlumageFilter] = useState<'all' | PlumageCategory>('all');
+  const [customDeck, setCustomDeck] = useState<{ ids: string[]; label: string } | null>(null);
 
   // Flashcards state
   const [deckKey, setDeckKey] = useState<string>('path:oiseaux_alpes');
@@ -123,6 +142,13 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
     }
     if (key === 'favorites') {
       return birds.filter((b) => getProgress(b.id).favorite);
+    }
+    if (key === 'nemesis') {
+      const list = nemesisIds.map((id) => byId.get(id)).filter((b): b is Bird => Boolean(b));
+      return list.length > 0 ? list : birds.filter((b) => b.isCurated).slice(0, 12);
+    }
+    if (key === 'custom:briefing' && customDeck) {
+      return customDeck.ids.map((id) => byId.get(id)).filter((b): b is Bird => Boolean(b));
     }
     if (key === 'due') {
       const now = Date.now();
@@ -209,6 +235,43 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
       pool = birds.filter((b) => b.isCurated);
     }
 
+    if (mode === 'plumage') {
+      const entries = shuffle(TRICKY_PLUMAGES).slice(0, Math.min(length, TRICKY_PLUMAGES.length));
+      const questions: QuizQuestion[] = [];
+      for (const entry of entries) {
+        const target = byId.get(entry.speciesId);
+        if (!target) continue;
+        const distractors = entry.distractorIds
+          .map((id) => byId.get(id))
+          .filter((b): b is Bird => Boolean(b) && b!.id !== target.id)
+          .slice(0, 3);
+        while (distractors.length < 3) {
+          const cand = birds.find(
+            (b) => b.animalClass === target.animalClass && b.id !== target.id && !distractors.some((d) => d.id === b.id)
+          );
+          if (!cand) break;
+          distractors.push(cand);
+        }
+        const options = shuffle([target, ...distractors]);
+        questions.push({
+          target,
+          options,
+          prompt: `Plumage / morphologie difficile : ${entry.morphTitle}`,
+          mode: 'plumage',
+          correctIdx: options.findIndex((o) => o.id === target.id),
+          plumageEntry: entry,
+        });
+      }
+      setQuizQuestions(questions);
+      setQIdx(0);
+      setSelectedOpt(null);
+      setScore(0);
+      setStreak(0);
+      setBestSessionStreak(0);
+      setQuizFinished(false);
+      return;
+    }
+
   const targets = shuffle(pool).slice(0, Math.min(length, pool.length));
     const questions: QuizQuestion[] = targets.map((target) => {
       if (mode === 'alpine') {
@@ -284,6 +347,46 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
     setQuizFinished(false);
   };
 
+  // Handle jump from Briefing Rando Alpes
+  useEffect(() => {
+    if (initialCustomQuiz && initialCustomQuiz.ids.length >= 4) {
+      setCustomDeck(initialCustomQuiz);
+      setTab('quiz');
+      setQuizMode('photo');
+      setQuizDeckKey('custom:briefing');
+      const customPool = initialCustomQuiz.ids
+        .map((id) => byId.get(id))
+        .filter((b): b is Bird => Boolean(b));
+      const targets = shuffle(customPool).slice(0, Math.min(10, customPool.length));
+      const qs: QuizQuestion[] = targets.map((target) => {
+        const distractors = shuffle(
+          customPool.filter((b) => b.id !== target.id && b.animalClass === target.animalClass)
+        ).slice(0, 3);
+        while (distractors.length < 3) {
+          const fb = customPool.find((b) => b.id !== target.id && !distractors.some((d) => d.id === b.id));
+          if (!fb) break;
+          distractors.push(fb);
+        }
+        const options = shuffle([target, ...distractors]);
+        return {
+          target,
+          options,
+          prompt: `${initialCustomQuiz.label} — quelle est cette espèce ?`,
+          mode: 'photo',
+          correctIdx: options.findIndex((o) => o.id === target.id),
+        };
+      });
+      setQuizQuestions(qs);
+      setQIdx(0);
+      setSelectedOpt(null);
+      setScore(0);
+      setStreak(0);
+      setBestSessionStreak(0);
+      setQuizFinished(false);
+      onClearInitialCustomQuiz?.();
+    }
+  }, [initialCustomQuiz, byId, onClearInitialCustomQuiz]);
+
   const handleSelectOption = (idx: number) => {
     if (selectedOpt !== null || !quizQuestions) return;
     setSelectedOpt(idx);
@@ -297,9 +400,16 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
         return next;
       });
       reviewCard(q.target.id, 2);
+      if (q.mode === 'duel' || q.mode === 'plumage') {
+        recordActivityStat('duelCorrect', 1);
+      }
     } else {
       setStreak(0);
       reviewCard(q.target.id, 0);
+      const pickedBird = q.options[idx];
+      if (q.mode !== 'alpine' && pickedBird && pickedBird.id !== q.target.id) {
+        recordConfusion(q.target.id, pickedBird.id);
+      }
     }
   };
 
@@ -366,8 +476,10 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
         <div className="mt-5 flex flex-wrap gap-1.5">
           {[
             { id: 'paths' as LearnTab, label: `Parcours (${taxonomy.learningPaths.length})`, icon: Layers },
+            { id: 'plumages' as LearnTab, label: `Plumages difficiles (${TRICKY_PLUMAGES.length})`, icon: Feather },
             { id: 'flashcards' as LearnTab, label: `Cartes SM-2${dueCount ? ` (${dueCount})` : ''}`, icon: BookOpen },
             { id: 'quiz' as LearnTab, label: 'Quiz multi-modes', icon: HelpCircle },
+            { id: 'handsfree' as LearnTab, label: 'Audio mains-libres', icon: Headphones },
           ].map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
@@ -392,7 +504,69 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
 
       {/* 1. PARCOURS GUIDÉS */}
       {tab === 'paths' && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="space-y-6">
+          {/* Mes bêtes noires — tracker de confusions personnelles */}
+          {topConfusionPairs.length > 0 && (
+            <section className="rounded-xl border border-[#8a5422]/35 bg-ochre-soft/50 p-4 dark:border-amber-800/50 dark:bg-amber-950/25">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-[#8a5422] dark:text-amber-300" />
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-ink dark:text-night-ink">
+                      Mes bêtes noires ({nemesisIds.length} espèces à consolider)
+                    </h2>
+                    <p className="text-xs text-ink-muted dark:text-night-muted">
+                      Paires confondues lors de vos derniers quiz — révisables en 1 clic.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeckKey('nemesis');
+                    setDeckIndex(0);
+                    setFlipped(false);
+                    setTab('flashcards');
+                  }}
+                  className="rounded-lg bg-[#8a5422] px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+                >
+                  Réviser mes bêtes noires
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {topConfusionPairs.slice(0, 6).map((pair) => {
+                  const a = byId.get(pair.targetId);
+                  const b = byId.get(pair.wrongId);
+                  if (!a || !b) return null;
+                  return (
+                    <div
+                      key={`${pair.targetId}-${pair.wrongId}`}
+                      className="inline-flex items-center gap-2 rounded-lg border border-stone bg-card px-2.5 py-1.5 text-xs dark:border-night-border dark:bg-night-card"
+                    >
+                      <span className="font-medium text-ink dark:text-night-ink">{a.frenchName}</span>
+                      <span className="text-ink-muted">↔</span>
+                      <span className="text-ink-muted dark:text-night-muted">{b.frenchName}</span>
+                      <span className="font-mono text-[10px] text-[#8a5422] dark:text-amber-300">
+                        ×{pair.count}
+                      </span>
+                      {onJumpToCompare && (
+                        <button
+                          type="button"
+                          onClick={() => onJumpToCompare([a.id, b.id])}
+                          title="Comparer côte à côte"
+                          className="text-pine hover:opacity-75 dark:text-emerald-400"
+                        >
+                          <GitCompareArrows className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {taxonomy.learningPaths.map((p) => {
             const total = p.birdIds.length;
             const done = p.birdIds.filter((id) => getProgress(id).mastered).length;
@@ -468,6 +642,105 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
               </div>
             );
           })}
+          </div>
+        </div>
+      )}
+
+      {/* 1b. PLUMAGES DIFFICILES (Mâle / Femelle / Juvénile / Hiver) */}
+      {tab === 'plumages' && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone pb-3 dark:border-night-border">
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { id: 'all' as const, label: `Tous (${TRICKY_PLUMAGES.length})` },
+                { id: 'dimorphisme' as const, label: 'Dimorphisme Mâle / Femelle' },
+                { id: 'juvenile' as const, label: 'Juvéniles' },
+                { id: 'hiver' as const, label: 'Mues d’hiver & éclipse' },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setPlumageFilter(f.id)}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    plumageFilter === f.id
+                      ? 'border-pine bg-pine text-white dark:border-emerald-700 dark:bg-emerald-700'
+                      : 'border-stone bg-card text-ink-muted hover:text-ink dark:border-night-border dark:bg-night-card dark:text-night-muted'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setQuizMode('plumage');
+                setTab('quiz');
+                generateQuiz('alps_specialists', 'plumage', 10);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-pine px-3.5 py-2 text-xs font-medium text-white hover:bg-pine-dark dark:bg-emerald-700"
+            >
+              <Play className="h-3.5 w-3.5" />
+              Quiz Femelles &amp; Hivernaux
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {TRICKY_PLUMAGES.filter((e) => plumageFilter === 'all' || e.category === plumageFilter).map((entry) => {
+              const bird = byId.get(entry.speciesId);
+              if (!bird) return null;
+              return (
+                <article
+                  key={entry.id}
+                  className="flex flex-col rounded-xl border border-stone bg-card p-4 dark:border-night-border dark:bg-night-card"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <button
+                      type="button"
+                      onClick={() => openBirdDetail(bird.id)}
+                      className="h-20 w-24 shrink-0 overflow-hidden rounded-lg border border-stone/70 dark:border-night-border"
+                    >
+                      <BirdImage bird={bird} className="h-full w-full" />
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <span className="rounded bg-stone/70 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-muted dark:bg-night-elevated dark:text-night-muted">
+                        {entry.category === 'dimorphisme'
+                          ? 'Dimorphisme M/F'
+                          : entry.category === 'juvenile'
+                          ? 'Juvénile'
+                          : 'Plumage d’hiver'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openBirdDetail(bird.id)}
+                        className="mt-1 block text-left font-display text-lg font-semibold text-ink hover:text-pine dark:text-night-ink"
+                      >
+                        {bird.frenchName}
+                      </button>
+                      <p className="text-xs font-medium text-pine dark:text-emerald-400">
+                        {entry.morphTitle}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-2.5 text-xs text-ink-muted dark:text-night-muted">
+                    <strong className="text-ink dark:text-night-ink">Référence adulte :</strong>{' '}
+                    {entry.adultStandard}
+                  </p>
+                  <ul className="mt-2 space-y-1 text-xs text-ink/90 dark:text-night-ink/90">
+                    {entry.trickyTraits.map((t, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-pine dark:bg-emerald-400" />
+                        <span>{t}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto pt-3 text-[11px] font-medium text-[#6d451d] dark:text-amber-200">
+                    Règle clé : {entry.keyRule}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -486,6 +759,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
               className="rounded-xl border border-stone bg-parchment px-3 py-2 text-xs font-semibold text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
             >
               <option value="due">À réviser aujourd’hui ({dueCount})</option>
+              <option value="nemesis">Mes bêtes noires ({nemesisIds.length})</option>
               <option value="alps_specialists">Toute la faune alpine &amp; montagne</option>
               <option value="class:mammifere">Mammifères de France &amp; Alpes</option>
               <option value="class:reptile">Reptiles de France</option>
@@ -713,6 +987,7 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                   >
                     <option value="photo">Photo → Identifier l’espèce</option>
                     <option value="silhouette">Contre-jour / Silhouette en vol</option>
+                    <option value="plumage">Femelles, Juvéniles &amp; Hivernaux</option>
                     <option value="clue">Indices &amp; description → Espèce</option>
                     <option value="alpine">Étage altitudinal des Alpes</option>
                     <option value="duel">Duel de sosies (ne pas confondre)</option>
@@ -730,6 +1005,10 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                     className="w-full rounded-xl border border-stone bg-parchment px-3 py-2.5 text-sm font-medium text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
                   >
                     <option value="alps_specialists">Toute la faune alpine &amp; montagne</option>
+                    <option value="nemesis">Mes bêtes noires ({nemesisIds.length})</option>
+                    {customDeck && (
+                      <option value="custom:briefing">Sortie : {customDeck.label}</option>
+                    )}
                     <option value="class:mammifere">Mammifères de France &amp; Alpes</option>
                     <option value="class:reptile">Reptiles de France</option>
                     <option value="class:amphibien">Amphibiens de France</option>
@@ -840,6 +1119,23 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
                       )}
                     </div>
                   )}
+                  {q.mode === 'plumage' && q.plumageEntry && (
+                    <div className="rounded-xl border border-stone bg-[#f2efe8] p-5 text-sm leading-relaxed text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink">
+                      <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-pine dark:text-emerald-400">
+                        {q.plumageEntry.category === 'dimorphisme'
+                          ? 'Dimorphisme Mâle / Femelle'
+                          : q.plumageEntry.category === 'juvenile'
+                          ? 'Plumage juvénile'
+                          : 'Plumage d’hiver / éclipse'}
+                      </div>
+                      <p className="font-medium">{q.plumageEntry.quizScenario}</p>
+                      {selectedOpt !== null && (
+                        <p className="mt-2 border-t border-stone pt-2 text-xs text-ink-muted dark:border-night-border dark:text-night-muted">
+                          {q.plumageEntry.keyRule}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   {q.mode === 'clue' && (
                     <div className="rounded-2xl border border-pine/25 bg-pine-soft/50 p-5 text-sm leading-relaxed text-ink dark:border-emerald-800/40 dark:bg-emerald-950/30 dark:text-night-ink">
                       {q.target.fieldMarks.length > 0 ? (
@@ -929,6 +1225,11 @@ export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
             })()
           )}
         </div>
+      )}
+
+      {/* 4. AUDIO MAINS-LIBRES */}
+      {tab === 'handsfree' && (
+        <HandsFreeAudioView birds={birds} byId={byId} taxonomy={taxonomy} />
       )}
     </div>
   );

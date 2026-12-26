@@ -488,7 +488,7 @@ interface QuizQuestion {
 }
 
 export const TracksGuide: React.FC<TracksGuideProps> = ({ birds }) => {
-  const { openBirdDetail } = useUserStore();
+  const { openBirdDetail, recordActivityStat } = useUserStore();
   const [subMode, setSubMode] = useState<'catalog' | 'compare' | 'quiz'>('catalog');
   const [cat, setCat] = useState<'all' | TrackCategory>('all');
   const [clawFilter, setClawFilter] = useState<'all' | ClawType>('all');
@@ -897,6 +897,7 @@ export const TracksGuide: React.FC<TracksGuideProps> = ({ birds }) => {
                       type="button"
                       onClick={() => {
                         if (qIdx + 1 >= quizList.length) {
+                          recordActivityStat('tracksQuiz', score);
                           setFinished(true);
                         } else {
                           setQIdx((i) => i + 1);

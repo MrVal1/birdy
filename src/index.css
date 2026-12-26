@@ -82,3 +82,34 @@
 .dark .leaflet-container {
   background: #14201c;
 }
+
+/* Fiche-mémo imprimable de poche (Briefing Rando Alpes) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111815 !important;
+    font-size: 10px !important;
+  }
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .print-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .print-sheet {
+    break-inside: avoid;
+  }
+}

@@ -291,6 +291,8 @@ export interface FieldSighting {
   lng?: number | null;
   count: number;
   notes: string;
+  photoUrl?: string | null;
+  photoId?: string | null;
 }
 
 export interface QuizStats {
@@ -308,9 +310,14 @@ export interface UserState {
   quizStats: QuizStats;
   darkMode: boolean;
   updatedAt?: number;
+  confusions?: Record<string, Record<string, number>>;
+  handsFreeCompleted?: number;
+  tracksQuizPassed?: number;
+  duelCorrectCount?: number;
+  dailyQuizDoneDate?: string | null;
 }
 
-export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'local_only';
+export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'local_only' | 'pin_required';
 
 export interface WikiSection {
   id: string;
