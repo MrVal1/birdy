@@ -1,0 +1,879 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Award,
+  BookOpen,
+  Check,
+  Flame,
+  GraduationCap,
+  HelpCircle,
+  Layers,
+  Mountain,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Volume2,
+  X,
+} from 'lucide-react';
+import type { AltitudeBeltId, Bird, LearningPath, TaxonomyData } from '../types/bird';
+import { ALTITUDE_BELT_LABELS, DIFFICULTY_META } from '../data/constants';
+import { useUserStore } from '../hooks/useUserStore';
+import { BirdImage } from './BirdImage';
+import { AudioPlayer } from './AudioPlayer';
+
+interface LearnStudioViewProps {
+  birds: Bird[];
+  byId: Map<string, Bird>;
+  taxonomy: TaxonomyData;
+  initialBeltQuiz?: AltitudeBeltId | null;
+  onClearInitialBeltQuiz?: () => void;
+}
+
+type LearnTab = 'paths' | 'flashcards' | 'quiz';
+type QuizMode = 'photo' | 'clue' | 'alpine' | 'audio' | 'duel';
+type FlashMode = 'photo_to_name' | 'name_to_marks' | 'audio_to_name';
+
+interface QuizQuestion {
+  target: Bird;
+  options: Bird[];
+  prompt: string;
+  mode: QuizMode;
+  correctLabel?: string;
+  optionLabels?: string[];
+  correctIdx: number;
+}
+
+function shuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export const LearnStudioView: React.FC<LearnStudioViewProps> = ({
+  birds,
+  byId,
+  taxonomy,
+  initialBeltQuiz,
+  onClearInitialBeltQuiz,
+}) => {
+  const {
+    state,
+    getProgress,
+    reviewCard,
+    recordQuizResult,
+    openBirdDetail,
+    dueCount,
+    masteredCount,
+  } = useUserStore();
+
+  const [tab, setTab] = useState<LearnTab>('paths');
+
+  // Flashcards state
+  const [deckKey, setDeckKey] = useState<string>('path:oiseaux_alpes');
+  const [flashMode, setFlashMode] = useState<FlashMode>('photo_to_name');
+  const [deckIndex, setDeckIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+
+  // Quiz state
+  const [quizMode, setQuizMode] = useState<QuizMode>('photo');
+  const [quizDeckKey, setQuizDeckKey] = useState<string>('alps_specialists');
+  const [quizLength, setQuizLength] = useState<10 | 20>(10);
+  const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[] | null>(null);
+  const [qIdx, setQIdx] = useState(0);
+  const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [bestSessionStreak, setBestSessionStreak] = useState(0);
+  const [quizFinished, setQuizFinished] = useState(false);
+
+  // Handle jump from Alpine transect quiz button
+  useEffect(() => {
+    if (initialBeltQuiz) {
+      setTab('quiz');
+      setQuizMode('photo');
+      setQuizDeckKey(`belt:${initialBeltQuiz}`);
+      onClearInitialBeltQuiz?.();
+    }
+  }, [initialBeltQuiz, onClearInitialBeltQuiz]);
+
+  const resolveDeck = (key: string): Bird[] => {
+    if (key.startsWith('path:')) {
+      const pid = key.slice(5);
+      const path = taxonomy.learningPaths.find((p) => p.id === pid);
+      if (path) {
+        return path.birdIds.map((id) => byId.get(id)).filter((b): b is Bird => Boolean(b));
+      }
+    }
+    if (key.startsWith('belt:')) {
+      const bid = key.slice(5) as AltitudeBeltId;
+      return birds.filter((b) => b.inAlps && b.altitudeBelts.includes(bid));
+    }
+    if (key === 'alps_specialists') {
+      return birds.filter((b) => b.alpineTier === 'specialiste' || b.alpineTier === 'montagnard');
+    }
+    if (key === 'beginner') {
+      return birds.filter((b) => b.difficulty === 'debutant' && b.isRegular);
+    }
+    if (key === 'curated') {
+      return birds.filter((b) => b.isCurated);
+    }
+    if (key === 'favorites') {
+      return birds.filter((b) => getProgress(b.id).favorite);
+    }
+    if (key === 'due') {
+      const now = Date.now();
+      return birds.filter((b) => {
+        const p = getProgress(b.id);
+        return p.nextReview > 0 && p.nextReview <= now && !p.mastered;
+      });
+    }
+    return birds.filter((b) => b.isRegular && b.photoUrl);
+  };
+
+  const flashDeck = useMemo(() => {
+    const raw = resolveDeck(deckKey).filter((b) =>
+      flashMode === 'audio_to_name' ? Boolean(b.inatId) : true
+    );
+    return raw.length > 0 ? raw : birds.filter((b) => b.isCurated).slice(0, 20);
+  }, [deckKey, flashMode, birds, state.progress]);
+
+  const currentCard = flashDeck[deckIndex % Math.max(1, flashDeck.length)];
+
+  // Space to flip flashcard
+  useEffect(() => {
+    if (tab !== 'flashcards') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') {
+        e.preventDefault();
+        setFlipped((f) => !f);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tab]);
+
+  const handleReview = (quality: 0 | 1 | 2 | 3) => {
+    if (!currentCard) return;
+    reviewCard(currentCard.id, quality);
+    setFlipped(false);
+    setTimeout(() => {
+      setDeckIndex((i) => (i + 1) % flashDeck.length);
+    }, 120);
+  };
+
+  const startPathFlashcards = (p: LearningPath) => {
+    setDeckKey(`path:${p.id}`);
+    setDeckIndex(0);
+    setFlipped(false);
+    setTab('flashcards');
+  };
+
+  const startPathQuiz = (p: LearningPath) => {
+    setQuizDeckKey(`path:${p.id}`);
+    setQuizMode('photo');
+    setTab('quiz');
+    generateQuiz(`path:${p.id}`, 'photo', 10);
+  };
+
+  const generateQuiz = (dKey = quizDeckKey, mode = quizMode, length = quizLength) => {
+    let pool = resolveDeck(dKey);
+    if (mode === 'audio') {
+      pool = pool.filter((b) => Boolean(b.inatId));
+    }
+    if (mode === 'duel') {
+      const duelPool = birds.filter((b) => b.confusions.length > 0);
+      pool = duelPool.length >= 4 ? duelPool : birds.filter((b) => b.isCurated);
+    }
+    if (mode === 'alpine') {
+      pool = birds.filter((b) => b.inAlps && b.isCurated && b.altitudeBelts.length > 0);
+    }
+    if (pool.length < 4) {
+      pool = birds.filter((b) => b.isCurated);
+    }
+
+    const targets = shuffle(pool).slice(0, Math.min(length, pool.length));
+    const questions: QuizQuestion[] = targets.map((target) => {
+      if (mode === 'alpine') {
+        const beltKeys: AltitudeBeltId[] = ['nival', 'alpin', 'subalpin', 'montagnard', 'collineen'];
+        const mainBelt = target.altitudeBelts[target.altitudeBelts.length - 1] || 'montagnard';
+        const optionLabels = beltKeys.map((k) => ALTITUDE_BELT_LABELS[k]);
+        return {
+          target,
+          options: [target],
+          prompt: `Jusqu’à quel étage altitudinal principal peut-on observer « ${target.frenchName} » ?`,
+          mode,
+          optionLabels,
+          correctIdx: beltKeys.indexOf(mainBelt),
+        };
+      }
+
+      // Intelligent distractors: prefer same confusions, then same family, then same order
+      const distractorSet = new Map<string, Bird>();
+      for (const c of target.confusions) {
+        const cb = byId.get(c.id);
+        if (cb && cb.id !== target.id) distractorSet.set(cb.id, cb);
+      }
+      const sameFamily = shuffle(
+        birds.filter((b) => b.family === target.family && b.id !== target.id && b.isRegular)
+      );
+      for (const f of sameFamily) {
+        if (distractorSet.size >= 3) break;
+        distractorSet.set(f.id, f);
+      }
+      const sameOrder = shuffle(
+        birds.filter((b) => b.order === target.order && b.id !== target.id && b.isRegular)
+      );
+      for (const o of sameOrder) {
+        if (distractorSet.size >= 3) break;
+        distractorSet.set(o.id, o);
+      }
+      for (const fallback of shuffle(pool)) {
+        if (distractorSet.size >= 3) break;
+        if (fallback.id !== target.id) distractorSet.set(fallback.id, fallback);
+      }
+
+      const distractors = Array.from(distractorSet.values()).slice(0, 3);
+      const options = shuffle([target, ...distractors]);
+      const correctIdx = options.findIndex((o) => o.id === target.id);
+
+      const prompt =
+        mode === 'clue'
+          ? 'Quelle espèce correspond à cet indice de terrain ?'
+          : mode === 'audio'
+          ? 'Écoutez cet enregistrement : de quel oiseau s’agit-il ?'
+          : mode === 'duel'
+          ? 'Duel de sosies ! Identifiez précisément cette espèce :'
+          : 'Quelle est cette espèce ?';
+
+      return { target, options, prompt, mode, correctIdx };
+    });
+
+    setQuizQuestions(questions);
+    setQIdx(0);
+    setSelectedOpt(null);
+    setScore(0);
+    setStreak(0);
+    setBestSessionStreak(0);
+    setQuizFinished(false);
+  };
+
+  const handleSelectOption = (idx: number) => {
+    if (selectedOpt !== null || !quizQuestions) return;
+    setSelectedOpt(idx);
+    const q = quizQuestions[qIdx];
+    const ok = idx === q.correctIdx;
+    if (ok) {
+      setScore((s) => s + 1);
+      setStreak((st) => {
+        const next = st + 1;
+        setBestSessionStreak((b) => Math.max(b, next));
+        return next;
+      });
+      reviewCard(q.target.id, 2);
+    } else {
+      setStreak(0);
+      reviewCard(q.target.id, 0);
+    }
+  };
+
+  const handleNextQuestion = () => {
+    if (!quizQuestions) return;
+    if (qIdx + 1 >= quizQuestions.length) {
+      setQuizFinished(true);
+      recordQuizResult(score, quizQuestions.length, bestSessionStreak);
+    } else {
+      setQIdx((i) => i + 1);
+      setSelectedOpt(null);
+    }
+  };
+
+  const accuracy =
+    state.quizStats.totalQuestions > 0
+      ? Math.round((state.quizStats.totalCorrect / state.quizStats.totalQuestions) * 100)
+      : 0;
+
+  return (
+    <div className="space-y-6">
+      {/* Studio header */}
+      <section className="rounded-3xl border border-stone bg-card p-6 shadow-xs sm:p-8 dark:border-night-border dark:bg-night-card">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-pine-soft px-3 py-1 text-xs font-semibold text-pine dark:bg-emerald-950/60 dark:text-emerald-300">
+              <GraduationCap className="h-3.5 w-3.5" />
+              Studio Pédagogique &amp; Répétition Espacée (SM-2)
+            </div>
+            <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl dark:text-night-ink">
+              Apprendre durablement les oiseaux
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-sm text-ink-muted dark:text-night-muted">
+              Progressez avec 12 parcours thématiques guidés, des flashcards intelligentes à
+              répétition espacée et des quiz multi-modes avec distracteurs proches.
+            </p>
+          </div>
+
+          <div className="grid shrink-0 grid-cols-3 gap-3 rounded-2xl border border-stone bg-parchment/70 p-4 dark:border-night-border dark:bg-night-elevated">
+            <div className="text-center">
+              <div className="font-mono text-xl font-bold text-pine dark:text-emerald-400">
+                {masteredCount}
+              </div>
+              <div className="text-[10px] text-ink-muted dark:text-night-muted">Maîtrisées</div>
+            </div>
+            <div className="text-center">
+              <div className="font-mono text-xl font-bold text-glacier dark:text-sky-400">
+                {dueCount}
+              </div>
+              <div className="text-[10px] text-ink-muted dark:text-night-muted">À réviser</div>
+            </div>
+            <div className="text-center">
+              <div className="inline-flex items-center gap-1 font-mono text-xl font-bold text-ochre dark:text-amber-300">
+                <Flame className="h-4 w-4" />
+                {state.streakDays}
+              </div>
+              <div className="text-[10px] text-ink-muted dark:text-night-muted">Jours suivis</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Sub-nav */}
+        <div className="mt-6 flex flex-wrap gap-2">
+          {[
+            { id: 'paths' as LearnTab, label: 'Parcours guidés (12)', icon: Layers },
+            { id: 'flashcards' as LearnTab, label: `Flashcards SM-2${dueCount ? ` (${dueCount})` : ''}`, icon: BookOpen },
+            { id: 'quiz' as LearnTab, label: 'Quiz multi-modes', icon: HelpCircle },
+          ].map((t) => {
+            const Icon = t.icon;
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+                  active
+                    ? 'bg-pine text-white shadow-sm dark:bg-emerald-700'
+                    : 'border border-stone bg-parchment text-ink hover:border-pine/40 dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 1. PARCOURS GUIDÉS */}
+      {tab === 'paths' && (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {taxonomy.learningPaths.map((p) => {
+            const total = p.birdIds.length;
+            const done = p.birdIds.filter((id) => getProgress(id).mastered).length;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            const dm = DIFFICULTY_META[p.level];
+            return (
+              <div
+                key={p.id}
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-stone bg-card p-5 shadow-xs transition-all hover:border-pine/40 dark:border-night-border dark:bg-night-card"
+              >
+                <div>
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-white"
+                      style={{ backgroundColor: p.color }}
+                    >
+                      {p.id.includes('alpes') || p.id.includes('sommets') ? (
+                        <Mountain className="h-4.5 w-4.5" />
+                      ) : (
+                        <Sparkles className="h-4.5 w-4.5" />
+                      )}
+                    </span>
+                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${dm.className}`}>
+                      {dm.label}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-lg font-semibold text-ink dark:text-night-ink">
+                    {p.title}
+                  </h3>
+                  <p className="text-xs font-medium text-ink-muted dark:text-night-muted">{p.subtitle}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-ink-muted dark:text-night-muted">
+                    {p.description}
+                  </p>
+                </div>
+
+                <div className="mt-4 space-y-3 border-t border-stone/70 pt-3 dark:border-night-border">
+                  <div>
+                    <div className="mb-1 flex justify-between text-[11px] font-medium">
+                      <span className="text-ink-muted dark:text-night-muted">
+                        {done} / {total} maîtrisées
+                      </span>
+                      <span className="font-mono font-semibold text-ink dark:text-night-ink">
+                        {pct}%
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-stone/70 dark:bg-night-elevated">
+                      <div
+                        className="h-full rounded-full transition-all duration-300"
+                        style={{ width: `${pct}%`, backgroundColor: p.color }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startPathFlashcards(p)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-pine-soft py-2 text-xs font-semibold text-pine hover:bg-pine hover:text-white dark:bg-emerald-950/70 dark:text-emerald-300 dark:hover:bg-emerald-700"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      Flashcards
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => startPathQuiz(p)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-stone bg-parchment py-2 text-xs font-semibold text-ink hover:border-pine hover:text-pine dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                    >
+                      <Play className="h-3.5 w-3.5" />
+                      Quiz
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 2. FLASHCARDS SM-2 */}
+      {tab === 'flashcards' && (
+        <div className="mx-auto max-w-2xl space-y-5">
+          {/* Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone bg-card p-4 dark:border-night-border dark:bg-night-card">
+            <select
+              value={deckKey}
+              onChange={(e) => {
+                setDeckKey(e.target.value);
+                setDeckIndex(0);
+                setFlipped(false);
+              }}
+              className="rounded-xl border border-stone bg-parchment px-3 py-2 text-xs font-semibold text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+            >
+              <option value="due">À réviser aujourd’hui ({dueCount})</option>
+              <option value="alps_specialists">Spécialistes Alpes &amp; Montagne</option>
+              <option value="beginner">Incontournables (Débutant)</option>
+              <option value="curated">Toutes les fiches enrichies</option>
+              <option value="favorites">Mes favoris</option>
+              {taxonomy.learningPaths.map((p) => (
+                <option key={p.id} value={`path:${p.id}`}>
+                  Parcours : {p.title}
+                </option>
+              ))}
+            </select>
+
+            <div className="flex gap-1 rounded-xl border border-stone bg-parchment p-1 dark:border-night-border dark:bg-night-elevated">
+              {[
+                { id: 'photo_to_name' as FlashMode, label: 'Photo → Nom' },
+                { id: 'name_to_marks' as FlashMode, label: 'Nom → Critères' },
+                { id: 'audio_to_name' as FlashMode, label: 'Audio → Nom' },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    setFlashMode(m.id);
+                    setFlipped(false);
+                  }}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
+                    flashMode === m.id
+                      ? 'bg-card text-ink shadow-xs dark:bg-night-card dark:text-night-ink'
+                      : 'text-ink-muted'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {currentCard && (
+            <div className="space-y-4">
+              <div className="text-center text-xs font-medium text-ink-muted dark:text-night-muted">
+                Carte <span className="font-mono font-semibold text-ink dark:text-night-ink">{deckIndex + 1}</span> / {flashDeck.length} · Touche <kbd className="rounded border border-stone bg-card px-1.5 py-0.5 font-mono text-[10px]">Espace</kbd> pour retourner
+              </div>
+
+              <div
+                className="perspective-1000 cursor-pointer"
+                onClick={() => setFlipped((f) => !f)}
+              >
+                <div
+                  className={`transform-style-3d relative min-h-[390px] w-full transition-transform duration-500 ${
+                    flipped ? 'rotate-y-180' : ''
+                  }`}
+                >
+                  {/* RECTO */}
+                  <div className="backface-hidden absolute inset-0 flex flex-col overflow-hidden rounded-3xl border border-stone bg-card shadow-md dark:border-night-border dark:bg-night-card">
+                    {flashMode === 'photo_to_name' && (
+                      <>
+                        <BirdImage bird={currentCard} eager className="h-72 w-full" imgClassName="object-cover" />
+                        <div className="flex flex-1 flex-col items-center justify-center p-5 text-center">
+                          <span className="text-xs font-medium text-ink-muted dark:text-night-muted">
+                            {currentCard.familyFr} · {currentCard.alpineTier === 'specialiste' ? 'Spécialiste alpin' : 'France'}
+                          </span>
+                          <p className="mt-2 font-display text-lg font-semibold text-pine dark:text-emerald-300">
+                            Cliquez pour révéler l’espèce
+                          </p>
+                        </div>
+                      </>
+                    )}
+                    {flashMode === 'name_to_marks' && (
+                      <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+                        <span className="mb-2 rounded-full bg-pine-soft px-3 py-1 text-xs font-semibold text-pine dark:bg-emerald-950/60 dark:text-emerald-300">
+                          {currentCard.orderFr} › {currentCard.family}
+                        </span>
+                        <h3 className="font-display text-4xl font-semibold text-ink dark:text-night-ink">
+                          {currentCard.frenchName}
+                        </h3>
+                        <p className="mt-1 italic text-ink-muted dark:text-night-muted">
+                          {currentCard.scientificName}
+                        </p>
+                        <p className="mt-6 text-sm text-ink-muted dark:text-night-muted">
+                          Rappelez-vous son plumage, sa voix, son habitat et son altitude avant de retourner !
+                        </p>
+                      </div>
+                    )}
+                    {flashMode === 'audio_to_name' && (
+                      <div
+                        className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-pine-soft text-pine dark:bg-emerald-950/60 dark:text-emerald-300">
+                          <Volume2 className="h-8 w-8" />
+                        </div>
+                        <h3 className="font-display text-2xl font-semibold text-ink dark:text-night-ink">
+                          Quel oiseau chante ici ?
+                        </h3>
+                        <div className="w-full max-w-md text-left">
+                          <AudioPlayer bird={currentCard} compact />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setFlipped(true)}
+                          className="mt-2 rounded-xl bg-pine px-4 py-2 text-xs font-semibold text-white"
+                        >
+                          Révéler la réponse
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* VERSO */}
+                  <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-3xl border border-pine/30 bg-card p-6 shadow-md dark:border-emerald-700/50 dark:bg-night-card">
+                    <div className="flex items-start gap-4">
+                      <BirdImage bird={currentCard} className="h-24 w-32 shrink-0 rounded-xl" />
+                      <div>
+                        <h3 className="font-display text-2xl font-semibold text-ink dark:text-night-ink">
+                          {currentCard.frenchName}
+                        </h3>
+                        <p className="text-xs italic text-ink-muted dark:text-night-muted">
+                          {currentCard.scientificName} · {currentCard.family}
+                        </p>
+                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink/90 dark:text-night-ink/90">
+                          {currentCard.briefDescription}
+                        </p>
+                      </div>
+                    </div>
+
+                    {currentCard.fieldMarks.length > 0 && (
+                      <div className="mt-4 rounded-xl bg-pine-soft/60 p-3.5 dark:bg-emerald-950/40">
+                        <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-pine dark:text-emerald-300">
+                          Critères clés
+                        </div>
+                        <ul className="space-y-1 text-xs text-ink dark:text-night-ink">
+                          {currentCard.fieldMarks.slice(0, 3).map((m, i) => (
+                            <li key={i}>• {m}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {currentCard.voiceDesc && (
+                      <p className="mt-3 text-xs text-ink-muted dark:text-night-muted">
+                        <strong className="text-ink dark:text-night-ink">Voix :</strong> {currentCard.voiceDesc}
+                      </p>
+                    )}
+
+                    <div className="mt-4 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openBirdDetail(currentCard.id);
+                        }}
+                        className="text-xs font-semibold text-pine hover:underline dark:text-emerald-400"
+                      >
+                        Ouvrir la fiche complète →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* SM-2 Rating buttons */}
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { q: 0 as const, label: 'À revoir', sub: '10 min', cls: 'bg-rose-600 hover:bg-rose-700 text-white' },
+                  { q: 1 as const, label: 'Difficile', sub: '1 jour', cls: 'bg-amber-600 hover:bg-amber-700 text-white' },
+                  { q: 2 as const, label: 'Bien', sub: '4 jours', cls: 'bg-glacier hover:opacity-90 text-white' },
+                  { q: 3 as const, label: 'Maîtrisé', sub: '14+ jours', cls: 'bg-pine hover:bg-pine-dark text-white' },
+                ].map((btn) => (
+                  <button
+                    key={btn.q}
+                    type="button"
+                    onClick={() => handleReview(btn.q)}
+                    className={`rounded-xl px-2 py-2.5 text-center transition-transform active:scale-95 ${btn.cls}`}
+                  >
+                    <div className="text-xs font-bold sm:text-sm">{btn.label}</div>
+                    <div className="text-[10px] opacity-85">{btn.sub}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 3. QUIZ MULTI-MODES */}
+      {tab === 'quiz' && (
+        <div className="mx-auto max-w-3xl space-y-5">
+          {!quizQuestions || quizFinished ? (
+            <div className="space-y-6 rounded-3xl border border-stone bg-card p-6 shadow-xs sm:p-8 dark:border-night-border dark:bg-night-card">
+              {quizFinished && quizQuestions && (
+                <div className="rounded-2xl border border-pine/25 bg-pine-soft/60 p-5 text-center dark:border-emerald-800/50 dark:bg-emerald-950/35">
+                  <Award className="mx-auto h-10 w-10 text-ochre" />
+                  <h3 className="mt-2 font-display text-2xl font-semibold text-ink dark:text-night-ink">
+                    Session terminée : {score} / {quizQuestions.length}
+                  </h3>
+                  <p className="mt-1 text-sm text-ink-muted dark:text-night-muted">
+                    Meilleure série : {bestSessionStreak} · Précision globale : {accuracy}%
+                  </p>
+                </div>
+              )}
+
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-ink dark:text-night-ink">
+                  Configurer votre session de quiz
+                </h2>
+                <p className="mt-1 text-xs text-ink-muted dark:text-night-muted">
+                  Les distracteurs sont choisis intelligemment parmi les sosies et la même famille !
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    Mode de quiz
+                  </label>
+                  <select
+                    value={quizMode}
+                    onChange={(e) => setQuizMode(e.target.value as QuizMode)}
+                    className="w-full rounded-xl border border-stone bg-parchment px-3 py-2.5 text-sm font-medium text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                  >
+                    <option value="photo">Photo → Identifier l’espèce</option>
+                    <option value="clue">Indices &amp; description → Espèce</option>
+                    <option value="alpine">Étage altitudinal des Alpes</option>
+                    <option value="duel">Duel de sosies (ne pas confondre)</option>
+                    <option value="audio">Chant &amp; cris (audio réel)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    Thème / Sélection
+                  </label>
+                  <select
+                    value={quizDeckKey}
+                    onChange={(e) => setQuizDeckKey(e.target.value)}
+                    className="w-full rounded-xl border border-stone bg-parchment px-3 py-2.5 text-sm font-medium text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink"
+                  >
+                    <option value="alps_specialists">Spécialistes Alpes &amp; Montagne</option>
+                    <option value="beginner">Incontournables (Débutant)</option>
+                    <option value="curated">Toutes les fiches enrichies (122)</option>
+                    <option value="belt:nival">Étage Nival (&gt; 2 800 m)</option>
+                    <option value="belt:alpin">Étage Alpin (2 200 – 2 800 m)</option>
+                    <option value="belt:subalpin">Étage Subalpin (1 600 – 2 200 m)</option>
+                    <option value="belt:montagnard">Étage Montagnard (800 – 1 600 m)</option>
+                    <option value="belt:collineen">Étage Collinéen (&lt; 800 m)</option>
+                    {taxonomy.learningPaths.map((p) => (
+                      <option key={p.id} value={`path:${p.id}`}>
+                        Parcours : {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  {[10, 20].map((len) => (
+                    <button
+                      key={len}
+                      type="button"
+                      onClick={() => setQuizLength(len as 10 | 20)}
+                      className={`rounded-xl border px-4 py-2 text-xs font-semibold ${
+                        quizLength === len
+                          ? 'border-pine bg-pine text-white dark:border-emerald-700 dark:bg-emerald-700'
+                          : 'border-stone bg-parchment text-ink dark:border-night-border dark:bg-night-elevated dark:text-night-ink'
+                      }`}
+                    >
+                      {len} questions
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => generateQuiz()}
+                  className="inline-flex items-center gap-2 rounded-xl bg-pine px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-pine-dark dark:bg-emerald-700"
+                >
+                  <Play className="h-4 w-4" />
+                  Lancer le quiz
+                </button>
+              </div>
+            </div>
+          ) : (
+            (() => {
+              const q = quizQuestions[qIdx];
+              const labels = q.optionLabels || q.options.map((o) => o.frenchName);
+              return (
+                <div className="space-y-5 rounded-3xl border border-stone bg-card p-6 shadow-sm dark:border-night-border dark:bg-night-card">
+                  {/* Progress */}
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="text-xs font-semibold text-ink-muted dark:text-night-muted">
+                      Question <span className="font-mono text-ink dark:text-night-ink">{qIdx + 1}</span> / {quizQuestions.length}
+                    </div>
+                    <div className="flex items-center gap-3 text-xs font-semibold">
+                      <span className="text-pine dark:text-emerald-400">Score : {score}</span>
+                      <span className="text-ochre">Série : {streak}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuizQuestions(null)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone px-2 py-1 text-[11px] text-ink-muted hover:text-ink dark:border-night-border"
+                      >
+                        <RotateCcw className="h-3 w-3" /> Quitter
+                      </button>
+                    </div>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-stone/70 dark:bg-night-elevated">
+                    <div
+                      className="h-full rounded-full bg-pine transition-all duration-300 dark:bg-emerald-600"
+                      style={{ width: `${((qIdx + 1) / quizQuestions.length) * 100}%` }}
+                    />
+                  </div>
+
+                  <h3 className="font-display text-xl font-semibold text-ink dark:text-night-ink">
+                    {q.prompt}
+                  </h3>
+
+                  {/* Stimulus */}
+                  {(q.mode === 'photo' || q.mode === 'duel' || q.mode === 'alpine') && (
+                    <BirdImage
+                      bird={q.target}
+                      eager
+                      className="mx-auto aspect-[16/10] max-h-72 w-full rounded-2xl border border-stone dark:border-night-border"
+                      imgClassName="object-cover"
+                    />
+                  )}
+                  {q.mode === 'clue' && (
+                    <div className="rounded-2xl border border-pine/25 bg-pine-soft/50 p-5 text-sm leading-relaxed text-ink dark:border-emerald-800/40 dark:bg-emerald-950/30 dark:text-night-ink">
+                      {q.target.fieldMarks.length > 0 ? (
+                        <ul className="space-y-1.5">
+                          {q.target.fieldMarks.slice(0, 3).map((m, i) => (
+                            <li key={i}>• {m}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p>
+                          {q.target.briefDescription.replace(
+                            new RegExp(q.target.frenchName, 'gi'),
+                            'Cet oiseau'
+                          )}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {q.mode === 'audio' && <AudioPlayer bird={q.target} compact />}
+
+                  {/* Options */}
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {labels.map((label, idx) => {
+                      const isCorrect = idx === q.correctIdx;
+                      const isSelected = idx === selectedOpt;
+                      let cls =
+                        'border-stone bg-parchment/70 text-ink hover:border-pine hover:bg-pine-soft/50 dark:border-night-border dark:bg-night-elevated dark:text-night-ink';
+                      if (selectedOpt !== null) {
+                        if (isCorrect) {
+                          cls = 'border-emerald-600 bg-emerald-600 text-white';
+                        } else if (isSelected) {
+                          cls = 'border-rose-600 bg-rose-600 text-white';
+                        } else {
+                          cls = 'border-stone/60 bg-parchment/30 text-ink-muted opacity-60 dark:border-night-border';
+                        }
+                      }
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={selectedOpt !== null}
+                          onClick={() => handleSelectOption(idx)}
+                          className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-all ${cls}`}
+                        >
+                          <span>{label}</span>
+                          {selectedOpt !== null && isCorrect && <Check className="h-4 w-4 shrink-0" />}
+                          {selectedOpt !== null && isSelected && !isCorrect && (
+                            <X className="h-4 w-4 shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Immediate feedback */}
+                  {selectedOpt !== null && (
+                    <div className="space-y-3 rounded-2xl border border-stone bg-parchment/70 p-4 dark:border-night-border dark:bg-night-elevated">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-display text-base font-semibold text-ink dark:text-night-ink">
+                          {q.target.frenchName}{' '}
+                          <span className="text-xs font-normal italic text-ink-muted">
+                            ({q.target.scientificName})
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => openBirdDetail(q.target.id)}
+                          className="text-xs font-semibold text-pine hover:underline dark:text-emerald-400"
+                        >
+                          Voir la fiche →
+                        </button>
+                      </div>
+                      <p className="text-xs leading-relaxed text-ink-muted dark:text-night-muted">
+                        {q.target.fieldMarks[0] || q.target.briefDescription}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleNextQuestion}
+                        className="w-full rounded-xl bg-pine py-2.5 text-sm font-semibold text-white hover:bg-pine-dark dark:bg-emerald-700"
+                      >
+                        {qIdx + 1 >= quizQuestions.length ? 'Voir mon résultat' : 'Question suivante →'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

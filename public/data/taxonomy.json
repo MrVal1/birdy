@@ -1,0 +1,1958 @@
+{
+  "generatedAt": "2026-12-19",
+  "sources": [
+    "Wikipédia FR (Liste des oiseaux en France métropolitaine — AviList 2026 / UICN France / CAF / INPN)",
+    "iNaturalist API (observations research-grade France & 6 départements alpins)",
+    "Wikimedia Commons (médias & aires de répartition)"
+  ],
+  "stats": {
+    "total": 645,
+    "regular": 367,
+    "inAlps": 341,
+    "alpineSpecialists": 52,
+    "orders": 25,
+    "families": 85,
+    "curated": 122,
+    "withPhoto": 645,
+    "withInat": 527
+  },
+  "orders": [
+    {
+      "name": "Anseriformes",
+      "fr": "Ansériformes",
+      "subtitle": "Canards, oies, cygnes & harles",
+      "description": "Oiseaux aquatiques palmés à bec plat muni de lamelles filtrantes, présents sur les lacs, rivières, étangs et littoraux.",
+      "count": 60,
+      "regularCount": 40,
+      "alpsCount": 36,
+      "families": [
+        {
+          "name": "Anatidae",
+          "fr": "Canards, oies, cygnes & harles",
+          "description": "Oiseaux aquatiques palmés au bec filtrant ou denté.",
+          "silhouette": "oiseau_eau",
+          "count": 60,
+          "regularCount": 40,
+          "alpsCount": 36
+        }
+      ]
+    },
+    {
+      "name": "Galliformes",
+      "fr": "Galliformes",
+      "subtitle": "Tétras, lagopède, perdrix & faisans",
+      "description": "Oiseaux terrestres robustes à vol explosif. Les Alpes abritent les joyaux de la famille des tétraoninés (Lagopède, Tétras lyre, Gélinotte).",
+      "count": 14,
+      "regularCount": 13,
+      "alpsCount": 10,
+      "families": [
+        {
+          "name": "Odontophoridae",
+          "fr": "Colins",
+          "description": "Petits gallinacés d'origine américaine localement introduits.",
+          "silhouette": "gallinace",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 0
+        },
+        {
+          "name": "Phasianidae",
+          "fr": "Tétras, lagopède, perdrix, caille & faisans",
+          "description": "Gallinacés terrestres au vol puissant et lourd, souvent mimétiques.",
+          "silhouette": "gallinace",
+          "count": 12,
+          "regularCount": 11,
+          "alpsCount": 10
+        }
+      ]
+    },
+    {
+      "name": "Phoenicopteriformes",
+      "fr": "Phoenicoptériformes",
+      "subtitle": "Flamants",
+      "description": "Grands échassiers filtres-plancton emblématiques des lagunes méditerranéennes comme la Camargue.",
+      "count": 2,
+      "regularCount": 1,
+      "alpsCount": 1,
+      "families": [
+        {
+          "name": "Phoenicopteridae",
+          "fr": "Flamants",
+          "description": "Grands échassiers roses filtreurs de lagunes salées.",
+          "silhouette": "limicole_echassier",
+          "count": 2,
+          "regularCount": 1,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Podicipediformes",
+      "fr": "Podicipédiformes",
+      "subtitle": "Grèbes",
+      "description": "Plongeurs d'eau douce aux pattes lobées situées très en arrière du corps, célèbres pour leurs parades nuptiales aquatiques.",
+      "count": 6,
+      "regularCount": 4,
+      "alpsCount": 5,
+      "families": [
+        {
+          "name": "Podicipedidae",
+          "fr": "Grèbes",
+          "description": "Plongeurs d'eau douce sans queue apparente, nids flottants.",
+          "silhouette": "oiseau_eau",
+          "count": 6,
+          "regularCount": 4,
+          "alpsCount": 5
+        }
+      ]
+    },
+    {
+      "name": "Otidiformes",
+      "fr": "Otidiformes",
+      "subtitle": "Outardes",
+      "description": "Grands oiseaux terrestres des plaines steppiques et agricoles sèches, aujourd'hui rarissimes en France.",
+      "count": 3,
+      "regularCount": 1,
+      "alpsCount": 1,
+      "families": [
+        {
+          "name": "Otididae",
+          "fr": "Outardes",
+          "description": "Oiseaux massifs des milieux ouverts steppiques.",
+          "silhouette": "limicole_echassier",
+          "count": 3,
+          "regularCount": 1,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Cuculiformes",
+      "fr": "Cuculiformes",
+      "subtitle": "Coucous",
+      "description": "Oiseaux arboricoles célèbres pour leur parasitisme de couvée et le chant printanier caractéristique du Coucou gris.",
+      "count": 4,
+      "regularCount": 2,
+      "alpsCount": 2,
+      "families": [
+        {
+          "name": "Cuculidae",
+          "fr": "Coucous",
+          "description": "Oiseaux à longue queue, souvent parasites d'autres espèces.",
+          "silhouette": "colombe_coucou",
+          "count": 4,
+          "regularCount": 2,
+          "alpsCount": 2
+        }
+      ]
+    },
+    {
+      "name": "Pterocliformes",
+      "fr": "Ptérocliformes",
+      "subtitle": "Gangas",
+      "description": "Oiseaux des steppes arides et de la plaine de la Crau, adaptés aux milieux secs et pierreux.",
+      "count": 2,
+      "regularCount": 1,
+      "alpsCount": 0,
+      "families": [
+        {
+          "name": "Pteroclidae",
+          "fr": "Gangas",
+          "description": "Oiseaux des plaines pierreuses arides.",
+          "silhouette": "colombe_coucou",
+          "count": 2,
+          "regularCount": 1,
+          "alpsCount": 0
+        }
+      ]
+    },
+    {
+      "name": "Columbiformes",
+      "fr": "Columbiformes",
+      "subtitle": "Pigeons & tourterelles",
+      "description": "Oiseaux granivores au vol puissant et direct, au bec fin muni d'une cire charnue à la base.",
+      "count": 6,
+      "regularCount": 5,
+      "alpsCount": 5,
+      "families": [
+        {
+          "name": "Columbidae",
+          "fr": "Pigeons & tourterelles",
+          "description": "Oiseaux dodus à petite tête et vol direct rapide.",
+          "silhouette": "colombe_coucou",
+          "count": 6,
+          "regularCount": 5,
+          "alpsCount": 5
+        }
+      ]
+    },
+    {
+      "name": "Gruiformes",
+      "fr": "Gruiformes",
+      "subtitle": "Grues, râles, poules d'eau & foulques",
+      "description": "Regroupe de grands migrateurs spectaculaires (Grue cendrée) et des oiseaux discrets des roselières et étangs.",
+      "count": 17,
+      "regularCount": 9,
+      "alpsCount": 8,
+      "families": [
+        {
+          "name": "Gruidae",
+          "fr": "Grues",
+          "description": "Très grands échassiers migrateurs volant cou tendu en formation en V.",
+          "silhouette": "limicole_echassier",
+          "count": 3,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Rallidae",
+          "fr": "Râles, marouettes, poules d'eau & foulques",
+          "description": "Oiseaux des roselières et plans d'eau aux longs doigts adaptés à la végétation flottante.",
+          "silhouette": "oiseau_eau",
+          "count": 14,
+          "regularCount": 8,
+          "alpsCount": 7
+        }
+      ]
+    },
+    {
+      "name": "Charadriiformes",
+      "fr": "Charadriiformes",
+      "subtitle": "Limicoles, goélands, mouettes, sternes & alcidés",
+      "description": "L'un des ordres les plus diversifiés : oiseaux de rivage, de marais et de haute mer, champions des migrations au long cours.",
+      "count": 135,
+      "regularCount": 66,
+      "alpsCount": 59,
+      "families": [
+        {
+          "name": "Burhinidae",
+          "fr": "Œdicnèmes",
+          "description": "Limicoles crépusculaires des milieux secs pierreux aux grands yeux jaunes.",
+          "silhouette": "limicole_echassier",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Recurvirostridae",
+          "fr": "Échasses & avocettes",
+          "description": "Limicoles très élégants aux longues pattes fines et bec droit ou retroussé.",
+          "silhouette": "limicole_echassier",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 2
+        },
+        {
+          "name": "Haematopodidae",
+          "fr": "Huîtriers",
+          "description": "Limicoles côtiers massifs au bec rouge-orangé puissant en ciseau.",
+          "silhouette": "limicole_echassier",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Charadriidae",
+          "fr": "Pluviers, gravelots & vanneaux",
+          "description": "Limicoles compacts au bec court chassant par courses et arrêts brusques.",
+          "silhouette": "limicole_echassier",
+          "count": 19,
+          "regularCount": 7,
+          "alpsCount": 7
+        },
+        {
+          "name": "Scolopacidae",
+          "fr": "Bécasseaux, chevaliers, courlis & bécasses",
+          "description": "Grande famille de limicoles au bec généralement long et fin, sondeurs de vase.",
+          "silhouette": "limicole_echassier",
+          "count": 53,
+          "regularCount": 23,
+          "alpsCount": 23
+        },
+        {
+          "name": "Turnicidae",
+          "fr": "Turnix",
+          "description": "Très petits oiseaux terrestres ressemblant à des cailles.",
+          "silhouette": "gallinace",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Glareolidae",
+          "fr": "Glaréoles & courvites",
+          "description": "Limicoles élancés chassant les insectes au vol comme des hirondelles.",
+          "silhouette": "limicole_echassier",
+          "count": 4,
+          "regularCount": 1,
+          "alpsCount": 2
+        },
+        {
+          "name": "Stercorariidae",
+          "fr": "Labbes",
+          "description": "Oiseaux marins sombres kleptoparasites harcelant mouettes et sternes.",
+          "silhouette": "oiseau_marin",
+          "count": 5,
+          "regularCount": 4,
+          "alpsCount": 2
+        },
+        {
+          "name": "Alcidae",
+          "fr": "Pingouins, guillemots & macareux",
+          "description": "Oiseaux marins plongeurs utilisant leurs ailes sous l'eau comme des nageoires.",
+          "silhouette": "oiseau_marin",
+          "count": 7,
+          "regularCount": 4,
+          "alpsCount": 1
+        },
+        {
+          "name": "Laridae",
+          "fr": "Mouettes, goélands & sternes",
+          "description": "Oiseaux marins et aquatiques à longues ailes, plumage gris, blanc et parfois capuchon noir.",
+          "silhouette": "oiseau_marin",
+          "count": 42,
+          "regularCount": 23,
+          "alpsCount": 20
+        }
+      ]
+    },
+    {
+      "name": "Gaviiformes",
+      "fr": "Gaviiformes",
+      "subtitle": "Plongeons",
+      "description": "Grands oiseaux aquatiques nordiques hivernant sur les côtes et parfois sur les grands lacs alpins (Léman, Bourget, Annecy).",
+      "count": 5,
+      "regularCount": 3,
+      "alpsCount": 3,
+      "families": [
+        {
+          "name": "Gaviidae",
+          "fr": "Plongeons",
+          "description": "Grands oiseaux aquatiques fuselés au bec en poignard.",
+          "silhouette": "oiseau_eau",
+          "count": 5,
+          "regularCount": 3,
+          "alpsCount": 3
+        }
+      ]
+    },
+    {
+      "name": "Procellariiformes",
+      "fr": "Procellariiformes",
+      "subtitle": "Albatros, puffins & océanites",
+      "description": "Oiseaux purement pélagiques dotés de narines tubulaires, passant presque toute leur vie au-dessus de l'océan.",
+      "count": 24,
+      "regularCount": 9,
+      "alpsCount": 3,
+      "families": [
+        {
+          "name": "Diomedeidae",
+          "fr": "Albatros",
+          "description": "Géants du vol à voile dynamique sur les océans (rarissimes en France).",
+          "silhouette": "oiseau_marin",
+          "count": 2,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Oceanitidae",
+          "fr": "Océanites austraux",
+          "description": "Tout petits pétrels océaniques piétinant la surface des vagues.",
+          "silhouette": "oiseau_marin",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Hydrobatidae",
+          "fr": "Océanites",
+          "description": "Minuscules oiseaux de haute mer proches des hirondelles par la silhouette.",
+          "silhouette": "oiseau_marin",
+          "count": 4,
+          "regularCount": 1,
+          "alpsCount": 0
+        },
+        {
+          "name": "Procellariidae",
+          "fr": "Puffins, fulmars & pétrels",
+          "description": "Oiseaux marins au vol plané rasant entre les vagues.",
+          "silhouette": "oiseau_marin",
+          "count": 17,
+          "regularCount": 8,
+          "alpsCount": 3
+        }
+      ]
+    },
+    {
+      "name": "Ciconiiformes",
+      "fr": "Ciconiiformes",
+      "subtitle": "Cigognes",
+      "description": "Grands échassiers planeurs à long cou et long bec, pratiquant le vol à voile thermique lors des migrations.",
+      "count": 2,
+      "regularCount": 2,
+      "alpsCount": 2,
+      "families": [
+        {
+          "name": "Ciconiidae",
+          "fr": "Cigognes",
+          "description": "Grands échassiers migrateurs nichant sur les toits, arbres ou pylônes.",
+          "silhouette": "limicole_echassier",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 2
+        }
+      ]
+    },
+    {
+      "name": "Suliformes",
+      "fr": "Suliformes",
+      "subtitle": "Fous, cormorans & frégates",
+      "description": "Grands oiseaux piscivores plongeurs des mers et des grands plans d'eau continentaux.",
+      "count": 9,
+      "regularCount": 3,
+      "alpsCount": 5,
+      "families": [
+        {
+          "name": "Fregatidae",
+          "fr": "Frégates",
+          "description": "Oiseaux marins tropicaux erratiques rarissimes.",
+          "silhouette": "oiseau_marin",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Sulidae",
+          "fr": "Fous",
+          "description": "Grands oiseaux marins plongeant en flèche à haute vitesse.",
+          "silhouette": "oiseau_marin",
+          "count": 4,
+          "regularCount": 1,
+          "alpsCount": 2
+        },
+        {
+          "name": "Phalacrocoracidae",
+          "fr": "Cormorans",
+          "description": "Grands oiseaux plongeurs sombres se séchant les ailes écartées.",
+          "silhouette": "oiseau_eau",
+          "count": 4,
+          "regularCount": 2,
+          "alpsCount": 3
+        }
+      ]
+    },
+    {
+      "name": "Pelecaniformes",
+      "fr": "Pélécaniformes",
+      "subtitle": "Hérons, aigrettes, ibis, spatules & pélicans",
+      "description": "Grands échassiers aquatiques volant généralement le cou replié en S (sauf ibis et spatules).",
+      "count": 21,
+      "regularCount": 12,
+      "alpsCount": 13,
+      "families": [
+        {
+          "name": "Threskiornithidae",
+          "fr": "Ibis & spatules",
+          "description": "Échassiers au bec courbé (ibis) ou aplati en cuillère (spatule).",
+          "silhouette": "limicole_echassier",
+          "count": 4,
+          "regularCount": 3,
+          "alpsCount": 4
+        },
+        {
+          "name": "Pelecanidae",
+          "fr": "Pélicans",
+          "description": "Oiseaux géants à poche gulaire extensible (très rares/erratiques).",
+          "silhouette": "oiseau_eau",
+          "count": 2,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Ardeidae",
+          "fr": "Hérons, aigrettes & butors",
+          "description": "Échassiers chasseurs à l'affût au bec en poignard et cou replié en vol.",
+          "silhouette": "limicole_echassier",
+          "count": 15,
+          "regularCount": 9,
+          "alpsCount": 9
+        }
+      ]
+    },
+    {
+      "name": "Caprimulgiformes",
+      "fr": "Caprimulgiformes",
+      "subtitle": "Engoulevents",
+      "description": "Oiseaux crépusculaires et nocturnes au plumage écorce mimétique, chassant les insectes en vol grâce à un bec immense.",
+      "count": 3,
+      "regularCount": 1,
+      "alpsCount": 1,
+      "families": [
+        {
+          "name": "Caprimulgidae",
+          "fr": "Engoulevents",
+          "description": "Oiseaux nocturnes au vol souple et silencieux dans les landes et clairières.",
+          "silhouette": "rapace_nocturne",
+          "count": 3,
+          "regularCount": 1,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Apodiformes",
+      "fr": "Apodiformes",
+      "subtitle": "Martinets",
+      "description": "Maîtres absolus du vol en ailes en faux, capables de rester en l'air des mois sans se poser. Le Martinet à ventre blanc règne sur les falaises alpines.",
+      "count": 6,
+      "regularCount": 3,
+      "alpsCount": 3,
+      "families": [
+        {
+          "name": "Apodidae",
+          "fr": "Martinets",
+          "description": "Oiseaux aériens ultra-rapides à ailes en faucille ne se posant jamais au sol.",
+          "silhouette": "martinet_hirondelle",
+          "count": 6,
+          "regularCount": 3,
+          "alpsCount": 3
+        }
+      ]
+    },
+    {
+      "name": "Strigiformes",
+      "fr": "Strigiformes",
+      "subtitle": "Chouettes & hiboux",
+      "description": "Rapaces nocturnes au vol silencieux et à l'ouïe asymétrique ultra-développée. Les Alpes abritent la minuscule Chevêchette et la Chouette de Tengmalm.",
+      "count": 12,
+      "regularCount": 9,
+      "alpsCount": 9,
+      "families": [
+        {
+          "name": "Tytonidae",
+          "fr": "Effraie des clochers",
+          "description": "Rapace nocturne pâle au disque facial blanc en forme de cœur.",
+          "silhouette": "rapace_nocturne",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Strigidae",
+          "fr": "Chouettes & hiboux",
+          "description": "Rapaces nocturnes aux yeux frontaux et au vol feutré.",
+          "silhouette": "rapace_nocturne",
+          "count": 11,
+          "regularCount": 8,
+          "alpsCount": 8
+        }
+      ]
+    },
+    {
+      "name": "Accipitriformes",
+      "fr": "Accipitriformes",
+      "subtitle": "Aigles, vautours, buses, milans, éperviers & balbuzard",
+      "description": "Grands rapaces diurnes planeurs ou forestiers. Symbole absolu des Alpes avec l'Aigle royal, le Gypaète barbu et le Vautour fauve.",
+      "count": 32,
+      "regularCount": 22,
+      "alpsCount": 22,
+      "families": [
+        {
+          "name": "Pandionidae",
+          "fr": "Balbuzard pêcheur",
+          "description": "Rapace exclusivement piscivore plongeant les serres en avant.",
+          "silhouette": "rapace_diurne",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Accipitridae",
+          "fr": "Aigles, vautours, buses, milans & éperviers",
+          "description": "Rapaces diurnes aux ailes digitées planant dans les courants thermiques ou chassant sous couvert.",
+          "silhouette": "rapace_diurne",
+          "count": 31,
+          "regularCount": 21,
+          "alpsCount": 21
+        }
+      ]
+    },
+    {
+      "name": "Bucerotiformes",
+      "fr": "Bucérotiformes",
+      "subtitle": "Huppe fasciée",
+      "description": "Représenté en France par la spectaculaire Huppe fasciée au plumage rose-cannelle, noir et blanc et au bec recourbé.",
+      "count": 1,
+      "regularCount": 1,
+      "alpsCount": 1,
+      "families": [
+        {
+          "name": "Upupidae",
+          "fr": "Huppe fasciée",
+          "description": "Oiseau coloré à longue crête érectile et chant « oup-oup-oup ».",
+          "silhouette": "pic_grimpeur",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Coraciiformes",
+      "fr": "Coraciiformes",
+      "subtitle": "Martin-pêcheur, guêpiers & rollier",
+      "description": "Oiseaux aux couleurs tropicales éclatantes (bleu turquoise, émeraude, or), souvent liés aux berges sableuses et zones ensoleillées.",
+      "count": 5,
+      "regularCount": 3,
+      "alpsCount": 3,
+      "families": [
+        {
+          "name": "Coraciidae",
+          "fr": "Rollier d'Europe",
+          "description": "Oiseau bleu turquoise éclatant des milieux chauds et ensoleillés.",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Meropidae",
+          "fr": "Guêpiers",
+          "description": "Oiseaux grégaires multicolores chassant les hyménoptères en plein vol.",
+          "silhouette": "martinet_hirondelle",
+          "count": 2,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Alcedinidae",
+          "fr": "Martins-pêcheurs",
+          "description": "Oiseaux trapus bleu électrique et orange pêchant en plongeant depuis un perchoir.",
+          "silhouette": "passereau",
+          "count": 2,
+          "regularCount": 1,
+          "alpsCount": 1
+        }
+      ]
+    },
+    {
+      "name": "Piciformes",
+      "fr": "Piciformes",
+      "subtitle": "Pics & torcol",
+      "description": "Oiseaux grimpeurs à pattes zygodactyles et queue rigide, ingénieurs des forêts qui creusent des loges utilisées par de nombreuses autres espèces.",
+      "count": 10,
+      "regularCount": 10,
+      "alpsCount": 7,
+      "families": [
+        {
+          "name": "Picidae",
+          "fr": "Pics & torcol",
+          "description": "Oiseaux arboricoles tambourineurs creusant le bois mort pour nicher.",
+          "silhouette": "pic_grimpeur",
+          "count": 10,
+          "regularCount": 10,
+          "alpsCount": 7
+        }
+      ]
+    },
+    {
+      "name": "Falconiformes",
+      "fr": "Falconiformes",
+      "subtitle": "Faucons",
+      "description": "Rapaces diurnes rapides à ailes pointues et œil noir, célèbres pour le vol en saint-esprit (Crécerelle) ou les piqués vertigineux (Pèlerin).",
+      "count": 11,
+      "regularCount": 6,
+      "alpsCount": 6,
+      "families": [
+        {
+          "name": "Falconidae",
+          "fr": "Faucons",
+          "description": "Rapaces diurnes rapides à ailes effilées et moustache noire souvent marquée.",
+          "silhouette": "rapace_diurne",
+          "count": 11,
+          "regularCount": 6,
+          "alpsCount": 6
+        }
+      ]
+    },
+    {
+      "name": "Psittaciformes",
+      "fr": "Psittaciformes",
+      "subtitle": "Perruches & perroquets",
+      "description": "Espèces introduites et naturalisées localement en milieu urbain et périurbain (Perruche à collier).",
+      "count": 4,
+      "regularCount": 4,
+      "alpsCount": 3,
+      "families": [
+        {
+          "name": "Psittacidae",
+          "fr": "Perroquets & perruches américaines",
+          "description": "Psittacidés introduits (rares et localisés).",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Psittaculidae",
+          "fr": "Perruches à collier & inséparables",
+          "description": "Perruches vertes à longue queue naturalisées dans plusieurs grandes villes françaises.",
+          "silhouette": "passereau",
+          "count": 3,
+          "regularCount": 3,
+          "alpsCount": 2
+        }
+      ]
+    },
+    {
+      "name": "Passeriformes",
+      "fr": "Passériformes",
+      "subtitle": "Passereaux (oiseaux chanteurs & corvidés)",
+      "description": "Plus de la moitié des oiseaux du monde : mésanges, grives, merles, fauvettes, pinsons, alouettes, hirondelles, corvidés, tichodrome et cincle.",
+      "count": 251,
+      "regularCount": 137,
+      "alpsCount": 133,
+      "families": [
+        {
+          "name": "Vireonidae",
+          "fr": "Viréos",
+          "description": "Petits passereaux américains égarés (erratiques rares).",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Oriolidae",
+          "fr": "Loriot d'Europe",
+          "description": "Passereau arboricole flûteur, mâle jaune d'or et noir.",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Laniidae",
+          "fr": "Pies-grièches",
+          "description": "Passereaux chasseurs au bec crochu qui empalent parfois leurs proies sur des épines.",
+          "silhouette": "passereau",
+          "count": 9,
+          "regularCount": 4,
+          "alpsCount": 5
+        },
+        {
+          "name": "Corvidae",
+          "fr": "Corbeaux, corneilles, geai, pie, chocards & cassenoix",
+          "description": "Passereaux les plus grands et les plus intelligents : sociaux, acrobates en montagne (Chocard, Crave, Cassenoix).",
+          "silhouette": "corvide",
+          "count": 11,
+          "regularCount": 10,
+          "alpsCount": 10
+        },
+        {
+          "name": "Remizidae",
+          "fr": "Rémiz penduline",
+          "description": "Minuscule passereau construisant un nid en bourse suspendu au-dessus de l'eau.",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Paridae",
+          "fr": "Mésanges",
+          "description": "Petits passereaux acrobatiques très actifs, nicheurs cavernicoles.",
+          "silhouette": "passereau",
+          "count": 7,
+          "regularCount": 6,
+          "alpsCount": 6
+        },
+        {
+          "name": "Panuridae",
+          "fr": "Panure à moustaches",
+          "description": "Passereau emblématique des vastes roselières, mâle à moustaches noires.",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Alaudidae",
+          "fr": "Alouettes & cochevis",
+          "description": "Passereaux terrestres mimétiques chantant longuement en vol stationnaire.",
+          "silhouette": "passereau",
+          "count": 13,
+          "regularCount": 7,
+          "alpsCount": 5
+        },
+        {
+          "name": "Cisticolidae",
+          "fr": "Cisticole des joncs",
+          "description": "Minuscule passereau strié des prairies humides et zones méditerranéennes.",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Acrocephalidae",
+          "fr": "Rousserolles, phragmites & hypolaïs",
+          "description": "Chanteurs infatigables des roselières et buissons humides.",
+          "silhouette": "passereau",
+          "count": 14,
+          "regularCount": 8,
+          "alpsCount": 6
+        },
+        {
+          "name": "Locustellidae",
+          "fr": "Locustelles & bouscarles",
+          "description": "Oiseaux très discrets au chant mécanique évoquant un insecte ou éclatant.",
+          "silhouette": "passereau",
+          "count": 6,
+          "regularCount": 2,
+          "alpsCount": 2
+        },
+        {
+          "name": "Hirundinidae",
+          "fr": "Hirondelles",
+          "description": "Migrateurs graciles au vol agile construisant souvent des nids en boue.",
+          "silhouette": "martinet_hirondelle",
+          "count": 7,
+          "regularCount": 5,
+          "alpsCount": 5
+        },
+        {
+          "name": "Aegithalidae",
+          "fr": "Mésanges à longue queue (Orite)",
+          "description": "Petites boules de plumes grégaires à queue démesurée.",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Cettiidae",
+          "fr": "Cettiidae",
+          "description": "",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Phylloscopidae",
+          "fr": "Pouillots",
+          "description": "Petits passereaux verdâtres insectivores reconnus surtout à leur chant distinctif.",
+          "silhouette": "passereau",
+          "count": 16,
+          "regularCount": 5,
+          "alpsCount": 6
+        },
+        {
+          "name": "Sylviidae",
+          "fr": "Fauvettes",
+          "description": "Passereaux chanteurs agiles des haies, bois, maquis et garrigues.",
+          "silhouette": "passereau",
+          "count": 17,
+          "regularCount": 11,
+          "alpsCount": 10
+        },
+        {
+          "name": "Leiothrichidae",
+          "fr": "Leiothrichidae",
+          "description": "",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Bombycillidae",
+          "fr": "Jaseur boréal",
+          "description": "Oiseau huppé nordique faisant des invasions hivernales spectaculaires en France.",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 0,
+          "alpsCount": 1
+        },
+        {
+          "name": "Regulidae",
+          "fr": "Roitelets",
+          "description": "Les plus petits oiseaux d'Europe (5 g !), reconnaissables à leur calotte jaune ou orange.",
+          "silhouette": "passereau",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 2
+        },
+        {
+          "name": "Tichodromidae",
+          "fr": "Tichodrome échelette",
+          "description": "Famille monospécifique abritant le mythique « oiseau-papillon » des falaises alpines.",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Sittidae",
+          "fr": "Sittelles",
+          "description": "Seuls oiseaux d'Europe capables de descendre un tronc la tête la première.",
+          "silhouette": "pic_grimpeur",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 1
+        },
+        {
+          "name": "Certhiidae",
+          "fr": "Grimpereaux",
+          "description": "Petits oiseaux écorce au fin bec courbé qui grimpent en spirale le long des troncs.",
+          "silhouette": "pic_grimpeur",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 2
+        },
+        {
+          "name": "Troglodytidae",
+          "fr": "Troglodyte mignon",
+          "description": "Tout petit oiseau brun queue relevée à la voix étonnamment puissante.",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Sturnidae",
+          "fr": "Étourneaux",
+          "description": "Passereaux très sociaux célèbres pour leurs murmurations aériennes et leurs imitations.",
+          "silhouette": "passereau",
+          "count": 3,
+          "regularCount": 2,
+          "alpsCount": 2
+        },
+        {
+          "name": "Cinclidae",
+          "fr": "Cincle plongeur",
+          "description": "Seul passereau aquatique d'Europe : il marche et nage sous l'eau des torrents !",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Turdidae",
+          "fr": "Merles & grives",
+          "description": "Passereaux mélodieux de taille moyenne à longue queue, souvent visibles au sol.",
+          "silhouette": "passereau",
+          "count": 16,
+          "regularCount": 6,
+          "alpsCount": 6
+        },
+        {
+          "name": "Muscicapidae",
+          "fr": "Rougegorge, rougequeues, traquets, rossignol & gobemouches",
+          "description": "Grande famille de passereaux insectivores, souvent aux couleurs vives (roux, bleu, noir et blanc).",
+          "silhouette": "passereau",
+          "count": 30,
+          "regularCount": 15,
+          "alpsCount": 17
+        },
+        {
+          "name": "Estrildidae",
+          "fr": "Estrildidae",
+          "description": "",
+          "silhouette": "passereau",
+          "count": 1,
+          "regularCount": 1,
+          "alpsCount": 1
+        },
+        {
+          "name": "Prunellidae",
+          "fr": "Accenteurs",
+          "description": "Passereaux discrets au bec fin. L'Accenteur alpin est un joyau des pelouses d'altitude.",
+          "silhouette": "passereau",
+          "count": 3,
+          "regularCount": 2,
+          "alpsCount": 2
+        },
+        {
+          "name": "Passeridae",
+          "fr": "Moineaux & niverolle alpine",
+          "description": "Passereaux granivores grégaires. La Niverolle alpine niche jusqu'à plus de 3 000 m.",
+          "silhouette": "passereau",
+          "count": 6,
+          "regularCount": 5,
+          "alpsCount": 5
+        },
+        {
+          "name": "Motacillidae",
+          "fr": "Bergeronnettes & pipits",
+          "description": "Passereaux élancés hochant sans cesse la queue (bergeronnettes) ou discrets des alpages (pipits).",
+          "silhouette": "passereau",
+          "count": 17,
+          "regularCount": 9,
+          "alpsCount": 8
+        },
+        {
+          "name": "Fringillidae",
+          "fr": "Pinsons, chardonneret, bouvreuil, bec-croisé, venturon & sizerin",
+          "description": "Passereaux granivores au bec conique robuste, très représentés dans les forêts alpines.",
+          "silhouette": "passereau",
+          "count": 22,
+          "regularCount": 15,
+          "alpsCount": 13
+        },
+        {
+          "name": "Calcariidae",
+          "fr": "Plectrophane des neiges & bruant lapon",
+          "description": "Passereaux arctiques hivernant parfois sur les côtes et sommets ventés.",
+          "silhouette": "passereau",
+          "count": 2,
+          "regularCount": 2,
+          "alpsCount": 1
+        },
+        {
+          "name": "Emberizidae",
+          "fr": "Bruants",
+          "description": "Passereaux chanteurs granivores des haies, prairies, roselières et adrets rocheux.",
+          "silhouette": "passereau",
+          "count": 16,
+          "regularCount": 6,
+          "alpsCount": 7
+        },
+        {
+          "name": "Passerellidae",
+          "fr": "Bruants américains",
+          "description": "Espèces accidentelles rares venues d'Amérique du Nord.",
+          "silhouette": "passereau",
+          "count": 2,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Icteridae",
+          "fr": "Orioles & carouges américains",
+          "description": "Espèces erratiques rares originaires d'Amérique.",
+          "silhouette": "passereau",
+          "count": 3,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Parulidae",
+          "fr": "Parulines américaines",
+          "description": "Petits passereaux insectivores colorés très rares et erratiques.",
+          "silhouette": "passereau",
+          "count": 10,
+          "regularCount": 0,
+          "alpsCount": 0
+        },
+        {
+          "name": "Cardinalidae",
+          "fr": "Passerins & tangaras américains",
+          "description": "Passereaux erratiques exceptionnels en France.",
+          "silhouette": "passereau",
+          "count": 2,
+          "regularCount": 0,
+          "alpsCount": 0
+        }
+      ]
+    }
+  ],
+  "alpineBelts": [
+    {
+      "id": "nival",
+      "name": "Étage Nival",
+      "rangeLabel": "> 2 800 m",
+      "minAlt": 2800,
+      "maxAlt": 4808,
+      "color": "#5B84A6",
+      "vegetation": "Rochers nus, éboulis instables, névés permanents, glaciers, lichens et rares coussins floraux (Renoncule des glaciers, Saxifrage).",
+      "climate": "Conditions polaires extrêmes : gel quasi nocturne toute l'année, vents violents, fort rayonnement UV, hiver de 8 à 10 mois.",
+      "seasonality": "Peuplé toute l'année par seulement quelques super-spécialistes (Lagopède alpin, Niverolle alpine, Chocard). Les rapaces le survolent en été.",
+      "observationTip": "Partez tôt le matin autour des cols d'altitude et névés en bordure de sentier. En hiver, gardez vos distances absolues pour ne pas épuiser la faune.",
+      "quietnessWarning": "Enjeu critique : un seul envol hivernal du Lagopède alpin lui coûte l'équivalent de plusieurs heures de recherche alimentaire sous la neige.",
+      "emblematicScientificNames": [
+        "Lagopus muta",
+        "Montifringilla nivalis",
+        "Pyrrhocorax graculus",
+        "Gypaetus barbatus",
+        "Tichodroma muraria"
+      ],
+      "emblematicIds": [
+        "lagopede-alpin",
+        "niverolle-alpine",
+        "chocard-a-bec-jaune",
+        "gypaete-barbu",
+        "tichodrome-echelette"
+      ]
+    },
+    {
+      "id": "alpin",
+      "name": "Étage Alpin",
+      "rangeLabel": "2 200 – 2 800 m",
+      "minAlt": 2200,
+      "maxAlt": 2800,
+      "color": "#4A7C6F",
+      "vegetation": "Pelouses alpines rases (carex courbé, fétuques), fleurs d'altitude (edelweiss, gentianes, soldanelles), éboulis et barres rocheuses.",
+      "climate": "Saison estivale très courte (2 à 3 mois sans neige), écarts thermiques journaliers importants, absence totale d'arbres.",
+      "seasonality": "Explose littéralement de vie de juin à septembre avec le retour des migrateurs (Traquet motteux, Monticole de roche, Pipit spioncelle).",
+      "observationTip": "Un des meilleurs étages pour apprendre à observer : visibilité à 360°, oiseaux souvent peu farouches posés sur les blocs rocheux !",
+      "quietnessWarning": "Restez sur les sentiers balisés pour protéger les nids au sol (Pipit spioncelle, Lagopède, Perdrix bartavelle) et les chiens toujours tenus en laisse.",
+      "emblematicScientificNames": [
+        "Prunella collaris",
+        "Anthus spinoletta",
+        "Oenanthe oenanthe",
+        "Alectoris graeca",
+        "Aquila chrysaetos",
+        "Pyrrhocorax pyrrhocorax"
+      ],
+      "emblematicIds": [
+        "accenteur-alpin",
+        "pipit-spioncelle",
+        "traquet-motteux",
+        "perdrix-bartavelle",
+        "aigle-royal",
+        "crave-a-bec-rouge"
+      ]
+    },
+    {
+      "id": "subalpin",
+      "name": "Étage Subalpin",
+      "rangeLabel": "1 600 – 2 200 m",
+      "minAlt": 1600,
+      "maxAlt": 2200,
+      "color": "#2E6B56",
+      "vegetation": "Mélèzes dorés, pins cembros (arolles), pins à crochets, épicéas clairsemés et landes à rhododendrons, myrtilles et genévriers nains.",
+      "climate": "Fort enneigement hivernal durable, air sec et lumineux, transition cruciale entre forêt fermée et alpages ouverts.",
+      "seasonality": "C'est l'étage de la plus haute biodiversité alpine spécialisée ! Parades printanières du Tétras lyre dès fin avril-mai.",
+      "observationTip": "Écoutez le Cassenoix moucheté dans les cembraies, le Merle à plastron en haut des mélèzes et scrutez les lisières à l'aube.",
+      "quietnessWarning": "Hiver critique pour le Tétras lyre qui passe 20 h/jour dans des igloos creusés dans la poudreuse : respectez strictement les zones de quiétude en ski de randonnée / raquettes !",
+      "emblematicScientificNames": [
+        "Lyrurus tetrix",
+        "Nucifraga caryocatactes",
+        "Carduelis citrinella",
+        "Turdus torquatus",
+        "Acanthis cabaret",
+        "Picoides tridactylus"
+      ],
+      "emblematicIds": [
+        "tetras-lyre",
+        "cassenoix-mouchete",
+        "venturon-montagnard",
+        "merle-a-plastron",
+        "pic-tridactyle"
+      ]
+    },
+    {
+      "id": "montagnard",
+      "name": "Étage Montagnard",
+      "rangeLabel": "800 – 1 600 m",
+      "minAlt": 800,
+      "maxAlt": 1600,
+      "color": "#1F5C4A",
+      "vegetation": "Grandes forêts d'épicéas (pessières), sapins pectinés, hêtres (hêtraie-sapinière), érables sycomores, prairies de fauche fleuries et torrents.",
+      "climate": "Précipitations abondantes, brouillards fréquents, atmosphère fraîche et ombragée en été.",
+      "seasonality": "Riche toute l'année : chœur forestier immense au printemps et refuges des oiseaux alpins descendus en hiver.",
+      "observationTip": "Utilisez surtout vos OREILLES ici ! Apprenez les trilles des roitelets, la Mésange huppée, le tambourinage du Pic noir et les cris du Cassenoix.",
+      "quietnessWarning": "Les vieux arbres morts et creux sont essentiels à la survie de la Chouette de Tengmalm, de la Chevêchette et du Pic tridactyle.",
+      "emblematicScientificNames": [
+        "Dryocopus martius",
+        "Glaucidium passerinum",
+        "Aegolius funereus",
+        "Loxia curvirostra",
+        "Tetrastes bonasia",
+        "Periparus ater",
+        "Lophophanes cristatus",
+        "Certhia familiaris",
+        "Cinclus cinclus"
+      ],
+      "emblematicIds": [
+        "pic-noir",
+        "chevechette-d-europe",
+        "chouette-de-tengmalm",
+        "bec-croise-des-sapins",
+        "gelinotte-des-bois",
+        "mesange-noire",
+        "mesange-huppee",
+        "grimpereau-des-bois",
+        "cincle-plongeur"
+      ]
+    },
+    {
+      "id": "collineen",
+      "name": "Étage Collinéen & Vallées",
+      "rangeLabel": "< 800 m",
+      "minAlt": 0,
+      "maxAlt": 800,
+      "color": "#789259",
+      "vegetation": "Chênaies, châtaigneraies, bocages, vergers, ripisylves fluviales, villages, zones humides et grands lacs péri-alpins (Léman, Bourget, Annecy).",
+      "climate": "Climat doux (voire méditerranéen dans les Alpes du Sud), grande variété de niches écologiques créées par l'eau et les lisières.",
+      "seasonality": "Lieu idéal pour débuter toute l'année, et zone de rassemblement hivernal des oiseaux d'eau et des passereaux descendus des crêtes.",
+      "observationTip": "Profitez des berges de lacs et rivières en hiver (grèbes, canards, cincle, martin-pêcheur) et des vergers/coteaux chauds au printemps (huppe, guêpier, bruants).",
+      "quietnessWarning": "Conservez les haies, vieux vergers et falaises de sable indispensables à la nidification du Guêpier, du Martin-pêcheur et de la Chevêche.",
+      "emblematicScientificNames": [
+        "Erithacus rubecula",
+        "Parus major",
+        "Alcedo atthis",
+        "Motacilla cinerea",
+        "Upupa epops",
+        "Falco tinnunculus",
+        "Buteo buteo",
+        "Ardea cinerea"
+      ],
+      "emblematicIds": [
+        "rougegorge-familier",
+        "mesange-charbonniere",
+        "martin-pecheur-d-europe",
+        "bergeronnette-des-ruisseaux",
+        "huppe-fasciee",
+        "faucon-crecerelle",
+        "buse-variable",
+        "heron-cendre"
+      ]
+    }
+  ],
+  "alpineMassifs": [
+    {
+      "id": "vanoise",
+      "name": "Parc national de la Vanoise",
+      "departments": "Savoie (73)",
+      "altitude": "1 280 – 3 855 m",
+      "highlights": [
+        "Gypaète barbu",
+        "Aigle royal",
+        "Lagopède alpin",
+        "Tétras lyre",
+        "Tichodrome échelette",
+        "Niverolle alpine"
+      ],
+      "bestSeason": "Juin à septembre (avifaune alpine) & décembre-janvier (Gypaète)",
+      "description": "Premier parc national de France, joyau des Alpes du Nord reliant les glaciers de haute altitude aux cembraies riches en Cassenoix et Tétras lyre."
+    },
+    {
+      "id": "ecrins",
+      "name": "Parc national des Écrins",
+      "departments": "Isère (38) & Hautes-Alpes (05)",
+      "altitude": "800 – 4 102 m",
+      "highlights": [
+        "Aigle royal",
+        "Gypaète barbu",
+        "Chocard à bec jaune",
+        "Monticole de roche",
+        "Perdrix bartavelle",
+        "Pic tridactyle"
+      ],
+      "bestSeason": "Mai à août",
+      "description": "Vaste massif sauvage à la rencontre des influences nord-alpines et méditerranéennes : immense diversité altitudinale du collinéen au nival."
+    },
+    {
+      "id": "mercantour",
+      "name": "Parc national du Mercantour",
+      "departments": "Alpes-Maritimes (06) & Alpes-de-Haute-Provence (04)",
+      "altitude": "490 – 3 143 m",
+      "highlights": [
+        "Gypaète barbu",
+        "Aigle royal",
+        "Circaète Jean-le-Blanc",
+        "Tétras lyre",
+        "Perdrix bartavelle",
+        "Petit-duc scops"
+      ],
+      "bestSeason": "Avril à septembre",
+      "description": "Un carrefour biogéographique exceptionnel où les oiseaux des neiges côtoient presque les espèces méridionales et méditerranéennes !"
+    },
+    {
+      "id": "mont_blanc",
+      "name": "Mont-Blanc & Aiguilles Rouges",
+      "departments": "Haute-Savoie (74)",
+      "altitude": "1 000 – 4 808 m",
+      "highlights": [
+        "Gypaète barbu",
+        "Niverolle alpine",
+        "Lagopède alpin",
+        "Accenteur alpin",
+        "Tichodrome échelette",
+        "Cassenoix moucheté"
+      ],
+      "bestSeason": "Juin à octobre",
+      "description": "Toit de l'Europe occidentale : les réserves naturelles des Aiguilles Rouges et de Sixt-Passy offrent des observations grandioses de haute montagne."
+    },
+    {
+      "id": "queyras",
+      "name": "Parc naturel régional du Queyras",
+      "departments": "Hautes-Alpes (05)",
+      "altitude": "900 – 3 841 m",
+      "highlights": [
+        "Lagopède alpin",
+        "Venturon montagnard",
+        "Cassenoix moucheté",
+        "Crave à bec rouge",
+        "Monticole de roche",
+        "Bruant fou"
+      ],
+      "bestSeason": "Mai à septembre",
+      "description": "Vallée haute et exceptionnellement ensoleillée aux célèbres forêts de mélèzes et pins cembros — paradis du Cassenoix et du Venturon."
+    },
+    {
+      "id": "vercors",
+      "name": "Massif du Vercors & Baronnies",
+      "departments": "Isère (38), Drôme (26) & Hautes-Alpes (05)",
+      "altitude": "250 – 2 341 m",
+      "highlights": [
+        "Vautour fauve",
+        "Vautour moine",
+        "Vautour percnoptère",
+        "Tétras lyre",
+        "Gélinotte des bois",
+        "Chevêchette d'Europe"
+      ],
+      "bestSeason": "Avril à octobre",
+      "description": "Immenses plateaux calcaires préalpins et falaises vertigineuses : haut lieu français du retour des 4 espèces de vautours !"
+    },
+    {
+      "id": "defile_ecluse",
+      "name": "Défilé de l'Écluse & Lacs Alpins",
+      "departments": "Haute-Savoie (74) / Savoie (73) / Ain (01)",
+      "altitude": "230 – 1 600 m",
+      "highlights": [
+        "Milan royal",
+        "Balbuzard pêcheur",
+        "Grèbe huppé",
+        "Cincle plongeur",
+        "Grand Cormoran",
+        "Martin-pêcheur d'Europe"
+      ],
+      "bestSeason": "Septembre à novembre (migration) & hiver (lacs)",
+      "description": "L'un des plus célèbres corridors de migration post-nuptiale d'Europe pour les rapaces, complété par les grands lacs (Léman, Bourget, Annecy)."
+    }
+  ],
+  "learningPaths": [
+    {
+      "id": "incontournables_france",
+      "title": "Les 30 incontournables de France",
+      "subtitle": "Fondations indispensables pour tout débutant",
+      "level": "debutant",
+      "color": "#1F5C4A",
+      "icon": "sparkles",
+      "description": "Les espèces les plus communes et emblématiques de nos campagnes, villes, rivières et forêts pour acquérir des réflexes solides d'identification.",
+      "birdIds": [
+        "cygne-tubercule",
+        "canard-colvert",
+        "faisan-de-colchide",
+        "flamant-rose",
+        "grebe-huppe",
+        "coucou-gris",
+        "tourterelle-turque",
+        "pigeon-ramier",
+        "gallinule-poule-d-eau",
+        "foulque-macroule",
+        "mouette-rieuse",
+        "cigogne-blanche",
+        "grand-cormoran",
+        "heron-cendre",
+        "martinet-noir",
+        "effraie-des-clochers",
+        "chouette-hulotte",
+        "milan-royal",
+        "buse-variable",
+        "huppe-fasciee",
+        "rollier-d-europe",
+        "guepier-d-europe",
+        "martin-pecheur-d-europe",
+        "torcol-fourmilier",
+        "pic-vert",
+        "pic-noir",
+        "pic-epeiche",
+        "faucon-crecerelle",
+        "loriot-d-europe",
+        "geai-des-chenes",
+        "pie-bavarde",
+        "choucas-des-tours",
+        "corneille-noire",
+        "mesange-bleue",
+        "mesange-charbonniere",
+        "mesange-noire",
+        "mesange-huppee",
+        "hirondelle-rustique",
+        "hirondelle-de-fenetre",
+        "orite-a-longue-queue",
+        "pouillot-veloce",
+        "fauvette-a-tete-noire",
+        "sittelle-torchepot",
+        "troglodyte-mignon",
+        "etourneau-sansonnet",
+        "cincle-plongeur",
+        "grive-musicienne",
+        "merle-noir",
+        "rougegorge-familier",
+        "rossignol-philomele",
+        "tarier-patre",
+        "moineau-domestique",
+        "bergeronnette-grise",
+        "pinson-des-arbres",
+        "chardonneret-elegant",
+        "bruant-jaune"
+      ]
+    },
+    {
+      "id": "oiseaux_alpes",
+      "title": "Les Joyaux des Alpes",
+      "subtitle": "Reconnaître l'avifaune montagnarde de A à Z",
+      "level": "intermediaire",
+      "color": "#2B5B84",
+      "icon": "mountain",
+      "description": "Du Cincle des torrents jusqu'à la Niverolle des névés : toutes les espèces signatures des massifs alpins français.",
+      "birdIds": [
+        "gelinotte-des-bois",
+        "lagopede-alpin",
+        "tetras-lyre",
+        "perdrix-bartavelle",
+        "coucou-gris",
+        "martinet-a-ventre-blanc",
+        "chouette-de-tengmalm",
+        "chevechette-d-europe",
+        "pic-noir",
+        "pic-tridactyle",
+        "pie-grieche-ecorcheur",
+        "chocard-a-bec-jaune",
+        "crave-a-bec-rouge",
+        "cassenoix-mouchete",
+        "grand-corbeau",
+        "mesange-noire",
+        "mesange-huppee",
+        "mesange-boreale",
+        "hirondelle-de-rochers",
+        "hirondelle-de-fenetre",
+        "roitelet-huppe",
+        "tichodrome-echelette",
+        "grimpereau-des-bois",
+        "cincle-plongeur",
+        "grive-draine",
+        "merle-a-plastron",
+        "rougequeue-noir",
+        "monticole-de-roche",
+        "tarier-des-pres",
+        "traquet-motteux",
+        "accenteur-alpin",
+        "niverolle-alpine",
+        "bergeronnette-des-ruisseaux",
+        "pipit-spioncelle",
+        "bouvreuil-pivoine",
+        "linotte-melodieuse",
+        "bec-croise-des-sapins",
+        "venturon-montagnard",
+        "tarin-des-aulnes",
+        "bruant-fou"
+      ]
+    },
+    {
+      "id": "hauts_sommets",
+      "title": "Maîtres des Hauts Sommets (> 2 000 m)",
+      "subtitle": "Étages alpin & nival",
+      "level": "intermediaire",
+      "color": "#5B84A6",
+      "icon": "snowflake",
+      "description": "Apprenez à identifier les espèces extrêmes qui bravent le vent, la neige et le froid sur les crêtes et glaciers.",
+      "birdIds": [
+        "lagopede-alpin",
+        "gypaete-barbu",
+        "aigle-royal",
+        "chocard-a-bec-jaune",
+        "crave-a-bec-rouge",
+        "tichodrome-echelette",
+        "traquet-motteux",
+        "accenteur-alpin",
+        "niverolle-alpine",
+        "pipit-spioncelle",
+        "bruant-des-neiges"
+      ]
+    },
+    {
+      "id": "geants_alpes",
+      "title": "Les Géants Planeurs",
+      "subtitle": "Gypaète, Aigle royal, vautours & Grand Corbeau",
+      "level": "debutant",
+      "color": "#C97A1B",
+      "icon": "feather",
+      "description": "Distinguer au premier coup d'œil les silhouettes majestueuses planant dans les courants thermiques alpins.",
+      "birdIds": [
+        "grand-duc-d-europe",
+        "gypaete-barbu",
+        "vautour-percnoptere",
+        "vautour-moine",
+        "vautour-fauve",
+        "circaete-jean-le-blanc",
+        "aigle-royal",
+        "grand-corbeau"
+      ]
+    },
+    {
+      "id": "forets_coniferes",
+      "title": "Forêts de Conifères & Subalpin",
+      "subtitle": "Pics, mésanges, roitelets & bec-croisé",
+      "level": "intermediaire",
+      "color": "#2E6B56",
+      "icon": "trees",
+      "description": "Plongez dans l'ambiance sonore et visuelle des pessières, sapinières, mélézins et cembraies de montagne.",
+      "birdIds": [
+        "gelinotte-des-bois",
+        "grand-tetras",
+        "tetras-lyre",
+        "chouette-de-tengmalm",
+        "chevechette-d-europe",
+        "autour-des-palombes",
+        "pic-noir",
+        "pic-tridactyle",
+        "pic-epeiche",
+        "cassenoix-mouchete",
+        "mesange-noire",
+        "mesange-huppee",
+        "mesange-boreale",
+        "roitelet-a-triple-bandeau",
+        "roitelet-huppe",
+        "sittelle-corse",
+        "grimpereau-des-bois",
+        "grive-draine",
+        "merle-a-plastron",
+        "pinson-des-arbres",
+        "bouvreuil-pivoine",
+        "bec-croise-des-sapins",
+        "venturon-montagnard",
+        "tarin-des-aulnes"
+      ]
+    },
+    {
+      "id": "rapaces_france",
+      "title": "École des Rapaces Diurnes",
+      "subtitle": "Aigles, buses, milans, faucons & busards",
+      "level": "intermediaire",
+      "color": "#8C4A27",
+      "icon": "eye",
+      "description": "Apprenez les clés de silhouettes en vol : queue échancrée, dièdre des ailes, vol stationnaire et proportions.",
+      "birdIds": [
+        "balbuzard-pecheur",
+        "gypaete-barbu",
+        "vautour-percnoptere",
+        "vautour-moine",
+        "vautour-fauve",
+        "circaete-jean-le-blanc",
+        "aigle-royal",
+        "epervier-d-europe",
+        "autour-des-palombes",
+        "busard-des-roseaux",
+        "milan-royal",
+        "milan-noir",
+        "buse-variable",
+        "faucon-crecerelle",
+        "faucon-hobereau",
+        "faucon-pelerin"
+      ]
+    },
+    {
+      "id": "nocturnes_france",
+      "title": "Chouettes & Hiboux de la Nuit",
+      "subtitle": "De la minuscule Chevêchette au Grand-duc",
+      "level": "avance",
+      "color": "#3D405B",
+      "icon": "moon",
+      "description": "Maîtrisez les rapaces nocturnes de plaine et de montagne par leurs silhouettes, leurs yeux et leurs chants.",
+      "birdIds": [
+        "effraie-des-clochers",
+        "chouette-de-tengmalm",
+        "cheveche-d-athena",
+        "chevechette-d-europe",
+        "petit-duc-scops",
+        "hibou-moyen-duc",
+        "grand-duc-d-europe",
+        "chouette-hulotte"
+      ]
+    },
+    {
+      "id": "jardins_france",
+      "title": "Oiseaux du Jardin & Mangeoires",
+      "subtitle": "Apprendre depuis sa fenêtre toute l'année",
+      "level": "debutant",
+      "color": "#6B8E4E",
+      "icon": "home",
+      "description": "Mésanges, rougegorge, pinsons, pics, merles et fauvettes : transformez votre balcon ou jardin en salle de classe naturelle.",
+      "birdIds": [
+        "tourterelle-turque",
+        "pigeon-ramier",
+        "martinet-noir",
+        "pic-vert",
+        "pic-epeiche",
+        "geai-des-chenes",
+        "pie-bavarde",
+        "mesange-bleue",
+        "mesange-charbonniere",
+        "mesange-nonnette",
+        "hirondelle-rustique",
+        "hirondelle-de-fenetre",
+        "orite-a-longue-queue",
+        "pouillot-fitis",
+        "pouillot-veloce",
+        "fauvette-a-tete-noire",
+        "roitelet-a-triple-bandeau",
+        "sittelle-torchepot",
+        "grimpereau-des-jardins",
+        "troglodyte-mignon",
+        "etourneau-sansonnet",
+        "grive-musicienne",
+        "merle-noir",
+        "rougegorge-familier",
+        "rougequeue-noir",
+        "moineau-domestique",
+        "bergeronnette-grise",
+        "pinson-des-arbres",
+        "grosbec-casse-noyaux",
+        "bouvreuil-pivoine",
+        "verdier-d-europe",
+        "chardonneret-elegant"
+      ]
+    },
+    {
+      "id": "zones_humides_france",
+      "title": "Lacs, Étangs & Zones Humides",
+      "subtitle": "Hérons, aigrettes, grèbes, canards & foulques",
+      "level": "debutant",
+      "color": "#2E6F8E",
+      "icon": "waves",
+      "description": "Échassiers, plongeurs et oiseaux d'eau des rivières, marais et grands lacs alpins.",
+      "birdIds": [
+        "cygne-tubercule",
+        "canard-colvert",
+        "flamant-rose",
+        "grebe-huppe",
+        "grue-cendree",
+        "gallinule-poule-d-eau",
+        "foulque-macroule",
+        "mouette-rieuse",
+        "goeland-leucophee",
+        "cigogne-blanche",
+        "grand-cormoran",
+        "aigrette-garzette",
+        "grande-aigrette",
+        "heron-cendre",
+        "balbuzard-pecheur",
+        "busard-des-roseaux",
+        "martin-pecheur-d-europe"
+      ]
+    },
+    {
+      "id": "falaises_torrents",
+      "title": "Falaises, Gorges & Torrents",
+      "subtitle": "Tichodrome, Cincle, Monticole & Hirondelle de rochers",
+      "level": "intermediaire",
+      "color": "#5C6B73",
+      "icon": "compass",
+      "description": "Les spécialistes virtuoses des parois calcaires verticales et des eaux vives oxygénées.",
+      "birdIds": [
+        "martinet-a-ventre-blanc",
+        "grand-duc-d-europe",
+        "martin-pecheur-d-europe",
+        "faucon-pelerin",
+        "hirondelle-de-rochers",
+        "tichodrome-echelette",
+        "cincle-plongeur",
+        "rougequeue-noir",
+        "monticole-de-roche",
+        "bergeronnette-des-ruisseaux"
+      ]
+    },
+    {
+      "id": "corvides_france",
+      "title": "Les Corvidés de France",
+      "subtitle": "Corbeaux, corneilles, chocards, crave & cassenoix",
+      "level": "intermediaire",
+      "color": "#2D3142",
+      "icon": "layers",
+      "description": "Ne confondez plus jamais une Corneille noire avec un Freux, un Grand Corbeau ou un Chocard !",
+      "birdIds": [
+        "chocard-a-bec-jaune",
+        "crave-a-bec-rouge",
+        "geai-des-chenes",
+        "pie-bavarde",
+        "cassenoix-mouchete",
+        "choucas-des-tours",
+        "corbeau-freux",
+        "grand-corbeau",
+        "corneille-noire"
+      ]
+    },
+    {
+      "id": "gallinaces_montagne",
+      "title": "Gallinacés de Montagne",
+      "subtitle": "Lagopède, Tétras lyre, Grand Tétras, Gélinotte & Bartavelle",
+      "level": "avance",
+      "color": "#7F5539",
+      "icon": "shield",
+      "description": "Un groupe patrimonial exceptionnel, bio-indicateur majeur de la santé des milieux alpins.",
+      "birdIds": [
+        "gelinotte-des-bois",
+        "lagopede-alpin",
+        "grand-tetras",
+        "tetras-lyre",
+        "perdrix-grise",
+        "perdrix-bartavelle"
+      ]
+    }
+  ],
+  "confusionDuels": [
+    {
+      "id": "chocard_vs_crave",
+      "title": "Chocard à bec jaune vs Crave à bec rouge",
+      "category": "Alpes",
+      "scientificNames": [
+        "Pyrrhocorax graculus",
+        "Pyrrhocorax pyrrhocorax"
+      ],
+      "summary": "Les deux acrobates noirs à pattes rouges des parois alpines.",
+      "keyRule": "chOcard = bec cOurt et d'Or (jaune) ; cRAve = bec Rouge et ArquÉ (long et courbé).",
+      "birdIds": [
+        "chocard-a-bec-jaune",
+        "crave-a-bec-rouge"
+      ]
+    },
+    {
+      "id": "geants_alpins",
+      "title": "Gypaète barbu vs Aigle royal vs Vautour fauve",
+      "category": "Rapaces alpins",
+      "scientificNames": [
+        "Gypaetus barbatus",
+        "Aquila chrysaetos",
+        "Gyps fulvus"
+      ],
+      "summary": "Les trois seigneurs des ascendances thermiques alpines vus de loin.",
+      "keyRule": "Regardez d'abord la QUEUE : losange longue = Gypaète ; rectangulaire longue = Aigle royal ; très courte carrée = Vautour fauve.",
+      "birdIds": [
+        "gypaete-barbu",
+        "aigle-royal",
+        "vautour-fauve"
+      ]
+    },
+    {
+      "id": "corvides_noirs",
+      "title": "Corneille noire vs Corbeau freux vs Grand Corbeau",
+      "category": "Corvidés",
+      "scientificNames": [
+        "Corvus corone",
+        "Corvus frugilegus",
+        "Corvus corax"
+      ],
+      "summary": "Identifier les grands corvidés tout noirs au sol ou en vol.",
+      "keyRule": "Base du bec nue blanchâtre = Freux ; queue en losange + cri grave « korrk » = Grand Corbeau ; solitaire/couple bec noir = Corneille.",
+      "birdIds": [
+        "corneille-noire",
+        "corbeau-freux",
+        "grand-corbeau"
+      ]
+    },
+    {
+      "id": "hirondelles_martinet",
+      "title": "Hirondelle rustique vs Fenêtre vs Rochers",
+      "category": "Vol aérien",
+      "scientificNames": [
+        "Hirundo rustica",
+        "Delichon urbicum",
+        "Ptyonoprogne rupestris"
+      ],
+      "summary": "Distinguer les trois hirondelles les plus fréquentes en France et en montagne.",
+      "keyRule": "Gorge rouge + longs filets = Rustique ; croupion blanc pur = Fenêtre ; brun terne à fenêtres blanches sur la queue = Rochers.",
+      "birdIds": [
+        "hirondelle-rustique",
+        "hirondelle-de-fenetre",
+        "hirondelle-de-rochers"
+      ]
+    },
+    {
+      "id": "martinets",
+      "title": "Martinet noir vs Martinet à ventre blanc",
+      "category": "Vol aérien",
+      "scientificNames": [
+        "Apus apus",
+        "Tachymarptis melba"
+      ],
+      "summary": "Les rois du vol continu en ailes en faux.",
+      "keyRule": "Tout sombre + cri strident « svii » = Martinet noir ; beaucoup plus grand + ventre blanc pur + trille en rire = Ventre blanc.",
+      "birdIds": [
+        "martinet-noir",
+        "martinet-a-ventre-blanc"
+      ]
+    },
+    {
+      "id": "gallinaces_alpes",
+      "title": "Lagopède alpin vs Tétras lyre vs Perdrix bartavelle",
+      "category": "Alpes",
+      "scientificNames": [
+        "Lagopus muta",
+        "Lyrurus tetrix",
+        "Alectoris graeca"
+      ],
+      "summary": "Les grands gallinacés patrimoniaux de nos montagnes.",
+      "keyRule": "Ailes blanches toute l'année (> 2 000 m) = Lagopède ; queue en lyre noire/flancs subalpins = Tétras lyre ; flancs rayés + collier noir + bec rouge = Bartavelle.",
+      "birdIds": [
+        "lagopede-alpin",
+        "tetras-lyre",
+        "perdrix-bartavelle"
+      ]
+    },
+    {
+      "id": "milans_buse",
+      "title": "Milan royal vs Milan noir vs Buse variable",
+      "category": "Rapaces",
+      "scientificNames": [
+        "Milvus milvus",
+        "Milvus migrans",
+        "Buteo buteo"
+      ],
+      "summary": "Les trois planeurs les plus fréquemment confondus en France.",
+      "keyRule": "Queue fortement fourchue rousse + fenêtres blanches = Milan royal ; queue légèrement échancrée brune = Milan noir ; queue arrondie/éventail = Buse variable.",
+      "birdIds": [
+        "milan-royal",
+        "milan-noir",
+        "buse-variable"
+      ]
+    },
+    {
+      "id": "echassiers_blancs",
+      "title": "Grande Aigrette vs Aigrette garzette vs Cigogne blanche",
+      "category": "Zones humides",
+      "scientificNames": [
+        "Ardea alba",
+        "Egretta garzetta",
+        "Ciconia ciconia"
+      ],
+      "summary": "Distinguer les grands échassiers blancs en un clin d'œil.",
+      "keyRule": "Bec rouge + rémiges noires + cou tendu = Cigogne ; bec jaune + pattes sombres = Grande Aigrette ; bec noir + pieds jaunes = Garzette.",
+      "birdIds": [
+        "grande-aigrette",
+        "aigrette-garzette",
+        "cigogne-blanche"
+      ]
+    },
+    {
+      "id": "foulque_poule_eau",
+      "title": "Foulque macroule vs Gallinule poule-d'eau",
+      "category": "Zones humides",
+      "scientificNames": [
+        "Fulica atra",
+        "Gallinula chloropus"
+      ],
+      "summary": "La confusion la plus célèbre des étangs et parcs urbains.",
+      "keyRule": "Plaque frontale et bec BLANC PUR = Foulque ; bec ROUGE à pointe jaune + trait blanc sur les flancs = Poule d'eau.",
+      "birdIds": [
+        "foulque-macroule",
+        "gallinule-poule-d-eau"
+      ]
+    },
+    {
+      "id": "mesanges_grises",
+      "title": "Mésange nonnette vs Mésange boréale",
+      "category": "Expert",
+      "scientificNames": [
+        "Poecile palustris",
+        "Poecile montanus"
+      ],
+      "summary": "Le duel le plus célèbre de l'ornithologie française !",
+      "keyRule": "Voix d'abord ! « pitchou ! » brillant + calotte lustrée = Nonnette ; « dèèh-dèèh » nasillard + panneau pâle sur l'aile + conifères = Boréale.",
+      "birdIds": [
+        "mesange-nonnette",
+        "mesange-boreale"
+      ]
+    },
+    {
+      "id": "grimpereaux",
+      "title": "Grimpereau des bois vs Grimpereau des jardins",
+      "category": "Expert",
+      "scientificNames": [
+        "Certhia familiaris",
+        "Certhia brachydactyla"
+      ],
+      "summary": "Deux sosies couleur écorce montant en spirale sur les troncs.",
+      "keyRule": "Ventre blanc pur + altitude/conifères + long chant fluide = des bois ; flancs beiges + plaine/parcs + chant bref saccadé = des jardins.",
+      "birdIds": [
+        "grimpereau-des-bois",
+        "grimpereau-des-jardins"
+      ]
+    },
+    {
+      "id": "roitelets",
+      "title": "Roitelet huppé vs Roitelet à triple bandeau",
+      "category": "Forêts",
+      "scientificNames": [
+        "Regulus regulus",
+        "Regulus ignicapilla"
+      ],
+      "summary": "Nos deux plus petits oiseaux d'Europe (5 grammes).",
+      "keyRule": "Regardez l'œil : visage uni doux = Huppé ; sourcil blanc éclatant + trait noir à l'œil = Triple bandeau.",
+      "birdIds": [
+        "roitelet-huppe",
+        "roitelet-a-triple-bandeau"
+      ]
+    },
+    {
+      "id": "merles",
+      "title": "Merle noir vs Merle à plastron",
+      "category": "Alpes",
+      "scientificNames": [
+        "Turdus merula",
+        "Turdus torquatus"
+      ],
+      "summary": "Le cousin montagnard du merle de nos jardins.",
+      "keyRule": "Croissant blanc éclatant sur la poitrine + panneau argenté sur l'aile en altitude = Merle à plastron.",
+      "birdIds": [
+        "merle-noir",
+        "merle-a-plastron"
+      ]
+    },
+    {
+      "id": "petites_chouettes_alpines",
+      "title": "Chevêchette d'Europe vs Chouette de Tengmalm vs Chevêche d'Athéna",
+      "category": "Nocturnes",
+      "scientificNames": [
+        "Glaucidium passerinum",
+        "Aegolius funereus",
+        "Athene noctua"
+      ],
+      "summary": "Les trois petites chouettes sans aigrettes à ne pas confondre.",
+      "keyRule": "Taille d'étourneau + pessière diurne = Chevêchette ; disque rond étonné nocturne en altitude = Tengmalm ; vergers et bocage de plaine = Chevêche.",
+      "birdIds": [
+        "chevechette-d-europe",
+        "chouette-de-tengmalm",
+        "cheveche-d-athena"
+      ]
+    },
+    {
+      "id": "faucons",
+      "title": "Faucon crécerelle vs Faucon pèlerin vs Faucon hobereau",
+      "category": "Rapaces",
+      "scientificNames": [
+        "Falco tinnunculus",
+        "Falco peregrinus",
+        "Falco subbuteo"
+      ],
+      "summary": "Identifier nos trois faucons communs en vol.",
+      "keyRule": "Vol stationnaire + dos roux = Crécerelle ; épaules larges + moustache noire + piqués = Pèlerin ; ultra-fin + culottes rousses = Hobereau.",
+      "birdIds": [
+        "faucon-crecerelle",
+        "faucon-pelerin",
+        "faucon-hobereau"
+      ]
+    },
+    {
+      "id": "bergeronnettes",
+      "title": "Bergeronnette grise vs Bergeronnette des ruisseaux",
+      "category": "Torrents",
+      "scientificNames": [
+        "Motacilla alba",
+        "Motacilla cinerea"
+      ],
+      "summary": "Deux élégantes hoche-queues très visibles en montagne.",
+      "keyRule": "Noir, blanc et gris sans jaune = Grise ; dos gris + ventre jaune citron vif + très longue queue au bord des torrents = Des ruisseaux.",
+      "birdIds": [
+        "bergeronnette-grise",
+        "bergeronnette-des-ruisseaux"
+      ]
+    }
+  ]
+}

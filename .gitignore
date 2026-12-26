@@ -1,0 +1,21 @@
+# Dépendances & build
+node_modules/
+dist/
+
+# Environnement & logs
+.env
+.env.*
+*.log
+
+# Python cache
+scripts/__pycache__/
+*.pyc
+
+# Système & éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Note : public/data/birds.json et public/data/taxonomy.json sont volontairement
+# versionnés afin que Portainer puisse builder directement depuis GitHub sans Python.

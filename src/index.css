@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-parchment: #f7f5f0;
+  --color-card: #ffffff;
+  --color-stone: #e6e1d6;
+  --color-stone-deep: #d3cbb9;
+  --color-ink: #1b2823;
+  --color-ink-muted: #52615b;
+  --color-pine: #1f5c4a;
+  --color-pine-dark: #164437;
+  --color-pine-soft: #e6f0ec;
+  --color-glacier: #2b5b84;
+  --color-glacier-soft: #e7f0f7;
+  --color-ochre: #c97a1b;
+  --color-ochre-soft: #fdf2e3;
+  --color-crimson: #9e2f2f;
+
+  --color-night-bg: #101714;
+  --color-night-card: #18231e;
+  --color-night-elevated: #202e28;
+  --color-night-border: #2c3d36;
+  --color-night-ink: #eef2ef;
+  --color-night-muted: #9eb0a8;
+
+  --font-serif: "Fraunces", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(82, 97, 91, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(82, 97, 91, 0.48);
+}
+
+/* 3D Flashcard Flip */
+.perspective-1000 {
+  perspective: 1200px;
+}
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Leaflet map tweaks */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #dce6e1;
+  z-index: 1;
+}
+.dark .leaflet-container {
+  background: #14201c;
+}

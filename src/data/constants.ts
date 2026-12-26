@@ -1,0 +1,268 @@
+import type {
+  AlpineTier,
+  AltitudeBeltId,
+  BirdColor,
+  Difficulty,
+  HabitatId,
+  PresenceCode,
+  SilhouetteId,
+  SizeClass,
+} from '../types/bird';
+
+export const HABITAT_LABELS: Record<HabitatId, string> = {
+  haute_montagne: 'Haute montagne & alpages',
+  foret_coniferes: 'Forêts de conifères',
+  foret_feuillus: 'Forêts de feuillus',
+  zones_humides: 'Zones humides & lacs',
+  littoral_mer: 'Littoral & haute mer',
+  plaines_bocages: 'Plaines, prairies & bocages',
+  villes_jardins: 'Villes, villages & jardins',
+  mediterranee: 'Méditerranée & garrigue',
+  falaises_rochers: 'Falaises, gorges & rochers',
+  torrents_rivieres: 'Torrents & rivières',
+};
+
+export const ALTITUDE_BELT_LABELS: Record<AltitudeBeltId, string> = {
+  nival: 'Nival (> 2 800 m)',
+  alpin: 'Alpin (2 200 – 2 800 m)',
+  subalpin: 'Subalpin (1 600 – 2 200 m)',
+  montagnard: 'Montagnard (800 – 1 600 m)',
+  collineen: 'Collinéen (< 800 m)',
+};
+
+export const ALPINE_TIER_META: Record<
+  AlpineTier,
+  { label: string; badge: string; className: string }
+> = {
+  specialiste: {
+    label: 'Spécialiste alpin',
+    badge: 'Alpin ★',
+    className:
+      'bg-glacier text-white dark:bg-sky-700 dark:text-sky-50',
+  },
+  montagnard: {
+    label: 'Montagnard',
+    badge: 'Montagne',
+    className:
+      'bg-glacier-soft text-glacier border border-glacier/25 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800/50',
+  },
+  present: {
+    label: 'Présent dans les Alpes',
+    badge: 'Alpes',
+    className:
+      'bg-pine-soft text-pine border border-pine/20 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800/50',
+  },
+  plaines: {
+    label: 'Plaines & côtes',
+    badge: 'Plaine / Côte',
+    className:
+      'bg-stone/70 text-ink-muted dark:bg-night-elevated dark:text-night-muted',
+  },
+  erratique: {
+    label: 'Erratique / occasionnel',
+    badge: 'Erratique',
+    className:
+      'bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800/40',
+  },
+};
+
+export const SILHOUETTE_LABELS: Record<SilhouetteId, string> = {
+  passereau: 'Passereau',
+  rapace_diurne: 'Rapace diurne',
+  rapace_nocturne: 'Chouette / Hibou',
+  oiseau_eau: 'Oiseau d’eau (canard, grèbe, cormoran)',
+  limicole_echassier: 'Échassier / Limicole',
+  gallinace: 'Gallinacé (tétras, lagopède, perdrix)',
+  pic_grimpeur: 'Pic / Grimpeur',
+  corvide: 'Corvidé (corbeau, chocard, pie, geai)',
+  oiseau_marin: 'Oiseau marin (goéland, mouette, puffin)',
+  colombe_coucou: 'Pigeon / Tourterelle / Coucou',
+  martinet_hirondelle: 'Hirondelle / Martinet',
+};
+
+export const SIZE_CLASS_META: Record<
+  SizeClass,
+  { label: string; ref: string; cmRange: string }
+> = {
+  tres_petit: { label: 'Très petit', ref: 'Roitelet – Mésange', cmRange: '< 14 cm' },
+  petit: { label: 'Petit', ref: 'Moineau – Rougequeue', cmRange: '14 – 20 cm' },
+  moyen: { label: 'Moyen', ref: 'Merle – Pigeon', cmRange: '21 – 40 cm' },
+  grand: { label: 'Grand', ref: 'Corneille – Buse', cmRange: '41 – 70 cm' },
+  tres_grand: { label: 'Très grand', ref: 'Héron – Aigle – Gypaète', cmRange: '> 70 cm' },
+};
+
+export const COLOR_META: Record<BirdColor, { label: string; hex: string; border?: boolean }> = {
+  noir: { label: 'Noir', hex: '#1c1f1e' },
+  blanc: { label: 'Blanc', hex: '#f8fafc', border: true },
+  gris: { label: 'Gris', hex: '#7c878e' },
+  brun: { label: 'Brun', hex: '#7a5230' },
+  roux: { label: 'Roux / Orange', hex: '#c86a2b' },
+  jaune: { label: 'Jaune', hex: '#d8a726' },
+  bleu: { label: 'Bleu', hex: '#2e6f9e' },
+  vert: { label: 'Vert', hex: '#3d7a4a' },
+  rouge: { label: 'Rouge', hex: '#b5332a' },
+};
+
+export const DIFFICULTY_META: Record<Difficulty, { label: string; className: string }> = {
+  debutant: {
+    label: 'Débutant',
+    className: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/50',
+  },
+  intermediaire: {
+    label: 'Intermédiaire',
+    className: 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/50 dark:text-sky-200 dark:border-sky-800/50',
+  },
+  avance: {
+    label: 'Avancé',
+    className: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/50',
+  },
+  expert: {
+    label: 'Expert',
+    className: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-800/50',
+  },
+};
+
+export const PRESENCE_META: Record<PresenceCode, { label: string; short: string; className: string }> = {
+  NI: {
+    label: 'Nicheur en France',
+    short: 'NI',
+    className: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200',
+  },
+  HI: {
+    label: 'Hivernant en France',
+    short: 'HI',
+    className: 'bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-200',
+  },
+  PA: {
+    label: 'De passage / migrateur',
+    short: 'PA',
+    className: 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200',
+  },
+};
+
+export const IUCN_META: Record<
+  string,
+  { label: string; description: string; className: string; rank: number }
+> = {
+  EX: {
+    label: 'Éteint',
+    description: 'Aucun individu vivant connu dans le monde.',
+    className: 'bg-zinc-900 text-white',
+    rank: 9,
+  },
+  RE: {
+    label: 'Disparu localement',
+    description: 'Espèce éteinte en France métropolitaine.',
+    className: 'bg-purple-900 text-white',
+    rank: 8,
+  },
+  CR: {
+    label: 'En danger critique',
+    description: 'Risque extrêmement élevé de disparition.',
+    className: 'bg-red-700 text-white',
+    rank: 7,
+  },
+  EN: {
+    label: 'En danger',
+    description: 'Risque très élevé de disparition.',
+    className: 'bg-orange-600 text-white',
+    rank: 6,
+  },
+  VU: {
+    label: 'Vulnérable',
+    description: 'Risque élevé de disparition à moyen terme.',
+    className: 'bg-amber-500 text-zinc-950',
+    rank: 5,
+  },
+  NT: {
+    label: 'Quasi menacé',
+    description: 'Proche des seuils de menace.',
+    className: 'bg-lime-600 text-white',
+    rank: 4,
+  },
+  LC: {
+    label: 'Préoccupation mineure',
+    description: 'Population actuellement jugée stable ou abondante.',
+    className: 'bg-emerald-700 text-white',
+    rank: 3,
+  },
+  DD: {
+    label: 'Données insuffisantes',
+    description: 'Informations trop limitées pour évaluer le risque.',
+    className: 'bg-slate-500 text-white',
+    rank: 2,
+  },
+  NA: {
+    label: 'Non applicable',
+    description: 'Espèce erratique ou non soumise à l’évaluation régionale.',
+    className: 'bg-stone-deep text-ink dark:bg-zinc-700 dark:text-zinc-200',
+    rank: 1,
+  },
+  NE: {
+    label: 'Non évalué',
+    description: 'Non évalué selon les critères UICN.',
+    className: 'bg-stone-deep text-ink dark:bg-zinc-700 dark:text-zinc-200',
+    rank: 0,
+  },
+};
+
+export const MONTH_LABELS_SHORT = [
+  'Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin',
+  'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc',
+];
+
+export const GLOSSARY_TERMS = [
+  { term: 'Nicheur (NI)', cat: 'Statuts', def: 'Oiseau qui se reproduit et élève ses jeunes sur le territoire étudié (France métropolitaine).' },
+  { term: 'Hivernant (HI)', cat: 'Statuts', def: 'Oiseau qui ne niche pas nécessairement en France, mais y passe la saison froide depuis des contrées plus nordiques.' },
+  { term: 'De passage (PA)', cat: 'Statuts', def: 'Espèce qui traverse le territoire lors des migrations prénuptiales (printemps) ou postnuptiales (automne).' },
+  { term: 'Erratique', cat: 'Statuts', def: 'Oiseau occasionnel ou accidentel égaré hors de son aire de répartition habituelle (vents, tempêtes, désorientation).' },
+  { term: 'Endémique', cat: 'Biogéographie', def: 'Espèce présente naturellement dans une seule région du monde (ex. la Sittelle corse en France).' },
+  { term: 'Sédentaire', cat: 'Migration', def: 'Espèce résidant toute l’année dans la même zone sans effectuer de migration longue distance.' },
+  { term: 'Migrateur altitudinal', cat: 'Alpes', def: 'Oiseau qui monte nicher en altitude l’été et redescend dans les vallées ou plaines l’hiver (Tichodrome, Accenteur alpin, Pipit spioncelle).' },
+  { term: 'Étage subalpin', cat: 'Alpes', def: 'Zone comprise entre ~1 600 m et ~2 200 m où la forêt s’éclaircit (mélèze, pin cembro, rhododendron). Hotspot de biodiversité alpine.' },
+  { term: 'Étage nival', cat: 'Alpes', def: 'Haute montagne au-dessus de ~2 800 m : neiges persistantes, glaciers, rochers nus. Royaume de la Niverolle et du Lagopède.' },
+  { term: 'Adret / Ubac', cat: 'Alpes', def: 'Adret : versant ensoleillé orienté au sud (Perdrix bartavelle, Monticole, Bruant fou). Ubac : versant ombragé, frais et humide orienté au nord.' },
+  { term: 'Zone de quiétude', cat: 'Éthique', def: 'Secteur balisé l’hiver pour protéger les gallinacés (Tétras lyre, Lagopède) du dérangement humain fatal par grand froid.' },
+  { term: 'Dimorphisme sexuel', cat: 'Plumage', def: 'Différences visibles de plumage, de taille ou de couleur entre le mâle et la femelle d’une même espèce.' },
+  { term: 'Plumage nuptial / inter-nuptial', cat: 'Plumage', def: 'Le plumage nuptial (printemps-été) est souvent plus vif pour séduire ; le plumage internuptial (éclipse/hiver) est plus discret.' },
+  { term: 'Rémiges primaires & secondaires', cat: 'Anatomie', def: 'Grandes plumes de vol de l’aile : les primaires (à l’extrémité) assurent la propulsion ; les secondaires (plus près du corps) assurent la portance.' },
+  { term: 'Rectrices', cat: 'Anatomie', def: 'Grandes plumes de la queue servant de gouvernail et de frein aérodynamique.' },
+  { term: 'Lores', cat: 'Anatomie', def: 'Petite zone située entre l’œil et la base du bec (noire chez le Lagopède mâle en hiver !).' },
+  { term: 'Parotiques', cat: 'Anatomie', def: 'Plumes recouvrant la joue et la région de l’oreille de l’oiseau.' },
+  { term: 'Projection primaire', cat: 'Identification', def: 'Longueur des rémiges primaires dépassant au-delà des tertiaires sur l’aile fermée — critère clé chez les pouillots et limicoles.' },
+  { term: 'Vol en dièdre', cat: 'Vol', def: 'Ailes relevées en forme de V ouvert en vol plané (typique de l’Aigle royal, de la Buse variable et du Busard).' },
+  { term: 'Vol en Saint-Esprit', cat: 'Vol', def: 'Vol stationnaire face au vent grâce à des battements rapides pour repérer une proie au sol (Faucon crécerelle).' },
+  { term: 'Pelote de réjection', cat: 'Écologie', def: 'Boulette d’os, poils et plumes non digérés régurgitée par les rapaces nocturnes et diurnes.' },
+  { term: 'Ostéophage', cat: 'Régime', def: 'Qui se nourrit d’os ! Le Gypaète barbu est le seul vertébré au monde quasi exclusivement ostéophage.' },
+  { term: 'Lek (arène de parade)', cat: 'Comportement', def: 'Place de chant traditionnelle où les mâles (ex. Tétras lyre) s’affrontent par des danses et vocalises à l’aube.' },
+  { term: 'Nidicole / Nidifuge', cat: 'Reproduction', def: 'Nidicole : poussins naissant nus et aveugles au nid (passereaux). Nidifuge : poussins couverts de duvet quittant aussitôt le nid (canards, lagopède).' },
+  { term: 'Zygodactyle', cat: 'Anatomie', def: 'Patte à deux doigts tournés vers l’avant et deux vers l’arrière, adaptée pour grimper sur l’écorce (pics, coucous).' },
+  { term: 'Bague / GPS (phénologie)', cat: 'Science', def: 'La phénologie étudie la répartition des événements biologiques au fil des mois (arrivées migratoires, nidification, hivernage).' },
+];
+
+export const ANATOMY_ZONES = [
+  { id: 'bec', label: 'Bec (mandibules)', x: 83, y: 31, desc: 'Sa forme révèle le régime alimentaire : conique (granivore), fin (insectivore), crochu (rapace), long et arqué (tichodrome, crave, limicole).' },
+  { id: 'lores', label: 'Lores', x: 75, y: 29, desc: 'Zone entre le bec et l’œil. Souvent ornée d’un trait sombre (« masque ») ou d’une tache diagnostique (ex. Lagopède mâle en hiver).' },
+  { id: 'front', label: 'Front', x: 74, y: 22, desc: 'Avant de la tête juste au-dessus du bec. Rouge chez le Sizerin, la Linotte ou l’Hirondelle rustique ; noir/blanc chez les faucons et mésanges.' },
+  { id: 'calotte', label: 'Calotte', x: 66, y: 17, desc: 'Sommet du crâne. Essentielle pour différencier Fauvette à tête noire, Mésange boréale vs nonnette, Roitelets et Chardonneret.' },
+  { id: 'sourcil', label: 'Sourcil (supercilium)', x: 69, y: 24, desc: 'Ligne claire au-dessus de l’œil. Très net chez le Tarier des prés, le Roitelet à triple bandeau, le Pipit spioncelle et la Sittelle corse.' },
+  { id: 'parotiques', label: 'Parotiques (joues)', x: 66, y: 32, desc: 'Zone recouvrant l’oreille. Joues blanches typiques des mésanges ; joues grises du Venturon montagnard.' },
+  { id: 'nuque', label: 'Nuque', x: 58, y: 23, desc: 'Arrière du cou. Tache blanche diagnostique chez la Mésange noire ; reflets dorés chez l’Aigle royal !' },
+  { id: 'gorge', label: 'Gorge / Bavette', x: 68, y: 40, desc: 'Sous le bec. Blanche écaillée chez l’Accenteur alpin, rouge chez l’Hirondelle rustique, noire chez les mésanges et le Moineau.' },
+  { id: 'poitrine', label: 'Poitrine', x: 61, y: 53, desc: 'Face ventrale supérieure. Orange chez le Rougegorge, croissant blanc chez le Merle à plastron, cravate noire chez la Charbonnière.' },
+  { id: 'flancs', label: 'Flancs', x: 46, y: 56, desc: 'Côtés du ventre. Barrés noir/blanc chez la Bartavelle, roux vif chez l’Accenteur alpin, striés chez le Tarin des aulnes.' },
+  { id: 'manteau', label: 'Manteau (dos)', x: 46, y: 33, desc: 'Partie supérieure du dos entre la nuque et le croupion. Sa teinte (grise, bleue, verte, brune ou striée) oriente vite vers la famille.' },
+  { id: 'couvertures', label: 'Couvertures alaires', x: 42, y: 41, desc: 'Petites et moyennes plumes recouvrant la base de l’aile. Elles forment souvent les « barres alaires » blanches ou jaunes (Pinson, Chardonneret).' },
+  { id: 'remiges', label: 'Rémiges (primaires & secondaires)', x: 27, y: 46, desc: 'Longues plumes de vol. Leur contraste ou miroir coloré est souvent décisif en vol (Tichodrome rouge, Niverolle blanche, Lagopède blanc).' },
+  { id: 'croupion', label: 'Croupion', x: 28, y: 39, desc: 'Bas du dos juste avant la queue. Blanc éclatant chez le Bouvreuil, le Geai, l’Hirondelle de fenêtre et le Traquet motteux !' },
+  { id: 'rectrices', label: 'Rectrices (queue)', x: 11, y: 44, desc: 'Plumes directrices de la queue. Sa forme (carrée, fourchue, en lyre, en losange) permet d’identifier Gypaète, Aigle, Vautour, Milan et Hirondelles.' },
+  { id: 'tarse', label: 'Tarse & doigts', x: 49, y: 74, desc: 'Patte et doigts. Rouges chez Chocard/Crave/Bartavelle, emplumés jusqu’aux ongles chez le Lagopède, jaunes aux pieds chez l’Aigrette garzette.' },
+];
+
+export function normalizeText(str: string): string {
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
